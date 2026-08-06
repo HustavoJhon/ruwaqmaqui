@@ -1,0 +1,13 @@
+{
+  "name": "@ruwaqmaqui/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ruwaqmaqui/auth": "workspace:*"
+  }
+}
