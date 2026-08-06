@@ -1,18 +1,4 @@
 {
-  "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowImportingTsExtensions": true,
-    "noEmit": true,
-    "paths": {
-      "@/*": ["./src/*"]
-    },
-    "types": ["bun-types"]
-  },
-  "include": ["src", "drizzle.config.ts", "vite.config.ts"]
+  "extends": "./packages/config/tsconfig.base.json",
+  "include": ["drizzle.config.ts"]
 }
