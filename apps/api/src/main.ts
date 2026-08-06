@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serveStatic } from "hono/bun";
-import { auth } from "./auth";
+import { auth } from "@ruwaqmaqui/auth";
 
 const app = new Hono();
 
