@@ -1,0 +1,1 @@
+La Plataforma ruwaqmaqui v1.0 tiene una arquitectura que organiza el codigo en modulos independientes dentro del mismo proyecto, manteniendo separacion de responsabilidaddes sin la complejidad operativa de los microservicios.
