@@ -1,0 +1,53 @@
+# T21 · Gate — verificar el pipeline con PR válida y PR rota
+
+## Objetivo
+Confirmar, con dos pruebas reales (una PR trivial que debe pasar, una PR con un test roto a propósito que debe bloquear el merge), que el pipeline de CI configurado en T19-T20 funciona como control de calidad real, no solo como configuración presente.
+
+## Contexto
+Cuarto gate del Implementation Plan, con el mismo espíritu que T07 y T10: una configuración de CI nunca probada contra un fallo real es indistinguible de una configuración rota hasta que alguien lo descubre de la peor manera — con código roto ya en `main`.
+
+## Justificación
+Riesgo señalado explícitamente en el Implementation Plan (§3): "el pipeline de CI se declara listo sin haberse probado con un fallo real, dando falsa confianza". Este gate existe únicamente para eliminar esa posibilidad antes de cerrar el Bloque 3.
+
+## Entradas
+- Workflow completo de T19-T20.
+
+## Salidas esperadas
+- Confirmación positiva de que una PR con un cambio válido pasa todos los checks y puede mergearse.
+- Confirmación positiva de que una PR con un test roto a propósito queda bloqueada visiblemente, sin posibilidad de merge sin intervención manual explícita (forzar el merge, si la configuración de protección de rama lo permitiera, no cuenta como "pasar" el gate).
+
+## Dependencias
+- T20 completada.
+
+## Archivos que probablemente serán creados o modificados
+Ninguno de forma permanente — se abre una PR de prueba con un cambio deliberadamente roto, se confirma el bloqueo, y se cierra sin mergear.
+
+## Riesgos específicos
+- Dar este gate por válido solo con la PR exitosa, sin probar también el caso de fallo — ambos casos son obligatorios, igual que en T10, porque un pipeline que siempre pasa (incluso con errores reales) es tan inútil como no tener pipeline.
+
+## Acceptance Criteria
+- [ ] Given una PR con un cambio trivial y válido, when el pipeline corre, then todos los checks (`lint`, `typecheck`, `test`, `build`) pasan en verde.
+- [ ] Given una PR con un test roto a propósito, when el pipeline corre, then el check `test` falla visiblemente y el estado general de la PR queda bloqueado para merge.
+- [ ] Given la configuración de protección de rama del repositorio (si ya existe o se configura como parte de esta verificación), when se intenta mergear la PR rota, then GitHub lo impide sin aprobación manual explícita de excepción.
+
+## Definition of Done
+- Ambas PRs de prueba ejecutadas y su resultado documentado como parte del cierre de esta tarea.
+
+## Estrategia de pruebas
+Prueba end-to-end del propio sistema de CI/CD — no es una prueba de la aplicación, es una prueba del pipeline en sí mismo.
+
+## Validación manual
+1. Crear una rama con un cambio trivial válido, abrir PR, confirmar checks en verde.
+2. Crear una segunda rama con un test roto a propósito, abrir PR, confirmar checks en rojo y merge bloqueado.
+3. Cerrar ambas PRs de prueba sin mergear la rota; la válida puede mergearse o descartarse según convenga al estado real del repositorio.
+
+## Rollback
+No aplica — si el gate falla, se vuelve a T19/T20 para corregir la configuración del pipeline, no se elimina nada de esta tarea en sí.
+
+## Artefactos esperados
+Ninguno permanente — el artefacto es la confirmación verificada de que el pipeline de CI bloquea código roto y permite código válido.
+
+## Referencias cruzadas
+- Implementation Plan: `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` (§1 T21; §3, riesgo de pipeline no probado)
+- Épica: `docs/execution/02-epicas/EPIC-01-infraestructura-base.md` (US-01.3.1)
+- Arquitectura: `docs/architecture/08-testing/estrategia-por-modulo.md`

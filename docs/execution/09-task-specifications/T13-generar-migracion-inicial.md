@@ -1,0 +1,52 @@
+# T13 · Generar la migración inicial de PostgreSQL
+
+## Objetivo
+Ejecutar `drizzle-kit generate` a partir del esquema ya actualizado en T12, produciendo la migración SQL inicial de PostgreSQL para las tablas `users`, `sessions`, `accounts`, `verifications`.
+
+## Contexto
+La migración SQLite existente (`drizzle/0000_even_vulture.sql`) queda como referencia histórica en el repositorio (parte del historial de Git), pero deja de ser la migración vigente — esta tarea genera su equivalente para PostgreSQL como una migración nueva, no como una edición de la anterior.
+
+## Justificación
+Es el paso mecánico que traduce la decisión de dialecto (T12) en un artefacto SQL real, versionado, aplicable (T14). Sin esta migración generada, no hay nada que aplicar contra ninguna base de datos.
+
+## Entradas
+- `drizzle.config.ts` y esquema actualizados en T12.
+
+## Salidas esperadas
+- Un nuevo archivo de migración SQL en el directorio de migraciones (convención de nombre automática de `drizzle-kit`, según `docs/architecture/09-migraciones/estrategia-migraciones.md`).
+- Metadata de migración (`meta/_journal.json` y snapshot) actualizada por la propia herramienta.
+
+## Dependencias
+- T12 completada.
+
+## Archivos que probablemente serán creados o modificados
+- Nuevo archivo `.sql` en el directorio de migraciones de `packages/db`
+- `meta/_journal.json` y snapshot correspondiente (generados automáticamente por `drizzle-kit`)
+
+## Riesgos específicos
+- Generar la migración sin haber verificado antes que los tipos de columna son correctos (dependencia directa de la verificación manual de T12) — una migración generada sobre un esquema con tipos incorrectos simplemente traslada el error a SQL real, más costoso de corregir después de aplicarse.
+
+## Acceptance Criteria
+- [ ] Given el esquema de T12, when se ejecuta `drizzle-kit generate`, then produce un archivo `.sql` con sentencias `CREATE TABLE` válidas para PostgreSQL para las 4 tablas de autenticación.
+- [ ] Given la migración generada, when se inspecciona manualmente, then las claves foráneas (`sessions.user_id → users.id`, `accounts.user_id → users.id`) están correctamente expresadas en sintaxis PostgreSQL.
+- [ ] Given la migración generada, when se compara contra el esquema TypeScript de origen, then no hay tablas, columnas o constraints faltantes ni de más.
+
+## Definition of Done
+- Migración SQL generada, versionada en el repositorio, revisada manualmente campo por campo antes de pasar a T14.
+
+## Estrategia de pruebas
+La prueba real de esta migración es su aplicación exitosa contra una base de datos real — eso es T14, no esta tarea. T13 se valida por inspección estática del SQL generado.
+
+## Validación manual
+Lectura completa del archivo `.sql` generado, confirmando sintaxis PostgreSQL válida (no residuos de sintaxis SQLite) y correspondencia exacta con el esquema de origen.
+
+## Rollback
+Eliminar el archivo de migración generado y su metadata asociada; no hay impacto en ninguna base de datos real porque esta tarea no aplica nada, solo genera el artefacto.
+
+## Artefactos esperados
+Archivo de migración SQL para PostgreSQL, versionado en `packages/db`, listo para aplicarse en T14.
+
+## Referencias cruzadas
+- Implementation Plan: `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` (§1, T13)
+- Épica: `docs/execution/02-epicas/EPIC-01-infraestructura-base.md` (US-01.2.1)
+- Arquitectura: `docs/architecture/09-migraciones/estrategia-migraciones.md`

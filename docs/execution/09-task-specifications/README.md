@@ -1,0 +1,15 @@
+# Task Specifications · EPIC-01
+
+26 especificaciones de tarea (T01–T26), una por archivo, derivadas de `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md`. Cada archivo es autocontenido: incluye el contexto del estado actual del repositorio y las referencias cruzadas necesarias para que un agente pueda implementar esa tarea específica sin volver a leer la serie estratégica completa.
+
+| Bloque | Tareas |
+|---|---|
+| 1 — Monorepo y tooling | T01–T10 |
+| 2 — Base de datos a PostgreSQL | T11–T18 |
+| 3 — CI/CD básico | T19–T21 |
+| 4 — Observabilidad mínima | T22–T24 |
+| 5 — Cierre de EPIC-01 | T25–T26 |
+
+El orden, las dependencias y los bloqueos entre tareas están fijados en `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` (§1, §2, §8, §9) — esta carpeta no los repite, cada especificación individual referencia esa fuente.
+
+Estado de esta carpeta: 26/26 especificaciones escritas. Ninguna tarea se ha ejecutado todavía.

@@ -1,0 +1,58 @@
+# T14 · Aplicar migración en entorno aislado y validar contra auth
+
+## Objetivo
+Aplicar la migración generada en T13 contra una instancia de PostgreSQL local (vía Docker Compose, **no** la instancia gestionada de T11), y validar que el flujo de autenticación existente (registro, verificación de email, login) funciona igual que sobre SQLite.
+
+## Contexto
+El repositorio ya tiene `docker-compose.yml`, que puede extenderse con un servicio de PostgreSQL local para este propósito — no hace falta esperar a T11 para validar. Esta es la decisión de secuenciación explícita del Implementation Plan que saca a T11 de la ruta crítica (`docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md`, §2).
+
+## Justificación
+Cambiar de SQLite a PostgreSQL bajo el adaptador de Better Auth (`packages/auth`) es un cambio de driver, no solo de sintaxis SQL — este es el punto donde se descubriría cualquier incompatibilidad real entre el adaptador y el nuevo dialecto, antes de tocar la conexión de producción (T15).
+
+## Entradas
+- Migración generada en T13.
+- Un contenedor de PostgreSQL local (extensión del `docker-compose.yml` existente o un contenedor efímero equivalente).
+- El flujo de autenticación existente (`packages/auth`, tras reubicación de T05).
+
+## Salidas esperadas
+- Migración aplicada exitosamente contra Postgres local.
+- Confirmación de que registro, verificación de email y login funcionan de extremo a extremo contra esa base de datos, con el mismo comportamiento que tenían sobre SQLite.
+
+## Dependencias
+- T13 completada. **No depende de T11** (ver Contexto).
+
+## Archivos que probablemente serán creados o modificados
+- Posible extensión temporal o permanente de `docker-compose.yml` (o un `docker-compose.override.yml` de desarrollo) añadiendo un servicio `postgres` local.
+- Ningún archivo de esquema o migración se modifica en esta tarea — solo se aplican y se prueban.
+
+## Riesgos específicos
+- Riesgo ya señalado en el Implementation Plan (§3): "la migración de esquema pierde compatibilidad con el adaptador de Better Auth al cambiar de SQLite a Postgres" — mitigado precisamente por esta tarea, que existe para descubrirlo aquí y no en T15 o más tarde.
+- Confundir esta base de datos de validación local con la instancia real de T11 — deben mantenerse claramente separadas; esta tarea nunca escribe en la instancia gestionada.
+
+## Acceptance Criteria
+- [ ] Given un PostgreSQL local corriendo, when se aplica la migración de T13, then se ejecuta sin error.
+- [ ] Given la base de datos migrada, when se ejecuta el flujo completo de registro de cuenta, then se comporta igual que sobre SQLite (cuenta creada, correo de verificación disparado).
+- [ ] Given una cuenta registrada, when se verifica el email y se inicia sesión, then el flujo completo funciona sin diferencias de comportamiento respecto al estado anterior a EPIC-01.
+
+## Definition of Done
+- Migración validada contra Postgres local con el flujo de auth real ejecutado de extremo a extremo, no solo con una consulta SQL de prueba.
+
+## Estrategia de pruebas
+Prueba de integración manual (o automatizada si ya existe alguna base de test desde T07) ejecutando el flujo de auth completo contra la base de datos migrada.
+
+## Validación manual
+1. Levantar Postgres local vía Docker Compose.
+2. Aplicar la migración de T13.
+3. Ejecutar el flujo de registro → verificación → login desde `apps/web` contra `apps/api` apuntando a esta base de datos.
+4. Confirmar que el comportamiento es idéntico al que tenía el proyecto antes de EPIC-01.
+
+## Rollback
+Destruir el contenedor de Postgres local y su volumen de datos — sin impacto en ningún entorno real, dado que esta tarea opera exclusivamente sobre infraestructura efímera de validación.
+
+## Artefactos esperados
+Confirmación verificada de migración aplicada y flujo de auth funcional sobre PostgreSQL — sin artefacto de archivo permanente más allá de la posible extensión de `docker-compose.yml` para desarrollo local.
+
+## Referencias cruzadas
+- Implementation Plan: `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` (§1 T14; §2, la clave de por qué T11 no bloquea; §3, riesgo de compatibilidad con Better Auth)
+- Épica: `docs/execution/02-epicas/EPIC-01-infraestructura-base.md` (US-01.2.1)
+- Arquitectura: `docs/architecture/09-migraciones/estrategia-migraciones.md`

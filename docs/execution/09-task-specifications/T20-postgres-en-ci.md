@@ -1,0 +1,52 @@
+# T20 · Añadir servicio de PostgreSQL al pipeline de CI
+
+## Objetivo
+Añadir un contenedor de servicio de PostgreSQL al workflow de GitHub Actions creado en T19, para que las pruebas de integración que requieren base de datos puedan ejecutarse en CI, no solo en el entorno local del desarrollador.
+
+## Contexto
+GitHub Actions soporta contenedores de servicio nativamente (`services:` en la definición del job). Esta tarea reutiliza exactamente la misma migración y esquema ya validados en T14, aplicados ahora dentro del runner de CI en cada ejecución.
+
+## Justificación
+Sin esto, el job `test` de T19 no tiene contra qué correr ninguna prueba que dependa de base de datos — y buena parte de la validación real de EPIC-02 en adelante (que sí tendrá lógica de dominio con persistencia) dependerá de que CI pueda ejecutar pruebas de integración reales, no solo unitarias en memoria.
+
+## Entradas
+- Workflow base de T19.
+- Migración de PostgreSQL de T13, ya validada en T14.
+
+## Salidas esperadas
+- El job `test` del workflow de CI levanta un contenedor de PostgreSQL como servicio, aplica la migración al inicio del job, y ejecuta la suite de pruebas contra esa instancia efímera.
+
+## Dependencias
+- T19 completada.
+
+## Archivos que probablemente serán creados o modificados
+- `.github/workflows/ci.yml` (extendido con la sección `services` y el paso de aplicación de migración antes de correr pruebas)
+
+## Riesgos específicos
+- Un servicio de PostgreSQL en CI sin healthcheck de arranque puede hacer que las pruebas empiecen a correr antes de que la base de datos esté lista para aceptar conexiones — configurar explícitamente el healthcheck del servicio, no asumir que está disponible inmediatamente.
+- Reutilizar credenciales reales (de T11) en el pipeline de CI en vez de credenciales efímeras propias del contenedor de servicio — el servicio de CI debe ser completamente independiente de la instancia gestionada de T11, con sus propias credenciales de un solo uso definidas en el propio workflow.
+
+## Acceptance Criteria
+- [ ] Given el workflow de CI ejecutándose, when el job `test` arranca, then el servicio de PostgreSQL está disponible y saludable antes de que se ejecute cualquier prueba.
+- [ ] Given el servicio disponible, when el job aplica la migración de T13, then se aplica correctamente antes de las pruebas.
+- [ ] Given las pruebas de integración que requieren base de datos, when corren en CI, then pasan con el mismo resultado que al ejecutarse localmente en T14.
+
+## Definition of Done
+- El job `test` del pipeline corre pruebas reales contra un PostgreSQL efímero de CI, de forma reproducible en cada ejecución.
+
+## Estrategia de pruebas
+Las pruebas en sí ya existen o se están construyendo en paralelo por otras tareas (T07 dejó una base de humo; T14 validó el flujo de auth); esta tarea provee la infraestructura de CI para que esas pruebas corran automáticamente, no crea pruebas nuevas por sí misma.
+
+## Validación manual
+Revisar los logs de una ejecución real del workflow en GitHub Actions, confirmando que el servicio de PostgreSQL arranca, la migración se aplica, y las pruebas se ejecutan contra él sin error de conexión.
+
+## Rollback
+Eliminar la sección `services` y los pasos de migración del workflow — el job `test` queda sin base de datos disponible, degradando CI a solo `lint`/`typecheck`/`build` (estado equivalente a después de T19, antes de esta tarea).
+
+## Artefactos esperados
+`.github/workflows/ci.yml` con servicio de PostgreSQL funcional para el job `test`.
+
+## Referencias cruzadas
+- Implementation Plan: `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` (§1, T20)
+- Épica: `docs/execution/02-epicas/EPIC-01-infraestructura-base.md` (US-01.3.1)
+- Arquitectura: `docs/architecture/08-testing/estrategia-por-modulo.md`
