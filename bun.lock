@@ -29,6 +29,112 @@
         "vite": "^8.1.3",
       },
     },
+    "apps/api": {
+      "name": "@ruwaqmaqui/api",
+      "version": "0.0.0",
+      "dependencies": {
+        "@ruwaqmaqui/auth": "workspace:*",
+      },
+    },
+    "apps/site": {
+      "name": "@ruwaqmaqui/site",
+      "version": "0.0.0",
+    },
+    "apps/web": {
+      "name": "@ruwaqmaqui/web",
+      "version": "0.0.0",
+    },
+    "modules/administration": {
+      "name": "@ruwaqmaqui/administration",
+      "version": "0.0.0",
+    },
+    "modules/artisan-identity": {
+      "name": "@ruwaqmaqui/artisan-identity",
+      "version": "0.0.0",
+    },
+    "modules/catalog": {
+      "name": "@ruwaqmaqui/catalog",
+      "version": "0.0.0",
+    },
+    "modules/commerce": {
+      "name": "@ruwaqmaqui/commerce",
+      "version": "0.0.0",
+    },
+    "modules/content-authoring": {
+      "name": "@ruwaqmaqui/content-authoring",
+      "version": "0.0.0",
+    },
+    "modules/craft-taxonomy": {
+      "name": "@ruwaqmaqui/craft-taxonomy",
+      "version": "0.0.0",
+    },
+    "modules/identity": {
+      "name": "@ruwaqmaqui/identity",
+      "version": "0.0.0",
+    },
+    "modules/moderation": {
+      "name": "@ruwaqmaqui/moderation",
+      "version": "0.0.0",
+    },
+    "modules/notifications": {
+      "name": "@ruwaqmaqui/notifications",
+      "version": "0.0.0",
+    },
+    "modules/permissions-audit": {
+      "name": "@ruwaqmaqui/permissions-audit",
+      "version": "0.0.0",
+    },
+    "modules/provenance-trust": {
+      "name": "@ruwaqmaqui/provenance-trust",
+      "version": "0.0.0",
+    },
+    "modules/reputation-reviews": {
+      "name": "@ruwaqmaqui/reputation-reviews",
+      "version": "0.0.0",
+    },
+    "modules/trust-safety": {
+      "name": "@ruwaqmaqui/trust-safety",
+      "version": "0.0.0",
+    },
+    "packages/api-client": {
+      "name": "@ruwaqmaqui/api-client",
+      "version": "0.0.0",
+    },
+    "packages/auth": {
+      "name": "@ruwaqmaqui/auth",
+      "version": "0.0.0",
+      "dependencies": {
+        "@ruwaqmaqui/db": "workspace:*",
+      },
+    },
+    "packages/config": {
+      "name": "@ruwaqmaqui/config",
+      "version": "0.0.0",
+    },
+    "packages/core": {
+      "name": "@ruwaqmaqui/core",
+      "version": "0.0.0",
+    },
+    "packages/db": {
+      "name": "@ruwaqmaqui/db",
+      "version": "0.0.0",
+    },
+    "packages/events": {
+      "name": "@ruwaqmaqui/events",
+      "version": "0.0.0",
+    },
+    "packages/i18n": {
+      "name": "@ruwaqmaqui/i18n",
+      "version": "0.0.0",
+    },
+    "packages/ui": {
+      "name": "@ruwaqmaqui/ui",
+      "version": "0.0.0",
+    },
+    "packages/validation": {
+      "name": "@ruwaqmaqui/validation",
+      "version": "0.0.0",
+    },
   },
   "packages": {
     "@babel/code-frame": ["@babel/code-frame@7.29.7", "", { "dependencies": { "@babel/helper-validator-identifier": "^7.29.7", "js-tokens": "^4.0.0", "picocolors": "^1.1.1" } }, "sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw=="],
@@ -274,6 +380,56 @@
     "@rolldown/binding-win32-x64-msvc": ["@rolldown/binding-win32-x64-msvc@1.1.4", "", { "os": "win32", "cpu": "x64" }, "sha512-M1lpniBePobTfsa7Ks9a199e1akxsXn+GYBUKsEzv3YFzOm1HJAMNwKI3qr0Zq+mxwx9gOZoTdP1yXRYsZUocQ=="],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.1", "", {}, "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw=="],
+
+    "@ruwaqmaqui/administration": ["@ruwaqmaqui/administration@workspace:modules/administration"],
+
+    "@ruwaqmaqui/api": ["@ruwaqmaqui/api@workspace:apps/api"],
+
+    "@ruwaqmaqui/api-client": ["@ruwaqmaqui/api-client@workspace:packages/api-client"],
+
+    "@ruwaqmaqui/artisan-identity": ["@ruwaqmaqui/artisan-identity@workspace:modules/artisan-identity"],
+
+    "@ruwaqmaqui/auth": ["@ruwaqmaqui/auth@workspace:packages/auth"],
+
+    "@ruwaqmaqui/catalog": ["@ruwaqmaqui/catalog@workspace:modules/catalog"],
+
+    "@ruwaqmaqui/commerce": ["@ruwaqmaqui/commerce@workspace:modules/commerce"],
+
+    "@ruwaqmaqui/config": ["@ruwaqmaqui/config@workspace:packages/config"],
+
+    "@ruwaqmaqui/content-authoring": ["@ruwaqmaqui/content-authoring@workspace:modules/content-authoring"],
+
+    "@ruwaqmaqui/core": ["@ruwaqmaqui/core@workspace:packages/core"],
+
+    "@ruwaqmaqui/craft-taxonomy": ["@ruwaqmaqui/craft-taxonomy@workspace:modules/craft-taxonomy"],
+
+    "@ruwaqmaqui/db": ["@ruwaqmaqui/db@workspace:packages/db"],
+
+    "@ruwaqmaqui/events": ["@ruwaqmaqui/events@workspace:packages/events"],
+
+    "@ruwaqmaqui/i18n": ["@ruwaqmaqui/i18n@workspace:packages/i18n"],
+
+    "@ruwaqmaqui/identity": ["@ruwaqmaqui/identity@workspace:modules/identity"],
+
+    "@ruwaqmaqui/moderation": ["@ruwaqmaqui/moderation@workspace:modules/moderation"],
+
+    "@ruwaqmaqui/notifications": ["@ruwaqmaqui/notifications@workspace:modules/notifications"],
+
+    "@ruwaqmaqui/permissions-audit": ["@ruwaqmaqui/permissions-audit@workspace:modules/permissions-audit"],
+
+    "@ruwaqmaqui/provenance-trust": ["@ruwaqmaqui/provenance-trust@workspace:modules/provenance-trust"],
+
+    "@ruwaqmaqui/reputation-reviews": ["@ruwaqmaqui/reputation-reviews@workspace:modules/reputation-reviews"],
+
+    "@ruwaqmaqui/site": ["@ruwaqmaqui/site@workspace:apps/site"],
+
+    "@ruwaqmaqui/trust-safety": ["@ruwaqmaqui/trust-safety@workspace:modules/trust-safety"],
+
+    "@ruwaqmaqui/ui": ["@ruwaqmaqui/ui@workspace:packages/ui"],
+
+    "@ruwaqmaqui/validation": ["@ruwaqmaqui/validation@workspace:packages/validation"],
+
+    "@ruwaqmaqui/web": ["@ruwaqmaqui/web@workspace:apps/web"],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
