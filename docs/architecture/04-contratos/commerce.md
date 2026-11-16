@@ -1,5 +1,7 @@
 # Contrato · modules/commerce
 
+> **Nota 2026-11-15.** Hay ampliaciones aditivas **propuestas** (estado `EnProducción`, snapshot con variante, plazo y moneda, cupo de capacidad, zonas de envío, liquidaciones) en [ADR-0003](../decisions/ADR-0003-modelo-producto.md) y [ADR-0004](../decisions/ADR-0004-preparacion-internacional.md). Este contrato no cambia hasta que se versione según `10-versionado/versionado-contratos.md`.
+
 **Tipo:** Bounded Context
 **Fase:** 1 · **Equipo propietario:** Comercio
 **Responsabilidad:** carrito, Pedido, pago, envío. El módulo con más dependientes externos futuros (Donations, Learning, Events & Tourism) vía su capacidad de pago acotada.

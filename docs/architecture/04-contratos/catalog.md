@@ -1,5 +1,7 @@
 # Contrato · modules/catalog
 
+> **Nota 2026-11-15.** Hay ampliaciones aditivas **propuestas** (variantes, modo bajo pedido, plazo, capacidad, atribución de autoría, precio en moneda base) en [ADR-0002](../decisions/ADR-0002-modelo-vendedor.md), [ADR-0003](../decisions/ADR-0003-modelo-producto.md) y [ADR-0004](../decisions/ADR-0004-preparacion-internacional.md). Este contrato no cambia hasta que se versione según `10-versionado/versionado-contratos.md`.
+
 **Tipo:** Bounded Context
 **Fase:** 1 · **Equipo propietario:** Comercio
 **Responsabilidad:** Tienda, Producto, Colección. Fuente de verdad del catálogo — nunca procesa pagos ni envíos.

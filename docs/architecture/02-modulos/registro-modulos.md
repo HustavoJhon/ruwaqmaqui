@@ -1,5 +1,7 @@
 # Registro de Módulos
 
+> **Alineación 2026-11-15.** `organizations` se adelanta de la Fase 2 a la **Fase 1 estratégica** ([ADR-0002](../decisions/ADR-0002-modelo-vendedor.md)), y la columna "Fase" de esta tabla sigue la numeración anterior. Correspondencia completa con las fases vigentes: [`docs/product/roadmap.md`](../../product/roadmap.md). Cómo afectan las decisiones de producto a cada módulo: [`mapa-decisiones-producto.md`](mapa-decisiones-producto.md).
+
 Ownership por equipo funcional, no por persona individual (el roster real del equipo no está definido en ningún documento estratégico — asignar nombres propios aquí sería inventar información). Cuando exista un equipo real, cada "Equipo" de esta tabla se mapea a las personas correspondientes sin cambiar esta arquitectura.
 
 | Módulo | Tipo | Fase | Equipo propietario | Capas completas | Contrato |

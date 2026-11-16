@@ -1,5 +1,7 @@
 # Contratos Pendientes — Fase 2 a 6
 
+> **Alineación 2026-11-15.** `organizations` se adelanta a la Fase 1 estratégica ([ADR-0002](../decisions/ADR-0002-modelo-vendedor.md)) y su contrato completo debe escribirse al empezar EPIC-17. `localization-seo` pasa a la Fase 5, aunque sus restricciones de datos aplican desde la Fase 1 ([ADR-0004](../decisions/ADR-0004-preparacion-internacional.md)).
+
 Estos módulos existen como dominios en el Domain &amp; Product Bible (`DOM §04`) y como épicas de alto nivel en `docs/execution/01-product-backlog.md`, pero **su contrato completo se escribe al alcanzar el gate de su fase** (`BP §07`, `BP §08`) — no antes, siguiendo la misma planificación por olas ya adoptada en `docs/execution/00-metodologia.md`. Escribirlos en detalle hoy sería trabajo especulativo sobre relaciones que todavía no se han probado con datos reales de Fase 0-1.
 
 Lo que sí queda fijado desde ahora, para que ningún equipo lo decida de forma incompatible más adelante:
