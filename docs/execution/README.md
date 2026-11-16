@@ -1,5 +1,7 @@
 # RuwaqMaqui — Plan Maestro de Implementación
 
+> **Nota 2026-11-15 ([ADR-0001](../architecture/decisions/ADR-0001-docs-raiz-canonica.md)).** Los cinco documentos estratégicos citados abajo **no están en el repositorio**: sus citas (`ARQ`, `DOM`, `BIZ`, `GOV`, `BP`) no se pueden verificar desde aquí (Q-001). Las decisiones oficiales de producto de 2026-11 están en [`docs/product/`](../product/vision.md) y prevalecen sobre cualquier afirmación atribuida a esos documentos que las contradiga (ADR-0002 a ADR-0005). Índice general: [`docs/README.md`](../README.md).
+
 Esta carpeta traduce la documentación estratégica (congelada en v1.0) en trabajo ejecutable. No es un documento más de visión: es backlog, historias, criterios de aceptación, dependencias y orden de construcción, listos para que un desarrollador o un agente de IA empiece a construir sin tener que releer cinco documentos de 15-20 páginas cada vez.
 
 ## Documentación estratégica de referencia (v1.0, congelada)
