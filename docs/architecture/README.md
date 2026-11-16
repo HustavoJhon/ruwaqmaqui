@@ -30,3 +30,5 @@ Ningún documento de esta carpeta inventa alcance nuevo. Cada módulo descrito a
 ## Una nota de higiene documental encontrada al escribir esto
 
 El repositorio ya tiene una carpeta `doc/` (singular, minúscula) con planificación temprana (`doc/arquitecture.md`, `doc/modules.md`, `doc/pages.md`, `doc/rol.md`, `doc/SDD/`) anterior a toda esta serie, y ahora conviven con `docs/execution/` y `docs/architecture/` (plural). Es una inconsistencia real de nomenclatura, no un error de esta entrega — se deja anotada aquí para que se resuelva deliberadamente (fusionar `doc/` dentro de `docs/` o archivarla) en vez de arrastrarse en silencio.
+
+> **Resuelto el 2026-11-15** ([ADR-0001](decisions/ADR-0001-docs-raiz-canonica.md)). `doc/` se archivó en [`docs/archive/legacy-doc/`](../archive/legacy-doc/README.md) y `docs/` es la única raíz documental. El índice central está en [`docs/README.md`](../README.md). Las decisiones de arquitectura nuevas se registran en [`decisions/`](decisions/README.md). Cómo se reparten los bounded contexts según las decisiones de producto de 2026-11: [`02-modulos/mapa-decisiones-producto.md`](02-modulos/mapa-decisiones-producto.md).

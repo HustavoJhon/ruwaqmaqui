@@ -45,10 +45,13 @@ ruwaqmaqui/
 │
 ├── infra/                      → IaC, compose por entorno
 ├── scripts/                    → seeds, migraciones auxiliares
-├── doc/                        → legado pre-serie estratégica (ver nota en README de esta carpeta)
-└── docs/
-    ├── execution/               → backlog, épicas, historias
-    └── architecture/            → esta carpeta
+└── docs/                       → única raíz documental (ADR-0001), índice en docs/README.md
+    ├── product/                 → visión, decisiones y reglas de producto
+    ├── architecture/            → esta carpeta (+ decisions/ con los ADR)
+    ├── execution/               → backlog, épicas, historias, task specs
+    ├── development/             → flujo de trabajo, tracker, sesiones
+    ├── implementation/          → guías, plantillas, runbooks
+    └── archive/                 → material histórico (incluye el antiguo doc/)
 ```
 
 ## Estructura interna de un módulo (`modules/<nombre>/`)

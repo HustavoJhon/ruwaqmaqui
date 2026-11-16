@@ -1,0 +1,22 @@
+# Archivo · `doc/` legado (pre-serie estratégica)
+
+Contenido migrado desde la antigua carpeta `doc/` (singular) el 2026-11-15, al establecer `docs/` como única raíz documental ([ADR-0001](../../architecture/decisions/ADR-0001-docs-raiz-canonica.md)).
+
+**Nada en esta carpeta es fuente de verdad.** Se conserva solo como registro histórico de la planificación temprana del proyecto (commit `daea53a`, 2026-08-05). Los archivos se movieron con `git mv`, así que su historial sigue disponible con `git log --follow`.
+
+## Clasificación de cada archivo
+
+| Archivo original          | Contenido                                                                                                                      | Clasificación                                                                                     | Sustituido por                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `doc/arquitecture.md`     | Una frase: monolito modular con módulos independientes, sin microservicios                                                     | Histórico. La idea sigue vigente y está formalizada                                               | [`architecture/00-principios.md`](../../architecture/00-principios.md) §1                                             |
+| `doc/modules.md`          | Encabezados `Auth`, `Compra`, `Venta` (solo `Auth` tiene una frase)                                                            | Histórico, incompleto                                                                             | [`architecture/02-modulos/registro-modulos.md`](../../architecture/02-modulos/registro-modulos.md)                    |
+| `doc/pages.md`            | Lista de páginas: home (banner, empresas), store, artesanas, about, login, register                                            | Histórico. Es útil como **insumo de UX**, pero no está decidido como arquitectura de información  | [`product/vision.md`](../../product/vision.md) (superficies), pendiente de una especificación de IA/UX                |
+| `doc/rol.md`              | Solo el encabezado `1. Super Administrador`                                                                                    | Histórico, incompleto                                                                             | `architecture/04-contratos/permissions-audit.md`, EPIC-06                                                             |
+| `doc/SDD/plan.md`         | Problema ("artesanas sin un lugar donde vender lo hecho a mano"), solución ("plataforma web integral") y una tabla SMART vacía | Histórico. El problema está incorporado en la visión; **los objetivos SMART nunca se definieron** | [`product/vision.md`](../../product/vision.md), [`product/open-questions.md`](../../product/open-questions.md) (KPIs) |
+| `doc/SDD/constitution.md` | Vacío (0 bytes)                                                                                                                | Innecesario. **Eliminado**                                                                        | —                                                                                                                     |
+| `doc/SDD/spec.md`         | Vacío (0 bytes)                                                                                                                | Innecesario. **Eliminado**                                                                        | —                                                                                                                     |
+
+## Observaciones que se conservan
+
+- `pages.md` menciona **"empresas"** en el home y la sección **"artesanas"** (en femenino). Son indicios tempranos de dos ideas que ahora son decisiones oficiales: la presencia de colectivos (asociaciones y comunidades) y el protagonismo de las artesanas. Ver [`product/seller-model.md`](../../product/seller-model.md).
+- La tabla SMART vacía de `SDD/plan.md` confirma que el proyecto **todavía no tiene objetivos medibles definidos**. Está registrado como pregunta abierta.
