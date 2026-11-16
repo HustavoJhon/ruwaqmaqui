@@ -2,7 +2,7 @@
 
 Estado real del proyecto. Este documento se actualiza con cada sesión de trabajo (ver `WORKFLOW.md`, OpenCode lo actualiza tras cada push exitoso) — nunca se reescribe de golpe. Las filas no se eliminan al cerrarse; el historial de cierre queda como registro permanente al final del documento, mismo espíritu de auditoría append-only que ya rige el resto del proyecto (`docs/architecture/04-contratos/permissions-audit.md`).
 
-**Última actualización:** _(pendiente — se completa en la primera sesión real)_
+**Última actualización:** 2026-11-15 · reconciliación documental ([sesión 005](sessions/2026-11-15-session-005.md)). Estado verificado contra el código y el historial de Git, no inferido.
 
 ## Leyenda de estado
 
@@ -10,11 +10,26 @@ Estado real del proyecto. Este documento se actualiza con cada sesión de trabaj
 
 ---
 
-## Estado por Fase (roadmap unificado — `BP §07`)
+## Estado por Fase estratégica (vigente — [ADR-0005](../architecture/decisions/ADR-0005-secuencia-estrategica-roadmap.md))
+
+Correspondencia épica → fase: [`docs/product/roadmap.md`](../product/roadmap.md).
+
+| Fase | Objetivo | Épicas | Estado | Fecha inicio | Gate cumplido |
+|---|---|---|---|---|---|
+| 0 — Fundación técnica y validación | Monorepo, PostgreSQL, CI, observabilidad | EPIC-01 | 🟨 | 05/08/2026 | ⬜ |
+| 1 — Identidad, artesanos, asociaciones y confianza | Cuentas, perfiles, colectivos, verificación | EPIC-02, 03, 04, 05, 06, 17 | ⬜ | — | ⬜ |
+| 2 — Historias, contenido y catálogo | La historia precede al producto | EPIC-07, 08, 13 | ⬜ | — | ⬜ |
+| 3 — Personalización, inventario y producción | Variantes, bajo pedido, capacidad | EPIC-28, 29 | ⬜ | — | ⬜ |
+| 4 — Ecommerce, checkout, pagos y pedidos | Primera compra real de punta a punta | EPIC-09, 10, 11, 12, 14 | ⬜ | — | ⬜ |
+| 5 — Internacionalización, envío y expansión | Idiomas, envío y multimoneda en producción | EPIC-16, 30, 31 | ⬜ | — | ⬜ |
+| 6 — Crecimiento, analítica y móvil | Descubrimiento, comunidad, analítica, apps | EPIC-15, 18, 19, 20, 25, 26, 27, 32 | ⬜ | — | ⬜ |
+| Sin fase asignada | Conservadas, no descartadas | EPIC-21, 22, 23, 24 | ⬜ | — | — |
+
+## Estado por Fase (roadmap unificado — `BP §07`) · *referencia histórica, sustituida por la tabla anterior*
 
 | Fase | Objetivo | Estado | % avance | Fecha inicio | Fecha cierre | Gate cumplido |
 |---|---|---|---|---|---|---|
-| 0 — Fundación | Sentar identidad de confianza | ⬜ | __ % | __/__/____ | __/__/____ | ⬜ |
+| 0 — Fundación | Sentar identidad de confianza | 🟨 | __ % | __/__/____ | __/__/____ | ⬜ |
 | 1 — MVP comercial y narrativo | Validar narrativa + verificación → compra real | ⬜ | __ % | __/__/____ | __/__/____ | ⬜ |
 | 2 — Descubrimiento y Organizaciones | Hacer encontrable lo publicado | ⬜ | __ % | __/__/____ | __/__/____ | ⬜ |
 | 3 — Comunidad | Activar lazos sociales | ⬜ | __ % | __/__/____ | __/__/____ | ⬜ |
@@ -24,9 +39,11 @@ Estado real del proyecto. Este documento se actualiza con cada sesión de trabaj
 
 ## Estado por Épica — Fase 0 y Fase 1 (descompuestas en historias y tareas)
 
+> La columna "Fase" usa la numeración `BP §07` de los archivos de épica. Para la fase estratégica vigente, ver la primera tabla.
+
 | Épica | Fase | Estado | % avance | Fecha inicio | Fecha cierre | Historias hechas | Plan de implementación |
 |---|---|---|---|---|---|---|---|
-| EPIC-01 Infraestructura técnica base | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
+| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 23 % (6/26 tareas) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
 | EPIC-02 Identity & Access | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 3 | _(pendiente)_ |
 | EPIC-03 Artisan Identity | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
 | EPIC-04 Craft Taxonomy mínima | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
@@ -46,8 +63,8 @@ Estado real del proyecto. Este documento se actualiza con cada sesión de trabaj
 | Épica | Fase | Estado |
 |---|---|---|
 | EPIC-15 Search & Discovery | 2 | ⬜ |
-| EPIC-16 Localization inicial | 2 | ⬜ |
-| EPIC-17 Organizations & Governance | 2 | ⬜ |
+| EPIC-16 Localization inicial | 2 → **5 estratégica** (ADR-0004) | ⬜ |
+| EPIC-17 Organizations & Governance | 2 → **1 estratégica** (ADR-0002) | ⬜ (sin descomponer) |
 | EPIC-18 Social & Engagement | 3 | ⬜ |
 | EPIC-19 Publicaciones efímeras | 3 | ⬜ |
 | EPIC-20 Messaging | 3 | ⬜ |
@@ -58,6 +75,11 @@ Estado real del proyecto. Este documento se actualiza con cada sesión de trabaj
 | EPIC-25 Aplicación móvil | 6 | ⬜ |
 | EPIC-26 Extracción selectiva de servicios | 6 | ⬜ |
 | EPIC-27 API pública | 6 | ⬜ |
+| EPIC-28 Variantes y personalización *(nueva, ADR-0003)* | 3 estratégica | ⬜ |
+| EPIC-29 Producción bajo pedido, capacidad y plazos *(nueva, ADR-0003)* | 3 estratégica | ⬜ |
+| EPIC-30 Envío internacional *(nueva, ADR-0004)* | 5 estratégica | ⬜ |
+| EPIC-31 Multimoneda y pagos internacionales *(nueva, ADR-0004)* | 5 estratégica | ⬜ |
+| EPIC-32 Analytics & Insights *(nueva, ADR-0005)* | 6 estratégica | ⬜ |
 
 Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate correspondiente y la épica se descomponga en historias (`docs/execution/00-metodologia.md`, planificación por olas) — en ese momento se les añade una tabla de tareas propia, siguiendo el mismo formato que EPIC-01 abajo.
 
@@ -65,13 +87,13 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 
 | Tarea | Estado | Fecha | Sesión de implementación |
 |---|---|---|---|
-| T01 Confirmar línea base | ⬜ | __/__/____ | _(pendiente)_ |
-| T02 Instalar Turborepo | ⬜ | __/__/____ | _(pendiente)_ |
-| T03 Workspaces de Bun | ⬜ | __/__/____ | _(pendiente)_ |
-| T04 Topología física | ⬜ | __/__/____ | _(pendiente)_ |
-| T05 Migrar código existente | ⬜ | __/__/____ | _(pendiente)_ |
-| T06 Ajustar imports | ⬜ | __/__/____ | _(pendiente)_ |
-| T07 Gate — dev/build | ⬜ | __/__/____ | _(pendiente)_ |
+| T01 Confirmar línea base | ✅ ¹ | 05/08/2026 | Sin registro: anterior al logging de sesiones (ver nota ¹) |
+| T02 Instalar Turborepo | ✅ | 05/08/2026 | Sin registro de sesión. Evidencia: commits `38c8e46`, `60a390d`, `turbo.json` |
+| T03 Workspaces de Bun | ✅ | 05/08/2026 | [`2026-08-05-session-001`](sessions/2026-08-05-session-001.md) · commit `9f1022e` |
+| T04 Topología física | ✅ | 06/08/2026 | [`2026-08-06-session-002`](sessions/2026-08-06-session-002.md) · commit `b822be9` |
+| T05 Migrar código existente | ✅ | 06/08/2026 | [`2026-08-06-session-003`](sessions/2026-08-06-session-003.md) · commit `8393370` |
+| T06 Ajustar imports | ✅ | 06/08/2026 | [`2026-08-06-session-004`](sessions/2026-08-06-session-004.md) · commit `9a90d00` |
+| T07 Gate — dev/build | ⬜ — **siguiente tarea** | __/__/____ | _(pendiente)_ · ver hallazgo ² antes de ejecutarla |
 | T08 Husky | ⬜ | __/__/____ | _(pendiente)_ |
 | T09 lint-staged + Commitlint | ⬜ | __/__/____ | _(pendiente)_ |
 | T10 Gate — pre-commit | ⬜ | __/__/____ | _(pendiente)_ |
@@ -91,6 +113,15 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T24 Gate — `/health` | ⬜ | __/__/____ | _(pendiente)_ |
 | T25 Checklist final | ⬜ | __/__/____ | _(pendiente)_ |
 | T26 Marcar EPIC-01 completada | ⬜ | __/__/____ | _(pendiente)_ |
+
+**Evidencia de las tareas abiertas (verificada 2026-11-15):** T08–T10: no existe `.husky/` ni commitlint. T11–T18: `drizzle.config.ts` sigue con `dialect: "sqlite"`, sin `.env.example`. T19–T21: no existe `.github/`. T22–T24: no hay logger ni endpoint `/health`.
+
+¹ **T01:** la Task Spec exige una confirmación *documentada*. No existe ese documento: `2026-08-05-session-001.md` declara que T01 y T02 "se ejecutaron y reportaron antes de que este requisito de logging se estableciera", y no se reconstruyen retroactivamente. Se marca como cerrada por esa declaración y porque T02–T06 se construyeron encima con éxito.
+
+² **Hallazgo previo a T07 (verificado 2026-11-15, sin corregir en esta sesión por estar fuera del alcance documental):**
+- `bun run typecheck` **falla** con `TS2688: Cannot find type definition file for 'bun-types'` (falta `node_modules/bun-types`, aunque `@types/bun` sí está instalado). La sesión 004 lo registró como exit 0, así que parece una regresión del entorno local de dependencias, no del código. Hay que comprobarlo con una instalación limpia al ejecutar T07.
+- `bun run format` (oxfmt `--check`) **falla** en 122 archivos ya existentes, 112 de ellos en `docs/`. Los archivos Markdown nuevos de la sesión 005 sí se formatearon con oxfmt.
+- `bun run lint` y `bun run build` pasan.
 
 ---
 
