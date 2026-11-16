@@ -1,5 +1,7 @@
 # Product Backlog Maestro
 
+> **Alineación 2026-11-15 ([ADR-0005](../architecture/decisions/ADR-0005-secuencia-estrategica-roadmap.md)).** Las fases de este backlog siguen la numeración anterior (`BP §07`). La secuencia estratégica vigente es de 7 fases. La correspondencia épica → fase, las épicas nuevas EPIC-28 a EPIC-32 y las tensiones de dependencias están en [`docs/product/roadmap.md`](../product/roadmap.md). Cambios principales: **EPIC-17 (Organizations) pasa a la Fase 1** ([ADR-0002](../architecture/decisions/ADR-0002-modelo-vendedor.md)) y **EPIC-16 pasa a la Fase 5**. La nota "MVP opera en un solo idioma/mercado" queda sustituida por [ADR-0004](../architecture/decisions/ADR-0004-preparacion-internacional.md). Las historias, los criterios de aceptación y las dependencias no cambian.
+
 Todas las épicas del roadmap unificado (`BP §07`). Fase 0 y Fase 1 están descompuestas en historias (ver `02-epicas/`). Fase 2 en adelante aparecen solo a nivel de épica — se descomponen al alcanzar el gate de la fase anterior (`00-metodologia.md`).
 
 ## Fase 0 — Fundación
@@ -64,8 +66,20 @@ Todas las épicas del roadmap unificado (`BP §07`). Fase 0 y Fase 1 están desc
 | EPIC-26 | Extracción selectiva de servicios | Could | Solo con evidencia real de carga (`ARQ §10`) |
 | EPIC-27 | API pública | Won't (hasta Fase 6) | Explícitamente prematura antes (`BP §10`) |
 
+## Épicas añadidas el 2026-11-15 *(no descompuestas, fase estratégica según ADR-0005)*
+
+| ID | Épica | Fase estratégica | Prioridad orientativa | Dependencias | Origen |
+|---|---|---|---|---|---|
+| EPIC-28 | Variantes y personalización controlada por el artesano | 3 | Must (de su fase) | EPIC-08 | [ADR-0003](../architecture/decisions/ADR-0003-modelo-producto.md) |
+| EPIC-29 | Producción bajo pedido, capacidad y plazos | 3 | Must (de su fase) | EPIC-08, EPIC-28 | ADR-0003 |
+| EPIC-30 | Envío internacional y zonas de envío | 5 | Must (de su fase) | EPIC-09 | [ADR-0004](../architecture/decisions/ADR-0004-preparacion-internacional.md) |
+| EPIC-31 | Multimoneda y pagos internacionales | 5 | Must (de su fase) | EPIC-09 | ADR-0004 |
+| EPIC-32 | Analytics & Insights | 6 | Should | EPIC-09 | [ADR-0005](../architecture/decisions/ADR-0005-secuencia-estrategica-roadmap.md) |
+
 ## Resumen de alcance de este plan
 
 - **27 épicas identificadas** en todo el roadmap.
 - **14 épicas descompuestas en historias** (Fase 0 y Fase 1) — el foco ejecutable de este plan.
 - **13 épicas en backlog de alto nivel** (Fase 2-6), a la espera de su gate de fase.
+
+> **Actualización 2026-11-15:** **32 épicas** en total (se añaden EPIC-28 a EPIC-32). Siguen siendo **14 las descompuestas** en historias (EPIC-01 a EPIC-14). EPIC-17 pasa a la Fase 1 estratégica, pero **todavía no está descompuesta**.

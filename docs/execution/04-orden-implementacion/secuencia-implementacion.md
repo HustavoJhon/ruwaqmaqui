@@ -1,5 +1,7 @@
 # Orden Exacto de Implementación
 
+> **Alineación 2026-11-15 ([ADR-0005](../../architecture/decisions/ADR-0005-secuencia-estrategica-roadmap.md)).** Los bloques 1–3 siguen vigentes para el trabajo inmediato, y además **EPIC-17 (Organizations) se suma a la Fase 1 estratégica**. A partir del Bloque 4 rige la secuencia de [`docs/product/roadmap.md`](../../product/roadmap.md): contenido y catálogo (Fase 2) → personalización y producción (Fase 3) → comercio (Fase 4). La "Regla de cierre de Fase 1" de este documento pasa a ser el gate de cierre de la **Fase 4 estratégica**.
+
 Secuencia recomendada para Fase 0 + Fase 1, agrupada en bloques de trabajo (no "sprints" con fecha, dado que la duración real depende del tamaño del equipo — ver `00-metodologia.md` sobre complejidad relativa).
 
 ## Bloque 1 — Cimientos (nada más puede empezar antes)
