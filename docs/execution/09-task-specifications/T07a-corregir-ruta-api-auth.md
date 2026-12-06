@@ -1,6 +1,6 @@
 # T07a · Corregir el patrón de ruta `/api/auth/**` para que `apps/api` exponga un endpoint operativo
 
-> **Estado de la especificación: Propuesta** ([ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md)). No se ejecuta hasta que el product owner la apruebe. El estado de ejecución solo se lleva en [`PROGRESS_TRACKER.md`](../../development/PROGRESS_TRACKER.md).
+> **Estado de la especificación: Aprobada** por el product owner el 2026-12-05 (propuesta original en `8f86e81`, sin cambios de alcance), conforme a [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md). Ejecutada en la [sesión 008](../../development/sessions/2026-12-05-session-008.md). El estado de ejecución solo se lleva en [`PROGRESS_TRACKER.md`](../../development/PROGRESS_TRACKER.md).
 
 ## Objetivo
 
