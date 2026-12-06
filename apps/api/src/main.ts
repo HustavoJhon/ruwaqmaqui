@@ -7,7 +7,7 @@ const app = new Hono();
 
 app.use("/api/**", cors());
 
-app.on(["POST", "GET"], "/api/auth/**", (c) => auth.handler(c.req.raw));
+app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 if (process.env.NODE_ENV === "production") {
   app.use("/*", serveStatic({ root: "apps/web/dist/client" }));
