@@ -1,6 +1,6 @@
 # ADR-0006 · Separar el AC2 del gate T07 y dejar el flujo de autenticación como trabajo pendiente
 
-**Estado:** Separación de AC2: Aceptada · Task Specs nuevas y enmiendas a T12/T14: Propuestas
+**Estado:** Separación de AC2: Aceptada · T07a: Aceptada y ejecutada · Enmiendas a T12/T14: Aceptadas con modificaciones (2026-12-05, ver «Resolución») · CORS a EPIC-02 y Task Spec de autenticación de EPIC-02: Propuestas
 **Fecha:** 2026-12-05
 **Decisores:** Product owner (resolución de [Q-005](../../product/open-questions.md))
 **Sustituye / precisa a:** AC2 de [`T07-gate-dev-build.md`](../../execution/09-task-specifications/T07-gate-dev-build.md)
@@ -62,7 +62,25 @@ El texto actual de T07 **no permite** interpretarlo como solo transporte: exige 
 - [`open-questions.md`](../../product/open-questions.md): Q-005 resuelta.
 - [`PROGRESS_TRACKER.md`](../../development/PROGRESS_TRACKER.md): estado de T07 y T07a.
 
+## Resolución de las enmiendas a T12 y T14 (2026-12-05)
+
+El product owner aprobó las decisiones D1–D8 de la auditoría [`EPIC-01-bloque-2-auditoria-postgresql.md`](../../execution/08-implementation-plans/EPIC-01-bloque-2-auditoria-postgresql.md). Las decisiones anteriores de este ADR no cambian.
+
+| #   | Decisión aprobada                                                                                                                                                                                                                | Aplicada en                      |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| D1  | **Enmienda a T12, con modificaciones:** esquema PostgreSQL compatible con la versión **instalada** de Better Auth, escrito a mano con `pg-core`, más una prueba automatizada que lo compara con `getAuthTables()`                | T12                              |
+| D2  | **Enmienda a T14, con modificaciones:** T14 se divide en **T14a** (aplicar la migración, antes de T15) y **T14b** (registro y login por HTTP sobre PostgreSQL, después de T15). Sin correo de verificación ni paridad con SQLite | T14, T15, T18                    |
+| D3  | Esquema en `packages/db/schema/identity.ts`; migraciones en `packages/db/migrations/`; la carpeta `drizzle/` se retira del árbol y su historial queda en Git                                                                     | T12, T13                         |
+| D4  | Driver `postgres` (postgres.js), declarado en `packages/db`                                                                                                                                                                      | T15 (y `drizzle-kit` desde T14a) |
+| D5  | Compose independiente con `postgres:18-alpine`; el `docker-compose.yml` existente no se modifica                                                                                                                                 | T14a                             |
+| D6  | Script `db:migrate` como mecanismo versionado para aplicar migraciones; `db:push` nunca con datos reales                                                                                                                         | T13, T18                         |
+| D7  | **Aplazada, no rechazada:** proveedor gestionado, región y cuenta de T11. No bloquea el desarrollo local                                                                                                                         | T11                              |
+| D8  | `bun test`. Las pruebas de integración se omiten en local si no hay URL de base de datos de prueba; CI debe exigirla y ejecutarlas todas                                                                                         | T12–T18, T20                     |
+
+Siguen **propuestas**, sin aprobar: CORS en EPIC-02 (US-02.2.1) y la Task Spec de EPIC-02 para formularios, cliente de autenticación y pruebas de integración web.
+
 ## Preguntas abiertas
 
-- Aprobar T07a para ejecutarla.
-- Aprobar las enmiendas propuestas a T12 y T14 cuando se preparen esas tareas.
+- ~~Aprobar T07a para ejecutarla.~~ Aprobada y ejecutada (sesión 008).
+- ~~Aprobar las enmiendas propuestas a T12 y T14 cuando se preparen esas tareas.~~ Resuelto el 2026-12-05 (ver «Resolución»).
+- Aprobar CORS en EPIC-02 y la Task Spec de autenticación web de EPIC-02.
