@@ -1,5 +1,7 @@
 # T17 · Actualizar `.env.example` y el esquema Zod de variables de entorno
 
+> **Nota (auditoría del 2026-12-05):** en la máquina de desarrollo actual no existe `.env` en la raíz, así que el «`.env` actual» del Contexto no se puede usar como referencia. Las variables se deducen del código: `DATABASE_URL`, `PORT`, `NODE_ENV`, `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL` (lista `passThroughEnv` de `turbo.json`), más `TEST_DATABASE_URL` para las pruebas de integración (D8). Depende de T14b además de T15.
+
 ## Objetivo
 Crear `.env.example` (inexistente hasta ahora, hallazgo ya señalado en la auditoría técnica original como fricción de onboarding) y un esquema Zod centralizado en `packages/config` que valide todas las variables de entorno al arranque, incluyendo la nueva `DATABASE_URL` de PostgreSQL.
 
