@@ -2,7 +2,7 @@
 
 Estado real del proyecto. Este documento se actualiza con cada sesión de trabajo (ver `WORKFLOW.md`, OpenCode lo actualiza tras cada push exitoso) — nunca se reescribe de golpe. Las filas no se eliminan al cerrarse; el historial de cierre queda como registro permanente al final del documento, mismo espíritu de auditoría append-only que ya rige el resto del proyecto (`docs/architecture/04-contratos/permissions-audit.md`).
 
-**Última actualización:** 2026-12-05 · gate T07 ([sesión 006](sessions/2026-12-05-session-006.md)). Estado verificado contra el código y el historial de Git, no inferido.
+**Última actualización:** 2026-12-05 · Q-005 resuelta, AC2 de T07 enmendado ([sesión 007](sessions/2026-12-05-session-007.md), [ADR-0006](../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md)). Estado verificado contra el código y el historial de Git, no inferido.
 
 ## Leyenda de estado
 
@@ -93,7 +93,8 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T04 Topología física | ✅ | 06/08/2026 | [`2026-08-06-session-002`](sessions/2026-08-06-session-002.md) · commit `b822be9` |
 | T05 Migrar código existente | ✅ | 06/08/2026 | [`2026-08-06-session-003`](sessions/2026-08-06-session-003.md) · commit `8393370` |
 | T06 Ajustar imports | ✅ | 06/08/2026 | [`2026-08-06-session-004`](sessions/2026-08-06-session-004.md) · commit `9a90d00` |
-| T07 Gate — dev/build | 🟥 Bloqueada en AC2 (AC1 ✅, AC3 ✅) · pendiente de Q-005 | 05/12/2026 | [`2026-12-05-session-006`](sessions/2026-12-05-session-006.md) · commits `6bdc1a5`, `75744ed`, `d3406d9` (sin push) · ver hallazgo ³ |
+| T07 Gate — dev/build | 🟥 Bloqueada por T07a · AC1 ✅ · AC2a ⬜ (sin endpoint operativo) · AC3 ✅ · AC2b fuera de T07 (ADR-0006) | 05/12/2026 | [`session-006`](sessions/2026-12-05-session-006.md), [`session-007`](sessions/2026-12-05-session-007.md) · commits `6bdc1a5`, `75744ed`, `d3406d9` (sin push) · ver hallazgo ³ |
+| T07a Corregir ruta `/api/auth/*` *(Propuesta, ADR-0006)* | ⬜ Pendiente de aprobación | __/__/____ | [Task Spec](../execution/09-task-specifications/T07a-corregir-ruta-api-auth.md) · desbloquea AC2a de T07 |
 | T08 Husky | ⬜ | __/__/____ | _(pendiente)_ |
 | T09 lint-staged + Commitlint | ⬜ | __/__/____ | _(pendiente)_ |
 | T10 Gate — pre-commit | ⬜ | __/__/____ | _(pendiente)_ |
@@ -129,6 +130,9 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 - **AC1 ✅** `bun run dev` arranca `api` (`:3000`) y `web` (`:5173`), tras corregir dos regresiones de T05/T06: el strict env mode de Turborepo descartaba las variables de entorno (`75744ed`) y `apps/api` no cargaba el `.env` raíz (`d3406d9`).
 - **AC3 ✅** `bun run build` genera `apps/web/dist/client` y `bun run start` lo sirve (`GET /` y assets 200).
 - **AC2 🟥** El registro/login nunca funcionó, tampoco antes de la reorganización: formularios sin handler, `/api/auth/*` responde 404 (patrón `**` de Hono) y el esquema es incompatible con better-auth (desde `3969eb5`). No hay regresión, pero tampoco flujo que verificar. Decisión: **Q-005**.
+- **Actualización (sesión 007): Q-005 resuelta por [ADR-0006](../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md).** AC2 se separa en dos:
+  - **AC2a ⬜**: transporte por el proxy `/api` contra un endpoint operativo. Se ha demostrado que el proxy reenvía (API detenida → 502), pero ningún endpoint bajo `/api` responde 2xx. Depende de **T07a**.
+  - **AC2b, fuera de T07**: la autenticación funcional sigue **pendiente**, repartida así: enrutamiento → T07a; CORS (hoy inerte, latente) → EPIC-02 US-02.2.1; esquema compatible con Better Auth → T12 (enmienda propuesta); validación sobre PostgreSQL → T14 (enmienda propuesta); formularios, cliente de auth y pruebas de integración → Task Spec futura de EPIC-02.
 
 ---
 
