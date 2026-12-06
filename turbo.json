@@ -17,7 +17,13 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["PORT", "DATABASE_URL", "NODE_ENV", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL"]
+      "passThroughEnv": [
+        "PORT",
+        "DATABASE_URL",
+        "NODE_ENV",
+        "BETTER_AUTH_SECRET",
+        "BETTER_AUTH_URL"
+      ]
     }
   }
 }
