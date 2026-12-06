@@ -2,7 +2,7 @@
 
 Estado real del proyecto. Este documento se actualiza con cada sesión de trabajo (ver `WORKFLOW.md`, OpenCode lo actualiza tras cada push exitoso) — nunca se reescribe de golpe. Las filas no se eliminan al cerrarse; el historial de cierre queda como registro permanente al final del documento, mismo espíritu de auditoría append-only que ya rige el resto del proyecto (`docs/architecture/04-contratos/permissions-audit.md`).
 
-**Última actualización:** 2026-11-15 · reconciliación documental ([sesión 005](sessions/2026-11-15-session-005.md)). Estado verificado contra el código y el historial de Git, no inferido.
+**Última actualización:** 2026-12-05 · gate T07 ([sesión 006](sessions/2026-12-05-session-006.md)). Estado verificado contra el código y el historial de Git, no inferido.
 
 ## Leyenda de estado
 
@@ -93,7 +93,7 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T04 Topología física | ✅ | 06/08/2026 | [`2026-08-06-session-002`](sessions/2026-08-06-session-002.md) · commit `b822be9` |
 | T05 Migrar código existente | ✅ | 06/08/2026 | [`2026-08-06-session-003`](sessions/2026-08-06-session-003.md) · commit `8393370` |
 | T06 Ajustar imports | ✅ | 06/08/2026 | [`2026-08-06-session-004`](sessions/2026-08-06-session-004.md) · commit `9a90d00` |
-| T07 Gate — dev/build | ⬜ — **siguiente tarea** | __/__/____ | _(pendiente)_ · ver hallazgo ² antes de ejecutarla |
+| T07 Gate — dev/build | 🟥 Bloqueada en AC2 (AC1 ✅, AC3 ✅) · pendiente de Q-005 | 05/12/2026 | [`2026-12-05-session-006`](sessions/2026-12-05-session-006.md) · commits `6bdc1a5`, `75744ed`, `d3406d9` (sin push) · ver hallazgo ³ |
 | T08 Husky | ⬜ | __/__/____ | _(pendiente)_ |
 | T09 lint-staged + Commitlint | ⬜ | __/__/____ | _(pendiente)_ |
 | T10 Gate — pre-commit | ⬜ | __/__/____ | _(pendiente)_ |
@@ -122,6 +122,13 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 - `bun run typecheck` **falla** con `TS2688: Cannot find type definition file for 'bun-types'` (falta `node_modules/bun-types`, aunque `@types/bun` sí está instalado). La sesión 004 lo registró como exit 0, así que parece una regresión del entorno local de dependencias, no del código. Hay que comprobarlo con una instalación limpia al ejecutar T07.
 - `bun run format` (oxfmt `--check`) **falla** en 122 archivos ya existentes, 112 de ellos en `docs/`. Los archivos Markdown nuevos de la sesión 005 sí se formatearon con oxfmt.
 - `bun run lint` y `bun run build` pasan.
+
+> **Actualización 2026-12-05 ([sesión 006](sessions/2026-12-05-session-006.md)):** la regresión de `typecheck` está **resuelta** (`6bdc1a5`). La causa era de configuración, no del entorno: con workspaces, Bun 1.3 usa el linker `isolated` y `bun-types` (dependencia transitiva) no queda en `node_modules/`; el `tsconfig` base ahora referencia `@types/bun` (`"types": ["bun"]`). `bun run format` sigue fallando en los 122 archivos heredados (sin cambios).
+
+³ **Gate T07 (verificado 2026-12-05):**
+- **AC1 ✅** `bun run dev` arranca `api` (`:3000`) y `web` (`:5173`), tras corregir dos regresiones de T05/T06: el strict env mode de Turborepo descartaba las variables de entorno (`75744ed`) y `apps/api` no cargaba el `.env` raíz (`d3406d9`).
+- **AC3 ✅** `bun run build` genera `apps/web/dist/client` y `bun run start` lo sirve (`GET /` y assets 200).
+- **AC2 🟥** El registro/login nunca funcionó, tampoco antes de la reorganización: formularios sin handler, `/api/auth/*` responde 404 (patrón `**` de Hono) y el esquema es incompatible con better-auth (desde `3969eb5`). No hay regresión, pero tampoco flujo que verificar. Decisión: **Q-005**.
 
 ---
 
