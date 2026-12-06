@@ -49,10 +49,12 @@ Es la corrección más urgente identificada en toda la Arquitectura Técnica (`A
 
 AC vigentes (enmienda D1):
 
-- [ ] Given `drizzle.config.ts` actualizado (`dialect: "postgresql"`, esquema en `packages/db/schema/identity.ts`), when se ejecuta `drizzle-kit generate` contra un directorio temporal, then genera SQL de PostgreSQL válido (sin sintaxis SQLite). La migración versionada la produce T13.
-- [ ] Given el esquema, when se inspeccionan los tipos de columna, then `email_verified` es `boolean` y todas las fechas son `timestamp with time zone`.
-- [ ] Given la prueba de compatibilidad, when se ejecuta con `bun test`, then cada campo de `getAuthTables()` de la versión instalada de Better Auth existe con la obligatoriedad, el tipo, la unicidad y la referencia (`ON DELETE CASCADE`) correctos, y no hay columnas obligatorias sin valor que Better Auth no rellene.
-- [ ] Given el repositorio, when se ejecutan `typecheck`, `lint`, `test` y `build`, then pasan, y el runtime sigue funcionando sobre SQLite.
+- [x] Given `drizzle.config.ts` actualizado (`dialect: "postgresql"`, esquema en `packages/db/schema/identity.ts`), when se ejecuta `drizzle-kit generate` contra un directorio temporal, then genera SQL de PostgreSQL válido (sin sintaxis SQLite). La migración versionada la produce T13.
+- [x] Given el esquema, when se inspeccionan los tipos de columna, then `email_verified` es `boolean` y todas las fechas son `timestamp with time zone`.
+- [x] Given la prueba de compatibilidad, when se ejecuta con `bun test`, then cada campo de `getAuthTables()` de la versión instalada de Better Auth existe con la obligatoriedad, el tipo, la unicidad y la referencia (`ON DELETE CASCADE`) correctos, y no hay columnas obligatorias sin valor que Better Auth no rellene.
+- [x] Given el repositorio, when se ejecutan `typecheck`, `lint`, `test` y `build`, then pasan, y el runtime sigue funcionando sobre SQLite.
+
+Verificados en la [sesión 016](../../development/sessions/2026-12-05-session-016.md) (commits `7db6751`, `0415a42`, `4bd5560`).
 
 AC originales (sustituidos por los anteriores):
 
