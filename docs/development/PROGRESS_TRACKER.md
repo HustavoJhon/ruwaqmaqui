@@ -2,7 +2,7 @@
 
 Estado real del proyecto. Este documento se actualiza con cada sesión de trabajo (ver `WORKFLOW.md`, OpenCode lo actualiza tras cada push exitoso) — nunca se reescribe de golpe. Las filas no se eliminan al cerrarse; el historial de cierre queda como registro permanente al final del documento, mismo espíritu de auditoría append-only que ya rige el resto del proyecto (`docs/architecture/04-contratos/permissions-audit.md`).
 
-**Última actualización:** 2026-12-05 · T10a, typecheck en `pre-commit` ([sesión 012](sessions/2026-12-05-session-012.md)). Estado verificado contra el código y el historial de Git, no inferido.
+**Última actualización:** 2026-12-05 · T10b, caché de Turborepo ([sesión 013](sessions/2026-12-05-session-013.md)). Estado verificado contra el código y el historial de Git, no inferido.
 
 ## Leyenda de estado
 
@@ -43,7 +43,7 @@ Correspondencia épica → fase: [`docs/product/roadmap.md`](../product/roadmap.
 
 | Épica | Fase | Estado | % avance | Fecha inicio | Fecha cierre | Historias hechas | Plan de implementación |
 |---|---|---|---|---|---|---|---|
-| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 43 % (12/28 tareas, T07a y T10a incluidas) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
+| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 45 % (13/29 tareas, T07a, T10a y T10b incluidas) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
 | EPIC-02 Identity & Access | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 3 | _(pendiente)_ |
 | EPIC-03 Artisan Identity | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
 | EPIC-04 Craft Taxonomy mínima | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
@@ -99,6 +99,7 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T09 lint-staged + Commitlint | ✅ 3/3 AC (lint-staged solo sobre JS/TS, Q-006) | 05/12/2026 | [`session-010`](sessions/2026-12-05-session-010.md) · commits `aca42a1`…`5069770` |
 | T10 Gate — pre-commit | ✅ 3/3 AC (clon aislado, desde la raíz y desde un subdirectorio, más comprobación en el repo real) | 05/12/2026 | [`session-011`](sessions/2026-12-05-session-011.md) |
 | T10a Typecheck en hooks *(opción A)* | ✅ 3/3 AC · límites K1/K2 documentados | 05/12/2026 | [`session-012`](sessions/2026-12-05-session-012.md) · commit `c59e1c9` |
+| T10b Caché de Turborepo y `tsconfig.base.json` | ✅ 4/4 AC (`globalDependencies`) | 05/12/2026 | [`session-013`](sessions/2026-12-05-session-013.md) · commit `cc5d189` |
 | T11 Provisionar PostgreSQL | ⬜ — **siguiente bloque** (T11/T12) | __/__/____ | _(pendiente)_ |
 | T12 Drizzle a Postgres | ⬜ | __/__/____ | _(pendiente)_ |
 | T13 Generar migración inicial | ⬜ | __/__/____ | _(pendiente)_ |
@@ -126,7 +127,7 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 - `bun run lint` y `bun run build` pasan.
 - *Corrección 2026-12-05 ([sesión 009](sessions/2026-12-05-session-009.md)):* entre `75744ed` y `9bf9eb7`, `format` daba 123 archivos, no 122: `turbo.json` se desformateó en `75744ed`. Corregido; vuelve a 122.
 - *Hallazgo 2026-12-05 ([sesión 010](sessions/2026-12-05-session-010.md)):* `bun run lint` nunca cargó `oxlint.json` (Oxlint solo descubre `.oxlintrc.json`), así que las reglas del proyecto no se aplicaban. Corregido con `-c oxlint.json` (`2e5dcbd`). El repositorio pasa con las reglas activas.
-- *Hallazgo 2026-12-05 ([sesión 012](sessions/2026-12-05-session-012.md)):* la caché de Turborepo **no se invalida** al cambiar `packages/config/tsconfig.base.json` (no está declarada como dependencia ni en `globalDependencies`): `turbo run typecheck` dio `4 cached`, exit 0, con errores reales. El hook usa `--force`; `bun run typecheck` a mano y en el futuro CI siguen expuestos. **Pendiente: tarea de corrección en `turbo.json` antes de T19.**
+- *Hallazgo 2026-12-05 ([sesión 012](sessions/2026-12-05-session-012.md)):* la caché de Turborepo **no se invalida** al cambiar `packages/config/tsconfig.base.json` (no está declarada como dependencia ni en `globalDependencies`): `turbo run typecheck` dio `4 cached`, exit 0, con errores reales. El hook usa `--force`; `bun run typecheck` a mano y en el futuro CI siguen expuestos. **Resuelto en T10b** (`cc5d189`, `globalDependencies`): sin `--force`, ahora da `0 cached`, rc 2.
 
 > **Actualización 2026-12-05 ([sesión 006](sessions/2026-12-05-session-006.md)):** la regresión de `typecheck` está **resuelta** (`6bdc1a5`). La causa era de configuración, no del entorno: con workspaces, Bun 1.3 usa el linker `isolated` y `bun-types` (dependencia transitiva) no queda en `node_modules/`; el `tsconfig` base ahora referencia `@types/bun` (`"types": ["bun"]`). `bun run format` sigue fallando en los 122 archivos heredados (sin cambios).
 
