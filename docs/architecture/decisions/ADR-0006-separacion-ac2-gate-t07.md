@@ -1,0 +1,68 @@
+# ADR-0006 · Separar el AC2 del gate T07 y dejar el flujo de autenticación como trabajo pendiente
+
+**Estado:** Separación de AC2: Aceptada · Task Specs nuevas y enmiendas a T12/T14: Propuestas
+**Fecha:** 2026-12-05
+**Decisores:** Product owner (resolución de [Q-005](../../product/open-questions.md))
+**Sustituye / precisa a:** AC2 de [`T07-gate-dev-build.md`](../../execution/09-task-specifications/T07-gate-dev-build.md)
+
+## Contexto
+
+El AC2 de T07 dice: _"Given ambos servicios corriendo, when se navega a la app web y se completa el flujo de login/registro existente (contra `apps/api`), then funciona igual que antes de la reorganización."_
+
+En la [sesión 006](../../development/sessions/2026-12-05-session-006.md), y con más detalle en la sesión 007 (la que redacta este ADR), se comprobó que ese flujo **no ha funcionado nunca**. Todo lo que sigue viene del commit `3969eb5` y la reorganización no lo cambió:
+
+1. **Formularios sin handler.** `/register` y `/login` no tienen `onSubmit` ni cliente de Better Auth, y son idénticos a los anteriores a T05.
+2. **Enrutamiento de Hono.** `app.use("/api/**", cors())` junto con `app.on(["POST","GET"], "/api/auth/**", …)` deja **toda** ruta `/api/auth/*` en 404 con Hono 4.12.27. Otras rutas bajo `/api` sí se resolverían, pero hoy no existe ninguna.
+3. **Esquema incompatible con Better Auth.** `createdAt`/`updatedAt` son `text`, `accounts` no tiene `password` y `sessions` no tiene `token`. El alta devuelve `FAILED_TO_CREATE_USER` (`TypeError: Binding expected string…`).
+4. **No hay pruebas de integración** del flujo, ni ninguna suite automatizada (llega con T19–T21).
+
+AC2 mezcla dos cosas que no son equivalentes:
+
+- **Transporte:** la web carga en el navegador y habla con `apps/api` a través del proxy `/api`. Esto es lo que la reorganización podía romper y lo que el gate existe para proteger.
+- **Funcionalidad de autenticación:** registro, login y persistencia. Esto nunca existió y construirlo corresponde a EPIC-02 y a T12–T14.
+
+El texto actual de T07 **no permite** interpretarlo como solo transporte: exige expresamente completar el flujo. Por eso se hace una enmienda formal y no una reinterpretación.
+
+## Decisión
+
+1. **El AC2 de T07 se separa** en:
+   - **AC2a (se queda en T07):** _Given ambos servicios en `bun run dev`, when la app web se carga en un navegador y se hace una petición a un endpoint real y operativo de `apps/api` a través del proxy `/api` de Vite, then responde con éxito (2xx) desde `apps/api`. Se demuestra también que la respuesta procede de `apps/api`: con la API detenida, el proxy devuelve un error._
+   - **AC2b (sale de T07):** _registro, login y persistencia de usuario funcionan con Better Auth._ Pasa a la tarea de autenticación propuesta más abajo. **No se considera cumplido ni equivalente a AC2a.**
+2. **No se acepta la "equivalencia con el estado previo" como aprobación de AC2.** Un flujo roto antes y después no demuestra nada sobre la reorganización. Darlo por pasado ocultaría tres defectos reales.
+3. **T07 sigue abierta** mientras AC2a no se verifique con un endpoint que funcione. Hoy **no se puede verificar**: no hay ningún endpoint operativo bajo `/api`, todos responden 404, y `/health` (T23) se servirá fuera de `/api`, así que no pasaría por el proxy.
+4. La forma más pequeña de desbloquear AC2a es la Task Spec propuesta [**T07a**](../../execution/09-task-specifications/T07a-corregir-ruta-api-auth.md). Cambia **solo** el patrón de la ruta (`/api/auth/**` → `/api/auth/*`), con lo que `GET /api/auth/ok` (Better Auth, sin base de datos ni sesión) queda operativo. **No toca CORS** ni implementa autenticación. Se queda en EPIC-01 porque EPIC-02 depende de EPIC-01: dejarla en EPIC-02 bloquearía T07 para siempre.
+5. **La autenticación funcional queda visiblemente pendiente** y repartida así (propuesta):
+
+   | Bloqueo                                               | Dónde va                                                                                                            | Motivo                                                                                                                                                   |
+   | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Patrón de ruta de Hono                                | **T07a** (EPIC-01)                                                                                                  | Desbloquea AC2a. Es enrutamiento, no lógica de autenticación                                                                                             |
+   | CORS (`cors()` con el patrón `/api/**`)               | **EPIC-02, US-02.2.1**                                                                                              | Hoy el middleware **no se ejecuta**: no hay `Access-Control-Allow-Origin`. Corregir solo el patrón abriría CORS a `*`. Va junto con la lista de orígenes |
+   | Esquema compatible con Better Auth                    | **T12** (enmienda propuesta)                                                                                        | T12 ya reescribe el esquema para PostgreSQL. Hacerlo compatible en ese momento evita una segunda migración                                               |
+   | Validación de registro y login sobre PostgreSQL       | **T14** (enmienda propuesta)                                                                                        | Su AC2/AC3 repite la premisa falsa ("igual que sobre SQLite") y espera un correo de verificación que nunca se configuró                                  |
+   | Formularios, cliente de auth y pruebas de integración | **Task Spec nueva de EPIC-02** (`US-02.1.1` + `US-02.1.3`), que se escribe con el plan de implementación de EPIC-02 | Es funcionalidad de producto nueva y depende del esquema de T12–T14                                                                                      |
+
+## Alternativas consideradas
+
+- **Aceptar AC2 por equivalencia con el estado previo.** Se descarta: el gate no verificaría nada y la deuda quedaría oculta.
+- **Corregir ahora todo el flujo dentro de T07.** Se descarta: supondría implementar EPIC-02 y T12–T14 dentro de un gate de verificación.
+- **Cambiar el middleware a `"/api/*"`.** Se descarta como arreglo de T07: activaría `cors()` sin argumentos, es decir, `Access-Control-Allow-Origin: *`, lo contrario de US-02.2.1.
+- **Añadir un endpoint nuevo (`/api/ping`).** Se descarta: es superficie nueva sin Task Spec. Además, `/api/auth/ok` ya existe y basta con hacerlo alcanzable.
+- **Verificar AC2a solo con el transporte** (el 404 de Hono a través del proxy). Se descarta como criterio de cierre: no es un endpoint operativo. Queda registrado como evidencia parcial.
+
+## Consecuencias
+
+- T07 pasa de "bloqueada por una decisión" a "bloqueada por T07a": AC1 ✅, AC2a ⬜, AC3 ✅. T08 en adelante siguen sin empezar, como manda el plan.
+- La sesión 004 calificó el `cors()` sin argumentos como "riesgo de seguridad real en el código actual". La evidencia de la sesión 007 lo matiza: hoy el middleware no se ejecuta. El riesgo es **latente**: aparece en cuanto alguien corrija el patrón sin restringir orígenes.
+- Las enmiendas a T12 y T14 **no se aplican** en este ADR. Se aplicarán cuando el product owner las apruebe, al preparar esas tareas.
+
+## Documentos afectados
+
+- [`T07-gate-dev-build.md`](../../execution/09-task-specifications/T07-gate-dev-build.md): sección "Enmienda formal (ADR-0006)". El texto original de AC2 se conserva.
+- [`T07a-corregir-ruta-api-auth.md`](../../execution/09-task-specifications/T07a-corregir-ruta-api-auth.md): nueva, en estado Propuesta.
+- [`open-questions.md`](../../product/open-questions.md): Q-005 resuelta.
+- [`PROGRESS_TRACKER.md`](../../development/PROGRESS_TRACKER.md): estado de T07 y T07a.
+
+## Preguntas abiertas
+
+- Aprobar T07a para ejecutarla.
+- Aprobar las enmiendas propuestas a T12 y T14 cuando se preparen esas tareas.

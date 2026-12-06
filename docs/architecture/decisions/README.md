@@ -21,13 +21,14 @@ Si un ADR combina una **decisión de producto confirmada** con una **propuesta t
 
 ## Índice
 
-| ADR                                                   | Título                                                    | Estado                                       |
-| ----------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- |
-| [ADR-0001](ADR-0001-docs-raiz-canonica.md)            | `docs/` como única raíz documental                        | Aceptada                                     |
-| [ADR-0002](ADR-0002-modelo-vendedor.md)               | Modelo de vendedor: artesanos individuales y asociaciones | Producto: Aceptada · Arquitectura: Propuesta |
-| [ADR-0003](ADR-0003-modelo-producto.md)               | Modelo de producto: stock, bajo pedido y personalizable   | Producto: Aceptada · Arquitectura: Propuesta |
-| [ADR-0004](ADR-0004-preparacion-internacional.md)     | Preparación internacional desde la base                   | Producto: Aceptada · Arquitectura: Propuesta |
-| [ADR-0005](ADR-0005-secuencia-estrategica-roadmap.md) | Secuencia estratégica del roadmap en 7 fases              | Aceptada                                     |
+| ADR                                                   | Título                                                         | Estado                                                    |
+| ----------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------- |
+| [ADR-0001](ADR-0001-docs-raiz-canonica.md)            | `docs/` como única raíz documental                             | Aceptada                                                  |
+| [ADR-0002](ADR-0002-modelo-vendedor.md)               | Modelo de vendedor: artesanos individuales y asociaciones      | Producto: Aceptada · Arquitectura: Propuesta              |
+| [ADR-0003](ADR-0003-modelo-producto.md)               | Modelo de producto: stock, bajo pedido y personalizable        | Producto: Aceptada · Arquitectura: Propuesta              |
+| [ADR-0004](ADR-0004-preparacion-internacional.md)     | Preparación internacional desde la base                        | Producto: Aceptada · Arquitectura: Propuesta              |
+| [ADR-0005](ADR-0005-secuencia-estrategica-roadmap.md) | Secuencia estratégica del roadmap en 7 fases                   | Aceptada                                                  |
+| [ADR-0006](ADR-0006-separacion-ac2-gate-t07.md)       | Separar el AC2 del gate T07 y dejar la autenticación pendiente | Separación: Aceptada · Task Specs y enmiendas: Propuestas |
 
 ## Plantilla
 
