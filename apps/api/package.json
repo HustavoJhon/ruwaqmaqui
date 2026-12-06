@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "bun --env-file=../../.env --watch src/main.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
   },
   "dependencies": {
     "@ruwaqmaqui/auth": "workspace:*"
