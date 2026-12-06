@@ -31,6 +31,15 @@ Ninguno — es una tarea de verificación pura. Si se encuentran defectos, su co
 - [ ] Given ambos servicios corriendo, when se navega a la app web y se completa el flujo de login/registro existente (contra `apps/api`), then funciona igual que antes de la reorganización.
 - [ ] Given el monorepo reorganizado, when se ejecuta `bun run build`, then el build completa sin error y genera el artefacto de producción esperado (`apps/web` compilado, `apps/api` listo para ejecutarse).
 
+## Enmienda formal del AC2 ([ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md), 2026-12-05)
+
+El AC2 de arriba se conserva tal como estaba, como registro histórico. **Ya no es el criterio vigente**: lo sustituyen los dos siguientes, porque el flujo de login/registro que nombra no ha funcionado nunca (formularios sin handler, `/api/auth/*` en 404, esquema incompatible con Better Auth, todo desde `3969eb5`). Resolución de [Q-005](../../product/open-questions.md).
+
+- [ ] **AC2a (vigente en T07):** Given ambos servicios en `bun run dev`, when la app web se carga en un navegador y se hace una petición a un endpoint real y operativo de `apps/api` a través del proxy `/api` de Vite, then responde con éxito (2xx) desde `apps/api`. Además, con `apps/api` detenida, el proxy responde con un error, lo que demuestra que la respuesta procedía de la API.
+- **AC2b (fuera de T07):** registro, login y persistencia de usuario con Better Auth. Se trasladan a T12/T14 (esquema, enmienda propuesta) y a una Task Spec de EPIC-02 (formularios, cliente y pruebas de integración). AC2b **no** se considera cumplido ni equivalente a AC2a.
+
+Hoy AC2a no se puede verificar porque no hay ningún endpoint operativo bajo `/api`. Se desbloquea con [T07a](T07a-corregir-ruta-api-auth.md) (Propuesta). El Definition of Done de abajo se lee con AC2a en lugar de AC2.
+
 ## Definition of Done
 - Ambos criterios de aceptación verificados explícitamente, no asumidos.
 - Ninguna regresión de comportamiento respecto al estado del repositorio antes de EPIC-01.
