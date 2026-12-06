@@ -2,7 +2,7 @@
 
 Estado real del proyecto. Este documento se actualiza con cada sesión de trabajo (ver `WORKFLOW.md`, OpenCode lo actualiza tras cada push exitoso) — nunca se reescribe de golpe. Las filas no se eliminan al cerrarse; el historial de cierre queda como registro permanente al final del documento, mismo espíritu de auditoría append-only que ya rige el resto del proyecto (`docs/architecture/04-contratos/permissions-audit.md`).
 
-**Última actualización:** 2026-12-05 · Q-005 resuelta, AC2 de T07 enmendado ([sesión 007](sessions/2026-12-05-session-007.md), [ADR-0006](../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md)). Estado verificado contra el código y el historial de Git, no inferido.
+**Última actualización:** 2026-12-05 · T07a ejecutada y gate T07 verificado ([sesión 008](sessions/2026-12-05-session-008.md)). Estado verificado contra el código y el historial de Git, no inferido.
 
 ## Leyenda de estado
 
@@ -43,7 +43,7 @@ Correspondencia épica → fase: [`docs/product/roadmap.md`](../product/roadmap.
 
 | Épica | Fase | Estado | % avance | Fecha inicio | Fecha cierre | Historias hechas | Plan de implementación |
 |---|---|---|---|---|---|---|---|
-| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 23 % (6/26 tareas) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
+| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 30 % (8/27 tareas, T07a incluida) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
 | EPIC-02 Identity & Access | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 3 | _(pendiente)_ |
 | EPIC-03 Artisan Identity | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
 | EPIC-04 Craft Taxonomy mínima | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
@@ -93,9 +93,9 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T04 Topología física | ✅ | 06/08/2026 | [`2026-08-06-session-002`](sessions/2026-08-06-session-002.md) · commit `b822be9` |
 | T05 Migrar código existente | ✅ | 06/08/2026 | [`2026-08-06-session-003`](sessions/2026-08-06-session-003.md) · commit `8393370` |
 | T06 Ajustar imports | ✅ | 06/08/2026 | [`2026-08-06-session-004`](sessions/2026-08-06-session-004.md) · commit `9a90d00` |
-| T07 Gate — dev/build | 🟥 Bloqueada por T07a · AC1 ✅ · AC2a ⬜ (sin endpoint operativo) · AC3 ✅ · AC2b fuera de T07 (ADR-0006) | 05/12/2026 | [`session-006`](sessions/2026-12-05-session-006.md), [`session-007`](sessions/2026-12-05-session-007.md) · commits `6bdc1a5`, `75744ed`, `d3406d9` (sin push) · ver hallazgo ³ |
-| T07a Corregir ruta `/api/auth/*` *(Propuesta, ADR-0006)* | ⬜ Pendiente de aprobación | __/__/____ | [Task Spec](../execution/09-task-specifications/T07a-corregir-ruta-api-auth.md) · desbloquea AC2a de T07 |
-| T08 Husky | ⬜ | __/__/____ | _(pendiente)_ |
+| T07 Gate — dev/build | ✅ AC1 ✅ · AC2a ✅ · AC3 ✅ (AC vigentes tras ADR-0006) · AC2b fuera de T07, **pendiente** | 05/12/2026 | [`session-006`](sessions/2026-12-05-session-006.md), [`session-007`](sessions/2026-12-05-session-007.md), [`session-008`](sessions/2026-12-05-session-008.md) · commits `6bdc1a5`, `75744ed`, `d3406d9` · ver hallazgo ³ |
+| T07a Corregir ruta `/api/auth/*` *(ADR-0006)* | ✅ 3/3 AC | 05/12/2026 | [`session-008`](sessions/2026-12-05-session-008.md) · commits `93b31f0`, `0a926c8` |
+| T08 Husky | ⬜ — **siguiente tarea** | __/__/____ | _(pendiente)_ |
 | T09 lint-staged + Commitlint | ⬜ | __/__/____ | _(pendiente)_ |
 | T10 Gate — pre-commit | ⬜ | __/__/____ | _(pendiente)_ |
 | T11 Provisionar PostgreSQL | ⬜ | __/__/____ | _(pendiente)_ |
@@ -133,6 +133,12 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 - **Actualización (sesión 007): Q-005 resuelta por [ADR-0006](../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md).** AC2 se separa en dos:
   - **AC2a ⬜**: transporte por el proxy `/api` contra un endpoint operativo. Se ha demostrado que el proxy reenvía (API detenida → 502), pero ningún endpoint bajo `/api` responde 2xx. Depende de **T07a**.
   - **AC2b, fuera de T07**: la autenticación funcional sigue **pendiente**, repartida así: enrutamiento → T07a; CORS (hoy inerte, latente) → EPIC-02 US-02.2.1; esquema compatible con Better Auth → T12 (enmienda propuesta); validación sobre PostgreSQL → T14 (enmienda propuesta); formularios, cliente de auth y pruebas de integración → Task Spec futura de EPIC-02.
+- **Actualización (sesión 008): T07a ejecutada.** La ruta pasa de `/api/auth/**` a `/api/auth/*` y CORS no se toca. Se añaden 4 pruebas con `bun test`.
+  - `fetch("/api/auth/ok")` desde la web en Chromium → 200 `{"ok":true}` por el proxy.
+  - Con la API detenida → 502.
+  - Ninguna respuesta lleva `Access-Control-Allow-Origin`.
+  - **AC2a ✅ → T07 cerrada.**
+  - Efecto conocido: `sign-up/email` pasa de 404 a 422 por el esquema (AC2b, pendiente).
 
 ---
 
