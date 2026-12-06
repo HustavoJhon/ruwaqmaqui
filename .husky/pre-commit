@@ -1,3 +1,3 @@
-# Hook pre-commit gestionado por Husky (T08).
-# Intencionadamente sin validaciones: T09 añade aquí lint-staged (Oxlint y Oxfmt sobre los archivos en stage).
-# Ver docs/execution/09-task-specifications/T08-husky.md y T09-lint-staged-commitlint.md.
+# Hook pre-commit (T08 + T09): Oxlint y Oxfmt solo sobre los archivos JS/TS en stage.
+# La configuración está en la clave "lint-staged" de package.json.
+bunx --bun lint-staged
