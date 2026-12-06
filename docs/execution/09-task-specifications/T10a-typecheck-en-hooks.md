@@ -1,6 +1,6 @@
 # T10a · Añadir typecheck a los hooks de Git (requisito de US-01.1.2 sin tarea asignada)
 
-> **Estado de la especificación: Propuesta.** Viene de la sesión 011 (`2026-12-05-session-011.md`, gate T10). No se ejecuta hasta que el product owner la apruebe y elija una opción. El estado de ejecución solo se lleva en [`PROGRESS_TRACKER.md`](../../development/PROGRESS_TRACKER.md).
+> **Estado de la especificación: Aprobada** por el product owner el 2026-12-05, **opción A** (`pre-commit`). Propuesta en la sesión 011 (`2026-12-05-session-011.md`, gate T10) y ejecutada en la [sesión 012](../../development/sessions/2026-12-05-session-012.md). El estado de ejecución solo se lleva en [`PROGRESS_TRACKER.md`](../../development/PROGRESS_TRACKER.md).
 
 ## Objetivo
 
@@ -23,6 +23,12 @@ Cubrir la parte de US-01.1.2 que ninguna tarea asigna hoy: que los hooks de Git 
 | C      | Solo en CI   | Sin coste local                             | No cumple US-01.1.2; habría que enmendar la historia                          |
 
 **Recomendación:** opción A, con `bun run typecheck` después de lint-staged, porque es lo que pide la historia y su coste es de segundos. Si en el uso real resulta molesta, pasar a B mediante una enmienda explícita de US-01.1.2.
+
+## Notas de ejecución (sesión 012)
+
+- El hook usa `bun run typecheck --force`: la caché de Turborepo no se invalida al cambiar `packages/config/tsconfig.base.json` y daba un falso exit 0. La corrección de fondo en `turbo.json` queda como tarea aparte.
+- Límite aceptado de la opción A: el typecheck revisa el árbol de trabajo, no solo el stage. Un error en stage corregido solo fuera del stage se commitea, y un error fuera del stage bloquea el commit.
+- Coste medido: unos +4,3 s por commit (de ~0,5 s a ~4,8 s).
 
 ## Dependencias
 
