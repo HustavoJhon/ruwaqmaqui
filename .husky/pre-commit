@@ -1,3 +1,6 @@
-# Hook pre-commit (T08 + T09): Oxlint y Oxfmt solo sobre los archivos JS/TS en stage.
-# La configuración está en la clave "lint-staged" de package.json.
+# Hook pre-commit (T08, T09, T10a). Husky lo ejecuta desde la raíz del repositorio.
+# 1-2. Lint (Oxlint) y formato (Oxfmt) solo sobre los archivos JS/TS en stage (clave "lint-staged" de package.json).
 bunx --bun lint-staged
+# 3. Typecheck del monorepo con el script existente. --force evita la caché de Turborepo, que no se invalida
+#    al cambiar packages/config/tsconfig.base.json (comprobado en la sesión 012). Revisa el árbol de trabajo, no solo el stage.
+bun run typecheck --force
