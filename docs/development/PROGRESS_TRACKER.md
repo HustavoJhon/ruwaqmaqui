@@ -2,7 +2,7 @@
 
 Estado real del proyecto. Este documento se actualiza con cada sesión de trabajo (ver `WORKFLOW.md`, OpenCode lo actualiza tras cada push exitoso) — nunca se reescribe de golpe. Las filas no se eliminan al cerrarse; el historial de cierre queda como registro permanente al final del documento, mismo espíritu de auditoría append-only que ya rige el resto del proyecto (`docs/architecture/04-contratos/permissions-audit.md`).
 
-**Última actualización:** 2026-12-05 · T07a ejecutada y gate T07 verificado ([sesión 008](sessions/2026-12-05-session-008.md)). Estado verificado contra el código y el historial de Git, no inferido.
+**Última actualización:** 2026-12-05 · T08 Husky ([sesión 009](sessions/2026-12-05-session-009.md)). Estado verificado contra el código y el historial de Git, no inferido.
 
 ## Leyenda de estado
 
@@ -43,7 +43,7 @@ Correspondencia épica → fase: [`docs/product/roadmap.md`](../product/roadmap.
 
 | Épica | Fase | Estado | % avance | Fecha inicio | Fecha cierre | Historias hechas | Plan de implementación |
 |---|---|---|---|---|---|---|---|
-| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 30 % (8/27 tareas, T07a incluida) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
+| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 33 % (9/27 tareas, T07a incluida) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
 | EPIC-02 Identity & Access | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 3 | _(pendiente)_ |
 | EPIC-03 Artisan Identity | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
 | EPIC-04 Craft Taxonomy mínima | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
@@ -95,8 +95,8 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T06 Ajustar imports | ✅ | 06/08/2026 | [`2026-08-06-session-004`](sessions/2026-08-06-session-004.md) · commit `9a90d00` |
 | T07 Gate — dev/build | ✅ AC1 ✅ · AC2a ✅ · AC3 ✅ (AC vigentes tras ADR-0006) · AC2b fuera de T07, **pendiente** | 05/12/2026 | [`session-006`](sessions/2026-12-05-session-006.md), [`session-007`](sessions/2026-12-05-session-007.md), [`session-008`](sessions/2026-12-05-session-008.md) · commits `6bdc1a5`, `75744ed`, `d3406d9` · ver hallazgo ³ |
 | T07a Corregir ruta `/api/auth/*` *(ADR-0006)* | ✅ 3/3 AC | 05/12/2026 | [`session-008`](sessions/2026-12-05-session-008.md) · commits `93b31f0`, `0a926c8` |
-| T08 Husky | ⬜ — **siguiente tarea** | __/__/____ | _(pendiente)_ |
-| T09 lint-staged + Commitlint | ⬜ | __/__/____ | _(pendiente)_ |
+| T08 Husky | ✅ 2/2 AC (clon limpio + prueba negativa) | 05/12/2026 | [`session-009`](sessions/2026-12-05-session-009.md) · commits `99d7bb6`, `8eb0749` |
+| T09 lint-staged + Commitlint | ⬜ — **siguiente tarea** | __/__/____ | _(pendiente)_ |
 | T10 Gate — pre-commit | ⬜ | __/__/____ | _(pendiente)_ |
 | T11 Provisionar PostgreSQL | ⬜ | __/__/____ | _(pendiente)_ |
 | T12 Drizzle a Postgres | ⬜ | __/__/____ | _(pendiente)_ |
@@ -115,7 +115,7 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T25 Checklist final | ⬜ | __/__/____ | _(pendiente)_ |
 | T26 Marcar EPIC-01 completada | ⬜ | __/__/____ | _(pendiente)_ |
 
-**Evidencia de las tareas abiertas (verificada 2026-11-15):** T08–T10: no existe `.husky/` ni commitlint. T11–T18: `drizzle.config.ts` sigue con `dialect: "sqlite"`, sin `.env.example`. T19–T21: no existe `.github/`. T22–T24: no hay logger ni endpoint `/health`.
+**Evidencia de las tareas abiertas (verificada 2026-11-15):** T08–T10: no existe `.husky/` ni commitlint *(2026-12-05: `.husky/pre-commit` existe desde T08, todavía sin validaciones; commitlint y lint-staged siguen sin existir)*. T11–T18: `drizzle.config.ts` sigue con `dialect: "sqlite"`, sin `.env.example`. T19–T21: no existe `.github/`. T22–T24: no hay logger ni endpoint `/health`.
 
 ¹ **T01:** la Task Spec exige una confirmación *documentada*. No existe ese documento: `2026-08-05-session-001.md` declara que T01 y T02 "se ejecutaron y reportaron antes de que este requisito de logging se estableciera", y no se reconstruyen retroactivamente. Se marca como cerrada por esa declaración y porque T02–T06 se construyeron encima con éxito.
 
@@ -123,6 +123,7 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 - `bun run typecheck` **falla** con `TS2688: Cannot find type definition file for 'bun-types'` (falta `node_modules/bun-types`, aunque `@types/bun` sí está instalado). La sesión 004 lo registró como exit 0, así que parece una regresión del entorno local de dependencias, no del código. Hay que comprobarlo con una instalación limpia al ejecutar T07.
 - `bun run format` (oxfmt `--check`) **falla** en 122 archivos ya existentes, 112 de ellos en `docs/`. Los archivos Markdown nuevos de la sesión 005 sí se formatearon con oxfmt.
 - `bun run lint` y `bun run build` pasan.
+- *Corrección 2026-12-05 ([sesión 009](sessions/2026-12-05-session-009.md)):* entre `75744ed` y `9bf9eb7`, `format` daba 123 archivos, no 122: `turbo.json` se desformateó en `75744ed`. Corregido; vuelve a 122.
 
 > **Actualización 2026-12-05 ([sesión 006](sessions/2026-12-05-session-006.md)):** la regresión de `typecheck` está **resuelta** (`6bdc1a5`). La causa era de configuración, no del entorno: con workspaces, Bun 1.3 usa el linker `isolated` y `bun-types` (dependencia transitiva) no queda en `node_modules/`; el `tsconfig` base ahora referencia `@types/bun` (`"types": ["bun"]`). `bun run format` sigue fallando en los 122 archivos heredados (sin cambios).
 
