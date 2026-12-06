@@ -18,7 +18,8 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt --check",
     "format:fix": "oxfmt --write",
-    "typecheck": "tsc --noEmit && turbo run typecheck"
+    "typecheck": "tsc --noEmit && turbo run typecheck",
+    "prepare": "husky"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.8.0",

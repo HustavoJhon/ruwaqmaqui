@@ -1,0 +1,3 @@
+# Hook pre-commit gestionado por Husky (T08).
+# Intencionadamente sin validaciones: T09 añade aquí lint-staged (Oxlint y Oxfmt sobre los archivos en stage).
+# Ver docs/execution/09-task-specifications/T08-husky.md y T09-lint-staged-commitlint.md.
