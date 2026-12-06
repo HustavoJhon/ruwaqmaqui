@@ -1,5 +1,12 @@
 # T14 · Aplicar migración en entorno aislado y validar contra auth
 
+> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D2, D4, D5 y D8).** T14 se divide en dos tareas:
+
+> - **T14a — Aplicar la migración (depende de T13; bloquea T15).** PostgreSQL desechable en un Compose independiente con `postgres:18-alpine` (D5; `docker-compose.yml` no se modifica). Se aplica con `db:migrate` y `drizzle-kit` usa el driver `postgres` (D4). AC: (1) la migración se aplica sin error y una segunda ejecución no hace nada; (2) tipos, `NOT NULL`, `UNIQUE`, FK `ON DELETE CASCADE` e índices coinciden con el esquema; (3) las pruebas de integración se omiten sin `TEST_DATABASE_URL` y nunca usan una URL real.
+> - **T14b — Registro y login por HTTP (depende de T15).** Contra `apps/api` conectada a PostgreSQL: alta (`sign-up/email`), inicio de sesión, `get-session` con la cookie y cierre de sesión → 200; email duplicado → error controlado; contraseña incorrecta → 401; la sesión sigue válida tras reiniciar `apps/api`. **Sin correo de verificación ni comparación con SQLite** (el flujo nunca funcionó, ADR-0006). No se declara completada hasta probarla después de T15.
+>
+> Los AC originales de T14 quedan sustituidos por los de T14a y T14b. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
+
 ## Objetivo
 Aplicar la migración generada en T13 contra una instancia de PostgreSQL local (vía Docker Compose, **no** la instancia gestionada de T11), y validar que el flujo de autenticación existente (registro, verificación de email, login) funciona igual que sobre SQLite.
 
