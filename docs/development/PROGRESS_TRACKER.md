@@ -2,11 +2,11 @@
 
 Estado real del proyecto. Este documento se actualiza con cada sesión de trabajo (ver `WORKFLOW.md`, OpenCode lo actualiza tras cada push exitoso) — nunca se reescribe de golpe. Las filas no se eliminan al cerrarse; el historial de cierre queda como registro permanente al final del documento, mismo espíritu de auditoría append-only que ya rige el resto del proyecto (`docs/architecture/04-contratos/permissions-audit.md`).
 
-**Última actualización:** 2026-12-05 · T10c, caché en el typecheck del `pre-commit` ([sesión 014](sessions/2026-12-05-session-014.md)). Estado verificado contra el código y el historial de Git, no inferido.
+**Última actualización:** 2026-12-05 · Decisiones D1–D8 del bloque PostgreSQL aprobadas ([ADR-0006](../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución) y T12 en curso (sesión 016). Estado verificado contra el código y el historial de Git, no inferido.
 
 ## Leyenda de estado
 
-`⬜ No iniciada` · `🟨 En progreso` · `✅ Cerrada` · `🟥 Bloqueada`
+`⬜ No iniciada` · `🟨 En progreso` · `✅ Cerrada` · `🟥 Bloqueada` · `⏸️ Aplazada`
 
 ---
 
@@ -43,7 +43,7 @@ Correspondencia épica → fase: [`docs/product/roadmap.md`](../product/roadmap.
 
 | Épica | Fase | Estado | % avance | Fecha inicio | Fecha cierre | Historias hechas | Plan de implementación |
 |---|---|---|---|---|---|---|---|
-| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 47 % (14/30 tareas, T07a, T10a, T10b y T10c incluidas) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
+| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 45 % (14/31 tareas, T07a, T10a, T10b y T10c incluidas; T14 dividida en T14a/T14b) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
 | EPIC-02 Identity & Access | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 3 | _(pendiente)_ |
 | EPIC-03 Artisan Identity | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
 | EPIC-04 Craft Taxonomy mínima | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
@@ -101,10 +101,11 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T10a Typecheck en hooks *(opción A)* | ✅ 3/3 AC · límites K1/K2 documentados | 05/12/2026 | [`session-012`](sessions/2026-12-05-session-012.md) · commit `c59e1c9` |
 | T10b Caché de Turborepo y `tsconfig.base.json` | ✅ 4/4 AC (`globalDependencies`) | 05/12/2026 | [`session-013`](sessions/2026-12-05-session-013.md) · commit `cc5d189` |
 | T10c Caché en el typecheck del `pre-commit` | ✅ 7/7 AC · riesgos R1/R2 documentados | 05/12/2026 | [`session-014`](sessions/2026-12-05-session-014.md) · commit `5638ab8` |
-| T11 Provisionar PostgreSQL | ⬜ — **siguiente bloque** (T11/T12) | __/__/____ | _(pendiente)_ |
+| T11 Provisionar PostgreSQL | ⏸️ **Aplazada (D7)**, no rechazada: falta decidir proveedor, región y cuenta. No bloquea T12–T18 | __/__/____ | ADR-0006 §Resolución |
 | T12 Drizzle a Postgres | ⬜ | __/__/____ | _(pendiente)_ |
 | T13 Generar migración inicial | ⬜ | __/__/____ | _(pendiente)_ |
-| T14 Aplicar y validar migración | ⬜ | __/__/____ | _(pendiente)_ |
+| T14a Aplicar migración en PostgreSQL local *(D2)* | ⬜ · depende de T13, bloquea T15 | __/__/____ | _(pendiente)_ |
+| T14b Registro y login HTTP sobre PostgreSQL *(D2)* | ⬜ · depende de T15 | __/__/____ | _(pendiente)_ |
 | T15 Driver de Postgres | ⬜ | __/__/____ | _(pendiente)_ |
 | T16 Convención ULID/UUIDv7 | ⬜ | __/__/____ | _(pendiente)_ |
 | T17 `.env.example` + config Zod | ⬜ | __/__/____ | _(pendiente)_ |
