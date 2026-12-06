@@ -2,6 +2,8 @@
 
 > **Estado: Auditoría. Nada aprobado ni ejecutado.** Redactada en la sesión 015 (`2026-12-05-session-015.md`, 2026-12-05). No cambia el estado de ninguna Task Spec, ni de ADR-0006, ni del tracker. Las decisiones de §6 esperan al product owner. Todo lo que aquí figura como "verificado" se comprobó contra el código y las dependencias instaladas, no contra la documentación.
 
+> **Actualización 2026-12-05:** el product owner aprobó D1–D8 tal como se recomiendan en §6, con D7 **aplazada** (no rechazada). Quedan registradas en [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución y en las Task Specs afectadas. El resto de este documento se conserva como la auditoría original.
+
 ## 1. Estado real (verificado)
 
 | Pieza                  | Estado                                                                                                                                                                                                                         |
