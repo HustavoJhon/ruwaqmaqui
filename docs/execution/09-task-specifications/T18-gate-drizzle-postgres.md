@@ -1,5 +1,7 @@
 # T18 · Gate — verificar `db:studio`/`db:generate`/`db:push` contra PostgreSQL
 
+> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D2 y D6).** El gate verifica también `bun run db:migrate` (aplicar migraciones de forma versionada contra un PostgreSQL desechable; dos ejecuciones seguidas, la segunda sin cambios). `db:push` se prueba solo en un entorno desechable, nunca con datos reales. Depende de T17 y de **T14b**. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
+
 ## Objetivo
 Confirmar que los tres scripts de Drizzle ya existentes en `package.json` (`db:studio`, `db:generate`, `db:push`) funcionan correctamente contra PostgreSQL, cerrando formalmente el Bloque 2 del Implementation Plan.
 
