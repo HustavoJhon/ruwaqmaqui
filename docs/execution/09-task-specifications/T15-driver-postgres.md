@@ -1,5 +1,7 @@
 # T15 · Actualizar la conexión de base de datos al driver de PostgreSQL
 
+> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D2, D4 y D8).** Depende de **T14a** (no de T14 entera) y bloquea **T14b**. Driver elegido: `postgres` (postgres.js) con `drizzle-orm/postgres-js`, declarado en `packages/db/package.json`. En la misma tarea: `provider: "pg"` en el adaptador de Better Auth, el esquema activo pasa a `packages/db/schema/identity.ts`, la conexión falla con un mensaje claro si falta `DATABASE_URL`, el cliente se exporta para poder cerrarlo, y `apps/api/src/main.test.ts` deja de usar `":memory:"`. SQLite se elimina solo después de verificar la conexión PostgreSQL. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
+
 ## Objetivo
 Reemplazar la conexión actual (`drizzle-orm/bun-sqlite` + `bun:sqlite`) en `packages/db` por el driver de PostgreSQL correspondiente, eliminando toda referencia residual a SQLite del código de aplicación.
 
