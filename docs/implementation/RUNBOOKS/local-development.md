@@ -26,9 +26,20 @@ Esto es válido tanto para un módulo (`modules/catalog`) como para un paquete (
 
 ## Antes de cada commit (aunque el commit lo haga OpenCode, no Claude — ver `docs/development/WORKFLOW.md`)
 
-Los hooks de Husky + lint-staged + Commitlint ya corren automáticamente. Si quieres verificarlo manualmente antes:
+`bun install` instala los hooks de Husky (script `prepare`). Bun tiene que estar en el `PATH` del shell que hace el commit; si no está, el hook falla y bloquea el commit.
+
+| Hook | Qué hace | Configuración |
+|---|---|---|
+| `pre-commit` | lint-staged ejecuta `oxlint -c oxlint.json --deny-warnings` y después `oxfmt --write` **solo sobre los archivos JS/TS en stage** (`*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}`). Una violación de Oxlint bloquea el commit; el formato se aplica y se vuelve a poner en stage | clave `lint-staged` de `package.json` |
+| `commit-msg` | Commitlint valida el mensaje con Conventional Commits (`@commitlint/config-conventional`, sin personalizar) | `commitlint.config.js` |
+
+- Los archivos `.md` y `.json` en stage **no** pasan por lint-staged ([Q-006](../../product/open-questions.md)). Usa `bun run format` / `format:fix` para ellos.
+- Los hooks no ejecutan typecheck ni tests: compruébalos a mano con `bun run typecheck` y `bunx turbo run test`.
+- `HUSKY=0 git commit …` omite los hooks. Úsalo solo con motivo explícito.
+
+Para comprobar a mano lo mismo que el `pre-commit` sobre lo que tienes en stage:
 ```bash
-bunx turbo run lint typecheck --filter=[HEAD^1]   # solo lo afectado por tus cambios
+bunx --bun lint-staged
 ```
 
 ## Regenerar rutas de TanStack Router
