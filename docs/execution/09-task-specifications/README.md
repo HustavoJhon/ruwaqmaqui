@@ -12,4 +12,4 @@
 
 El orden, las dependencias y los bloqueos entre tareas están fijados en `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` (§1, §2, §8, §9) — esta carpeta no los repite, cada especificación individual referencia esa fuente.
 
-Estado de esta carpeta: 26/26 especificaciones escritas. El estado de ejecución de cada tarea **no** se lleva aquí: su única fuente es [`docs/development/PROGRESS_TRACKER.md`](../../development/PROGRESS_TRACKER.md) (a 2026-11-15, T01–T06 están cerradas).
+Estado de esta carpeta: 26/26 especificaciones escritas. Además, [`T07a`](T07a-corregir-ruta-api-auth.md) está en estado **Propuesta** ([ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md)). El estado de ejecución de cada tarea **no** se lleva aquí: su única fuente es [`docs/development/PROGRESS_TRACKER.md`](../../development/PROGRESS_TRACKER.md) (a 2026-11-15, T01–T06 están cerradas).
