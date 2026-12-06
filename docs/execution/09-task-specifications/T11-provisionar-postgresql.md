@@ -1,5 +1,7 @@
 # T11 · Provisionar PostgreSQL gestionado
 
+> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D7).** **Tarea aplazada, no rechazada:** la elección de proveedor gestionado, región y cuenta queda pendiente del product owner. No bloquea T12–T18, que se validan contra PostgreSQL local desechable; solo bloquea el corte a un entorno no local y la casilla correspondiente del checklist de EPIC-01. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
+
 ## Objetivo
 Provisionar una instancia de PostgreSQL gestionado (Neon, Supabase Postgres, RDS o Cloud SQL, según `ARQ §18` ADR-002) para los entornos de desarrollo/staging del proyecto.
 
