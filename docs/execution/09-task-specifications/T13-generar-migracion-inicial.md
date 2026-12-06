@@ -1,5 +1,7 @@
 # T13 · Generar la migración inicial de PostgreSQL
 
+> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D3 y D6).** La migración se genera en `packages/db/migrations/`. La carpeta raíz `drizzle/` (migración SQLite) se retira del árbol; su historial queda en Git. T13 añade el script `db:migrate` (`drizzle-kit migrate`) como mecanismo versionado para aplicar migraciones; `db:push` nunca se usa con datos reales. AC adicional: `- [ ] Given el script db:migrate, when se inspecciona package.json, then existe y apunta a drizzle-kit migrate con la configuración del proyecto.` Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
+
 ## Objetivo
 Ejecutar `drizzle-kit generate` a partir del esquema ya actualizado en T12, produciendo la migración SQL inicial de PostgreSQL para las tablas `users`, `sessions`, `accounts`, `verifications`.
 
