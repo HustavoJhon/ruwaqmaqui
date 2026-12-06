@@ -1,5 +1,7 @@
 # T12 · Migrar `drizzle.config.ts` y esquema a dialecto PostgreSQL
 
+> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D1, D3, D4 y D8).** El esquema debe ser compatible con la versión **instalada** de Better Auth y se verifica con una prueba automatizada. Ver «Enmienda aprobada» y los AC vigentes. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
+
 ## Objetivo
 Actualizar `drizzle.config.ts` de dialecto `sqlite` a `postgres`, y reubicar el esquema actual (`users`, `sessions`, `accounts`, `verifications`) a `packages/db/schema/`.
 
@@ -34,9 +36,28 @@ Es la corrección más urgente identificada en toda la Arquitectura Técnica (`A
 ## Riesgos específicos
 - Tipos de columna que eran válidos en SQLite (ej. `integer` para booleanos) requieren su equivalente correcto en Postgres (`boolean` nativo) — un mapeo automático incorrecto puede compilar pero comportarse distinto en tiempo de ejecución. Verificar tabla por tabla, no asumir traducción automática perfecta.
 
+## Enmienda aprobada (D1, D3, D8)
+
+- **Ubicación (D3):** `packages/db/schema/identity.ts` (las tablas pertenecen al módulo `identity`). La carpeta de migraciones pasa a `packages/db/migrations/` (la crea T13).
+- **Dialecto:** `drizzle-kit` 0.31 usa el literal `"postgresql"` (no `"postgres"`, como decía el texto original). El adaptador de Better Auth usa `provider: "pg"`, que se activa en T15 junto con el driver, porque el proveedor debe coincidir con la instancia de Drizzle en ejecución.
+- **Compatibilidad con Better Auth (D1):** las cuatro tablas incluyen todos los campos de `getAuthTables()` de `better-auth` 1.6.23: `users.image`; `name` obligatorio; `sessions.token` único, `ip_address`, `user_agent`; las columnas de `accounts`, incluida `password`; `created_at`/`updated_at` en todas. Fechas en `timestamptz`, `email_verified` en `boolean`, FK `ON DELETE CASCADE` e índices en `user_id`. Los `id` siguen siendo `text`, generados por Better Auth (T16 no aplica aquí).
+- **Prueba (D1, D8):** una prueba de `bun test` compara el esquema con `getAuthTables()` de la versión instalada: nombres, obligatoriedad, tipos, unicidad y referencias. No necesita base de datos y se ejecuta siempre.
+- **Sin cambio de runtime:** la conexión `bun:sqlite` y el esquema SQLite siguen activos hasta T15. SQLite no se elimina antes de verificar PostgreSQL.
+- `drizzle.config.ts` sin fallback a SQLite: la URL solo se toma de `DATABASE_URL`.
+
 ## Acceptance Criteria
-- [ ] Given `drizzle.config.ts` actualizado, when se ejecuta `drizzle-kit generate`, then genera SQL válido para PostgreSQL (sintaxis `CREATE TABLE` compatible, no la sintaxis SQLite original).
-- [ ] Given el esquema reubicado, when se inspeccionan los tipos de columna (especialmente `email_verified`, que era `integer` con `mode: boolean` en SQLite), then usan el tipo nativo correcto de Postgres.
+
+AC vigentes (enmienda D1):
+
+- [ ] Given `drizzle.config.ts` actualizado (`dialect: "postgresql"`, esquema en `packages/db/schema/identity.ts`), when se ejecuta `drizzle-kit generate` contra un directorio temporal, then genera SQL de PostgreSQL válido (sin sintaxis SQLite). La migración versionada la produce T13.
+- [ ] Given el esquema, when se inspeccionan los tipos de columna, then `email_verified` es `boolean` y todas las fechas son `timestamp with time zone`.
+- [ ] Given la prueba de compatibilidad, when se ejecuta con `bun test`, then cada campo de `getAuthTables()` de la versión instalada de Better Auth existe con la obligatoriedad, el tipo, la unicidad y la referencia (`ON DELETE CASCADE`) correctos, y no hay columnas obligatorias sin valor que Better Auth no rellene.
+- [ ] Given el repositorio, when se ejecutan `typecheck`, `lint`, `test` y `build`, then pasan, y el runtime sigue funcionando sobre SQLite.
+
+AC originales (sustituidos por los anteriores):
+
+- ~~Given `drizzle.config.ts` actualizado, when se ejecuta `drizzle-kit generate`, then genera SQL válido para PostgreSQL (sintaxis `CREATE TABLE` compatible, no la sintaxis SQLite original).~~
+- ~~Given el esquema reubicado, when se inspeccionan los tipos de columna (especialmente `email_verified`, que era `integer` con `mode: boolean` en SQLite), then usan el tipo nativo correcto de Postgres.~~
 
 ## Definition of Done
 - `drizzle.config.ts` apunta a dialecto `postgres` y a la ubicación correcta del esquema.
