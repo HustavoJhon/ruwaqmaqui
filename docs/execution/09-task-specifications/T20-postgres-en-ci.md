@@ -1,5 +1,7 @@
 # T20 · Añadir servicio de PostgreSQL al pipeline de CI
 
+> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D8).** En CI, la URL de base de datos de prueba (`TEST_DATABASE_URL`) es **obligatoria**: si falta, el job falla en lugar de omitir las pruebas de integración. La migración se aplica con `db:migrate` (D6). «T14» en los AC se refiere a T14a y T14b. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
+
 ## Objetivo
 Añadir un contenedor de servicio de PostgreSQL al workflow de GitHub Actions creado en T19, para que las pruebas de integración que requieren base de datos puedan ejecutarse en CI, no solo en el entorno local del desarrollador.
 
