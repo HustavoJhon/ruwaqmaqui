@@ -86,13 +86,13 @@ TEST_DATABASE_URL="$DATABASE_URL" bunx turbo run test --force
 
 Con `CI` definida (GitHub Actions pone `CI=true`) y distinta de `false`/`0`, `testDatabaseUrl()` **exige** `TEST_DATABASE_URL`: si falta, las suites de integración fallan con `TEST_DATABASE_URL es obligatoria en CI…` en lugar de omitirse. En local, sin `CI`, se siguen omitiendo. La URL debe ser local (`localhost`/`127.0.0.1`/`::1`), así que en CI el servicio PostgreSQL se publica en un puerto del runner; un job dentro de contenedor, que lo vería por el nombre `postgres`, sería rechazado.
 
-Lo que debe hacer el job `test` del workflow (T19 crea el workflow; T20 lo amplía):
+El job `test` de `.github/workflows/ci.yml` (T19, preparado para T20) hace lo siguiente:
 
-1. Servicio `postgres:18-alpine` (el mismo digest que `compose.dev.yml`) con `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_DB` de un solo uso, definidos en el propio workflow. Nunca credenciales de T11 ni secretos personales.
+1. Servicio `postgres:18-alpine` (el mismo digest que `compose.dev.yml`) con `POSTGRES_USER` y `POSTGRES_DB` propios y una contraseña de arranque pública (`ci-bootstrap-only`). El primer paso la sustituye por una aleatoria (`openssl rand`), enmascarada con `::add-mask::`, antes de cualquier conexión, así que la de arranque deja de valer. Nunca se usan credenciales de T11 ni secretos.
 2. Healthcheck del servicio (`pg_isready`), para que ninguna prueba empiece antes de que acepte conexiones.
-3. `ports: ["5432:5432"]` y `TEST_DATABASE_URL=postgres://<usuario>:<contraseña>@127.0.0.1:5432/<base>`.
+3. `ports: ["5432:5432"]`. El job corre en el runner, no en un contenedor, y `TEST_DATABASE_URL=postgres://ruwaqmaqui:<aleatoria>@127.0.0.1:5432/ruwaqmaqui_test` se exporta vía `GITHUB_ENV`.
 4. `DATABASE_URL="$TEST_DATABASE_URL" bun run db:migrate` antes de las pruebas (D6; nunca `db:push`).
-5. `bunx turbo run test` con `TEST_DATABASE_URL` en el entorno del paso. Turbo transmite `CI` por defecto.
+5. `bunx turbo run test --affected`. GitHub pone `CI=true`, que Turbo transmite por defecto, y `turbo.json` transmite `TEST_DATABASE_URL`.
 6. El servicio se destruye con el runner al terminar el job.
 
 Ensayo local equivalente (verificado en T20, [sesión 024](../../development/sessions/2026-12-13-session-024.md)):
