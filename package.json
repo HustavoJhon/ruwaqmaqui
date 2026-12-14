@@ -16,6 +16,7 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "lint": "oxlint -c oxlint.json --deny-warnings",
+    "lint:root": "oxlint -c oxlint.json --deny-warnings --ignore-pattern 'apps/**' --ignore-pattern 'modules/**' --ignore-pattern 'packages/**'",
     "lint:fix": "oxlint -c oxlint.json --fix",
     "format": "oxfmt --check",
     "format:fix": "oxfmt --write",

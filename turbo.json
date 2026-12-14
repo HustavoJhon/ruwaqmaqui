@@ -1,14 +1,13 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["packages/config/tsconfig.base.json", ".env.example"],
+  "globalDependencies": ["packages/config/tsconfig.base.json", ".env.example", "oxlint.json"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
-    "lint": {
-      "dependsOn": ["^lint"]
-    },
+    "lint": {},
+    "//#lint:root": {},
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
