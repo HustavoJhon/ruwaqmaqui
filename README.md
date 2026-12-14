@@ -4,7 +4,7 @@ International marketplace connecting Peruvian artisans and artisan communities w
 
 **Documentation:** start at [`docs/README.md`](docs/README.md), which covers product vision, architecture, roadmap and the progress tracker.
 
-Built with **TanStack Router** + **Bun** + **Drizzle ORM** + **Better Auth** + **Hono** + **Docker**. The database is currently SQLite and is being migrated to PostgreSQL (EPIC-01, tasks T11–T18).
+Built with **TanStack Router** + **Bun** + **Drizzle ORM** + **Better Auth** + **Hono** + **Docker**. The database is PostgreSQL (runtime switched from SQLite in EPIC-01, task T15).
 
 ## Stack
 
@@ -14,7 +14,7 @@ Built with **TanStack Router** + **Bun** + **Drizzle ORM** + **Better Auth** + *
 | Frontend | React 19, TanStack Router, Vite 8 |
 | Backend | Hono 4 (Bun server) |
 | Auth | Better Auth (email/password) |
-| Database | SQLite via `bun:sqlite` + Drizzle ORM |
+| Database | PostgreSQL 18 via `postgres` (postgres.js) + Drizzle ORM |
 | Linter | Oxlint |
 | Formatter | Oxfmt |
 | Container | Docker + Compose |
@@ -41,16 +41,20 @@ bun run gen:routes     # regenerate TanStack route tree
 ## ENV
 
 ```env
-DATABASE_URL=./data/sqlite.db
+DATABASE_URL=postgres://user:password@127.0.0.1:55432/ruwaqmaqui_dev   # required, no default
 PORT=3000
 NODE_ENV=development
 ```
+
+`apps/api` refuses to start without a reachable PostgreSQL. For local development, start the disposable database in `compose.dev.yml` and apply the migrations (see [`docs/implementation/RUNBOOKS/migrations.md`](docs/implementation/RUNBOOKS/migrations.md)).
 
 ## Docker
 
 ```bash
 docker compose up --build
 ```
+
+> `docker-compose.yml` still sets `DATABASE_URL=/data/sqlite.db` and its `Dockerfile` points to a file that no longer exists: it does not run since T15. Fixing it is out of scope for the PostgreSQL block.
 
 ## Project structure
 
@@ -63,7 +67,7 @@ apps/
 └── site/       → public SEO surface (placeholder)
 modules/        → one workspace package per bounded context (scaffolded, no logic yet)
 packages/
-├── db/         → Drizzle client + schema (src/)
+├── db/         → Drizzle PostgreSQL client (src/), schema (schema/), migrations (migrations/)
 ├── auth/       → Better Auth adapter
 └── core, events, validation, api-client, ui, i18n, config  → shared kernel (stubs)
 docs/           → all project documentation
