@@ -1,6 +1,23 @@
 # T19 · Crear el workflow de GitHub Actions
 
-## Estado (2026-12-13): AC1 demostrado en GitHub Actions; AC2 pendiente
+## Estado (2026-12-13): AC1 demostrado; AC2 demostrado para `typecheck`, `build` y `test`, no para `lint`
+
+PR de prueba #2 (`t21-valid-core` → `dev`, commit `f3f15d5`): un cambio de una línea en un comentario de `packages/core/src/id.ts`. Ejecución `49206681201` (`pull_request`, `success`). Sesión [027](../../development/sessions/2026-12-13-session-027.md). La PR se cerró sin fusionar.
+
+Con `TURBO_SCM_BASE` = `049e6b9` (la base de la PR):
+
+| Job | Paquetes en alcance | Tareas | Duración (PR #1, monorepo completo) |
+|---|---|---|---|
+| `typecheck` | `@ruwaqmaqui/core` | 1/1 | 13 s (23 s) |
+| `build` | `@ruwaqmaqui/core` | 0 (core no tiene `build`) | 10 s (18 s) |
+| `test` | `@ruwaqmaqui/core` | 1/1, 16 pruebas | 20 s (23 s) |
+| `lint` | todo el repositorio | `oxlint` de la raíz | 11 s (16 s) |
+
+Ningún paquete depende de `@ruwaqmaqui/core`, así que «el paquete y sus dependientes» es solo `core`. En la PR #1 se procesaron 26 paquetes.
+
+**AC2 no se marca:** su texto pide que el alcance de las tareas refleje solo el paquete afectado, y `lint` sigue recorriendo todo el repositorio. Para cerrarlo hay que decidir entre limitar `lint` a lo afectado o aceptar la excepción de forma explícita. T19 **no está aprobada**.
+
+### Registro anterior: AC1 demostrado en GitHub Actions; AC2 pendiente
 
 Primera ejecución real: `49205117500` del workflow `CI` (evento `pull_request`, PR #1 `dev → main` en borrador, commit `91d54b3`, resultado `success`). Sesión [026](../../development/sessions/2026-12-13-session-026.md).
 
