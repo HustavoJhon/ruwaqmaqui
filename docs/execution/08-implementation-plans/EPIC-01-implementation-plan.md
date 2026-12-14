@@ -130,8 +130,8 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 - [x] `.env.example` actualizado, sin secretos reales; esquema Zod de variables de entorno validando al arranque *(T17, [sesión 021](../../development/sessions/2026-12-13-session-021.md); evidencia revisada de nuevo el 2026-12-13: `.env.example` versionado y `.env`/`.env.*` ignorados, `packages/config` 35/35, `apps/api/src/env.test.ts` 9/9, y `apps/api` sin variables no arranca y nombra las 3 obligatorias)*
 - [x] Pipeline de GitHub Actions con jobs `lint`/`typecheck`/`test`/`build`, con servicio de PostgreSQL disponible en CI *(2026-12-13: ejecución real `49205117500` en la PR #1, los cuatro jobs en verde y PostgreSQL 18.7 de servicio; T19 AC2 y el gate T21 siguen abiertos. [Sesión 026](../../development/sessions/2026-12-13-session-026.md).)*
 - [ ] Husky + lint-staged + Commitlint activos y verificados con una prueba negativa
-- [x] Logger estructurado reemplazando los `console.log` sueltos identificados en la auditoría original *(2026-12-13, T22: logger JSON en `apps/api`, sin `console` ni supresiones; avisos de Better Auth aún en texto plano. [Sesión 029](../../development/sessions/2026-12-13-session-029.md).)*
-- [ ] `/health` implementado y verificado con la base de datos tanto disponible como caída *(2026-12-14, T23: implementado; 200 con la base disponible, 503 con la base detenida y vuelta a 200 sin reiniciar, en la [sesión 030](../../development/sessions/2026-12-14-session-030.md). Queda la verificación formal del gate T24.)*
+- [x] Logger estructurado reemplazando los `console.log` sueltos identificados en la auditoría original *(2026-12-13, T22: logger JSON en `apps/api`, sin `console` ni supresiones; avisos de Better Auth aún en texto plano. [Sesión 029](../../development/sessions/2026-12-13-session-029.md).)* *(2026-12-14, T24: los avisos de Better Auth ya salen en JSON, sin SQL ni parámetros. [Sesión 031](../../development/sessions/2026-12-14-session-031.md).)*
+- [x] `/health` implementado y verificado con la base de datos tanto disponible como caída *(2026-12-14: implementado en T23, [sesión 030](../../development/sessions/2026-12-14-session-030.md); gate T24 verificado en la [sesión 031](../../development/sessions/2026-12-14-session-031.md): 503 con la base detenida, 200 al restaurarla sin reiniciar la API, con el mismo PID)*
 
 ## 6. Checklist QA
 
@@ -146,7 +146,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 
 Además del DoD transversal ya definido en `docs/execution/06-calidad/definition-of-done.md`, EPIC-01 se considera Hecho únicamente cuando:
 
-- [ ] Los tres gates de bloque (T07, T18, T21, T24) están todos verificados, no solo implementados *(2026-12-13: gate T18 verificado, [sesión 023](../../development/sessions/2026-12-13-session-023.md); gate T21 verificado, [sesión 028](../../development/sessions/2026-12-13-session-028.md))*
+- [ ] Los tres gates de bloque (T07, T18, T21, T24) están todos verificados, no solo implementados *(2026-12-13: gate T18 verificado, [sesión 023](../../development/sessions/2026-12-13-session-023.md); gate T21 verificado, [sesión 028](../../development/sessions/2026-12-13-session-028.md); gate T24 verificado, [sesión 031](../../development/sessions/2026-12-14-session-031.md))*
 - [ ] La validación end-to-end de §4 se ejecutó y pasó en un entorno limpio, no solo en la máquina de quien desarrolló
 - [ ] El Checklist técnico (§5) y el Checklist QA (§6) están completos al 100% — EPIC-01 es la base de las 13 épicas restantes de Fase 0-1; un ítem pendiente aquí se propaga como riesgo a todas ellas
 - [ ] No queda ninguna referencia activa a SQLite en el código de aplicación (solo puede permanecer en el historial de Git, nunca en una rama activa) *(2026-12-13, T15: cumplido en `packages/` y `apps/`. Queda `DATABASE_URL=/data/sqlite.db` en `docker-compose.yml`, que no se ha modificado; se revisa en T25)*
