@@ -1,12 +1,15 @@
-// Debe ser el primer import: valida la configuración antes de cargar el resto (ver ./env.ts).
+// Primer import: registra en JSON los errores fatales, incluido un error de configuración de ./env.
+import { STARTUP_MESSAGE } from "./runtime";
+// Después, la configuración validada, antes de cargar el resto (ver ./env.ts).
 import { env } from "./env";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serveStatic } from "hono/bun";
 import { auth } from "@ruwaqmaqui/auth";
 import { checkDatabaseConnection, closeDatabase } from "@ruwaqmaqui/db";
+import { logger } from "./logger";
 
-const app = new Hono();
+export const app = new Hono();
 
 app.use("/api/**", cors());
 
@@ -21,18 +24,19 @@ const port = env.PORT;
 // Solo al ejecutarse como proceso (bun src/main.ts), no al importarse desde las pruebas:
 // sin conexión a PostgreSQL el servidor no arranca, y al recibir una señal se cierra el pool.
 if (import.meta.main) {
-  await checkDatabaseConnection();
+  try {
+    await checkDatabaseConnection();
+  } catch (err) {
+    logger.fatal("No se pudo iniciar: PostgreSQL no disponible", { err });
+    process.exit(1);
+  }
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
       void closeDatabase().finally(() => process.exit(0));
     });
   }
+  // Arranque explícito (T22): el servidor automático de Bun para un `export default { fetch }`
+  // imprime una línea de texto plano. El registro se emite cuando el puerto ya está abierto.
+  const server = Bun.serve({ port, fetch: app.fetch });
+  logger.info(STARTUP_MESSAGE, { port: server.port ?? port, url: server.url.href });
 }
-
-// eslint-disable-next-line no-console
-console.log(`Server running on http://localhost:${port}`);
-
-export default {
-  port,
-  fetch: app.fetch,
-};

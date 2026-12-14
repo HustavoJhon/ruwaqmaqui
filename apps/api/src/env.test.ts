@@ -2,6 +2,8 @@
 // en un subproceso con un entorno controlado. Sin infraestructura: ningún caso llega a conectar.
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import path from "node:path";
+import type { LogRecord } from "./logger";
+import { FATAL_MESSAGES, STARTUP_MESSAGE } from "./runtime";
 
 setDefaultTimeout(30_000);
 
@@ -34,11 +36,33 @@ async function start(env: Record<string, string | undefined>) {
   return { exitCode, output: stdout + stderr };
 }
 
+// T22: toda la salida es JSON, una línea por registro (JSON.parse falla con texto plano).
+function records(output: string): LogRecord[] {
+  return output
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => JSON.parse(line) as LogRecord);
+}
+
+/** Un único registro fatal del error de configuración, sin registro de arranque. */
+function expectEnvErrorLogged(output: string) {
+  const logged = records(output);
+  expect(logged.map((r) => r.msg)).not.toContain(STARTUP_MESSAGE);
+  const fatal = logged.filter((r) => r.level === "fatal");
+  expect(fatal).toHaveLength(1);
+  expect(fatal[0]).toMatchObject({
+    msg: FATAL_MESSAGES.uncaughtException,
+    event: "uncaughtException",
+    err: { type: "EnvError", stack: expect.any(String) },
+  });
+}
+
 describe("arranque de apps/api con configuración inválida (sin infraestructura)", () => {
   test("sin ninguna variable: no sirve y enumera las tres obligatorias", async () => {
     const r = await start({});
     expect(r.exitCode).not.toBe(0);
-    expect(r.output).not.toContain("Server running");
+    expect(r.output).not.toContain(STARTUP_MESSAGE);
+    expectEnvErrorLogged(r.output);
     expect(r.output).toContain("Configuración de entorno inválida");
     expect(r.output).toContain("Falta DATABASE_URL");
     expect(r.output).toContain("Falta BETTER_AUTH_SECRET");
@@ -64,7 +88,8 @@ describe("arranque de apps/api con configuración inválida (sin infraestructura
   ])("%s: no sirve y nombra la variable, sin repetir valores", async (_, override, expected) => {
     const r = await start({ ...VALID, ...override });
     expect(r.exitCode).not.toBe(0);
-    expect(r.output).not.toContain("Server running");
+    expect(r.output).not.toContain(STARTUP_MESSAGE);
+    expectEnvErrorLogged(r.output);
     expect(r.output).toContain(expected);
     expect(r.output).not.toContain(MARK);
   });
@@ -74,7 +99,15 @@ describe("arranque de apps/api con configuración inválida (sin infraestructura
     expect(r.exitCode).not.toBe(0);
     expect(r.output).not.toContain("Configuración de entorno inválida");
     expect(r.output).toContain("No se pudo conectar a PostgreSQL (127.0.0.1:1/x)");
-    expect(r.output).not.toContain("Server running");
+    expect(r.output).not.toContain(STARTUP_MESSAGE);
+    // T22: la caída de la base al arrancar se registra como un único error fatal en JSON.
+    const fatal = records(r.output).filter((rec) => rec.level === "fatal");
+    expect(fatal).toHaveLength(1);
+    expect(fatal[0]).toMatchObject({
+      msg: "No se pudo iniciar: PostgreSQL no disponible",
+      err: { type: "Error", cause: { code: "ECONNREFUSED" } },
+    });
+    expect(fatal[0]!.err!.message).toContain("No se pudo conectar a PostgreSQL (127.0.0.1:1/x)");
     expect(r.output).not.toContain(MARK);
   });
 });

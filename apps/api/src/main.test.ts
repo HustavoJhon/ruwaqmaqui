@@ -12,8 +12,8 @@ process.env.BETTER_AUTH_URL = "http://localhost";
 let fetchApi: (request: Request) => Response | Promise<Response>;
 
 beforeAll(async () => {
-  const server = (await import("./main")).default;
-  fetchApi = server.fetch;
+  const { app } = await import("./main");
+  fetchApi = app.fetch;
 });
 
 const request = (path: string, init?: RequestInit) =>

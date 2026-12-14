@@ -11,6 +11,8 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import path from "node:path";
 import { createTestSql, testDatabaseUrl } from "@ruwaqmaqui/db/testing";
+import type { LogRecord } from "./logger";
+import { STARTUP_MESSAGE } from "./runtime";
 
 setDefaultTimeout(30_000);
 
@@ -24,6 +26,7 @@ describe.skipIf(!url)("autenticación por HTTP sobre PostgreSQL", () => {
   const secret = crypto.randomUUID() + crypto.randomUUID();
   const passwords: string[] = [];
   let logs = "";
+  let starts = 0;
   let base = "";
   let api: Api | undefined;
   let sql: ReturnType<typeof createTestSql>;
@@ -60,7 +63,10 @@ describe.skipIf(!url)("autenticación por HTTP sobre PostgreSQL", () => {
         (r) => r.ok,
         () => false,
       );
-      if (ok) return { proc, done };
+      if (ok) {
+        starts++;
+        return { proc, done };
+      }
       await Bun.sleep(100);
     }
     proc.kill();
@@ -348,7 +354,16 @@ describe.skipIf(!url)("autenticación por HTTP sobre PostgreSQL", () => {
 
   test("los logs de apps/api no contienen contraseñas, el secreto ni credenciales de la base", () => {
     const dbPassword = decodeURIComponent(new URL(url ?? "").password);
-    expect(logs).toContain("Server running");
+    // T22: cada línea de apps/api es un registro JSON y cada arranque deja un registro info.
+    // Excepción conocida: Better Auth escribe sus propios avisos en texto plano (p. ej.
+    // «WARN [Better Auth]: Invalid password»); no salen de código de apps/api (pendiente, ver T22).
+    const lines = logs.split("\n").filter((line) => line.trim() !== "");
+    for (const line of lines.filter((l) => !l.startsWith("{")))
+      expect(line).toContain("[Better Auth]:");
+    const records = lines.filter((l) => l.startsWith("{")).map((l) => JSON.parse(l) as LogRecord);
+    const startups = records.filter((r) => r.msg === STARTUP_MESSAGE);
+    expect(startups.length).toBe(starts);
+    for (const r of startups) expect(r).toMatchObject({ level: "info", port: expect.any(Number) });
     for (const password of passwords) expect(logs).not.toContain(password);
     expect(logs).not.toContain(secret);
     if (dbPassword) expect(logs).not.toContain(dbPassword);
