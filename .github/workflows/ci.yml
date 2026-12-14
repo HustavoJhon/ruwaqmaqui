@@ -41,11 +41,35 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: bun run lint
+      - name: Todos los workspaces definen lint
+        run: |
+          set -euo pipefail
+          missing=""
+          for f in apps/*/package.json modules/*/package.json packages/*/package.json; do
+            grep -q '"lint":' "$f" || missing="${missing} ${f}"
+          done
+          if [ -n "${missing}" ]; then
+            echo "::error::Workspaces sin script lint:${missing}"
+            exit 1
+          fi
+      # Cada workspace analiza su carpeta y //#lint:root, los archivos de fuera de los
+      # workspaces. oxlint.json es dependencia global de Turbo: si cambia, se analiza todo.
+      # Si cambian package.json o bun.lock de la raíz (p. ej. la versión de Oxlint),
+      # --affected solo marcaría la raíz, así que se analiza todo. Base inválida: también.
+      - name: Lint de los paquetes afectados
+        run: |
+          set -euo pipefail
+          if git diff --quiet "${TURBO_SCM_BASE}" "${TURBO_SCM_HEAD}" -- package.json bun.lock; then
+            bunx turbo run lint lint:root --affected
+          else
+            echo "package.json o bun.lock de la raíz cambiaron, o la base no es válida: lint completo"
+            bunx turbo run lint lint:root
+          fi
 
   typecheck:
     name: typecheck
