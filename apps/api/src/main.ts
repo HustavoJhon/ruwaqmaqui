@@ -8,12 +8,17 @@ import { serveStatic } from "hono/bun";
 import { auth } from "@ruwaqmaqui/auth";
 import { checkDatabaseConnection, closeDatabase } from "@ruwaqmaqui/db";
 import { createErrorHandler, createServerErrorHandler } from "./errors";
+import { createHealthHandler, HEALTH_PATH } from "./health";
 import { logger } from "./logger";
 
 export const app = new Hono();
 
 // T22: errores no controlados → registro estructurado y 500 genérico (ver ./errors.ts).
 app.onError(createErrorHandler());
+
+// T23: salud con una consulta real a PostgreSQL, sin autenticación. Fuera de /api (ADR-0006): no
+// pasa por CORS ni por Better Auth, y se registra antes de los estáticos de producción.
+app.get(HEALTH_PATH, createHealthHandler({ checkDatabase: checkDatabaseConnection }));
 
 app.use("/api/**", cors());
 

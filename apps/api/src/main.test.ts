@@ -39,6 +39,26 @@ describe("rutas /api/auth/*", () => {
   });
 });
 
+describe("GET /health (T23)", () => {
+  test("con la base de estas pruebas inaccesible (puerto cerrado): 503, sin credenciales", async () => {
+    const { UNHEALTHY_BODY } = await import("./health");
+    // Consulta real con el cliente de @ruwaqmaqui/db; el aviso se registra en stdout como JSON.
+    const res = await request("/health");
+    expect(res.status).toBe(503);
+    const body = await res.text();
+    expect(JSON.parse(body)).toEqual(UNHEALTHY_BODY);
+    expect(body).not.toContain("unused");
+    expect(body).not.toContain("127.0.0.1");
+  });
+
+  test("no requiere autenticación ni pasa por CORS", async () => {
+    const res = await request("/health", { headers: { Origin: "https://evil.example" } });
+    expect(res.status).not.toBe(401);
+    expect(res.status).not.toBe(403);
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+  });
+});
+
 describe("errores no controlados (T22)", () => {
   test("la app de main.ts responde un 500 genérico con el handler de ./errors", async () => {
     const { INTERNAL_ERROR_BODY } = await import("./errors");

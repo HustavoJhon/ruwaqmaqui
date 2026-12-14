@@ -352,6 +352,13 @@ describe.skipIf(!url)("autenticación por HTTP sobre PostgreSQL", () => {
     expect(session.json.session.token).toBe(login.json.token);
   });
 
+  test("GET /health (T23): 200 con la base real, sin cookies ni credenciales", async () => {
+    const res = await fetch(`${base}/health`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(await res.json()).toEqual({ status: "ok", checks: { database: "ok" } });
+  });
+
   test("los logs de apps/api no contienen contraseñas, el secreto ni credenciales de la base", () => {
     const dbPassword = decodeURIComponent(new URL(url ?? "").password);
     // T22: cada línea de apps/api es un registro JSON y cada arranque deja un registro info.
