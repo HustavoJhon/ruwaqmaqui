@@ -7,11 +7,11 @@ Una única base de datos PostgreSQL física; propiedad lógica dividida por mód
 **Estado actual (desde T15):** PostgreSQL es el runtime; SQLite ya no se usa.
 - `packages/db/src/index.ts` crea un único cliente `postgres` (postgres.js) por proceso y lo usa con `drizzle-orm/postgres-js` y el esquema de `packages/db/schema/`.
 - Exporta `db`, `client`, `schema`, `checkDatabaseConnection()` y `closeDatabase()`.
-- Si `DATABASE_URL` falta, no es una URL o no usa `postgres://`, importar el paquete falla con un mensaje que nombra la variable y no la repite.
+- `DATABASE_URL` se valida con el esquema central de `packages/config` (T17, ver `RUNBOOKS/configuration.md`). Si falta, no es una URL, no usa `postgres://` o `postgresql://` o no tiene host, importar el paquete lanza un `EnvError` que nombra la variable y no la repite.
 - Importar no abre conexiones. `apps/api` ejecuta `checkDatabaseConnection()` antes de servir y no arranca si PostgreSQL no responde; el error indica host, puerto y base, sin credenciales.
 - Con `SIGINT`/`SIGTERM`, cierra el pool.
 - Better Auth usa `drizzleAdapter(db, { provider: "pg" })` sobre las cuatro tablas de `identity`.
-- `.env.example` y la validación con Zod llegan en T17.
+- Variables y plantilla: `.env.example` y `RUNBOOKS/configuration.md` (T17).
 
 ## Convención de esquema
 

@@ -2,7 +2,7 @@
 
 ## Base de datos (PostgreSQL, desde T15)
 
-`apps/api` necesita `DATABASE_URL` y una base PostgreSQL migrada; sin ellas no arranca. SQLite ya no se usa.
+`apps/api` necesita `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` y una base PostgreSQL migrada; sin ellas no arranca. Desde T17 las valida al inicio y, si falta o es inválida alguna, enumera todas las variables a corregir (ver `RUNBOOKS/configuration.md`). SQLite ya no se usa.
 
 ```bash
 export POSTGRES_PASSWORD="$(openssl rand -hex 16)"   # local y desechable
@@ -15,7 +15,7 @@ bun run dev:server
 
 Para probar el registro, el login y la sesión a mano, ver `RUNBOOKS/authentication.md`.
 
-No hace falta `.env`: si no existe, Bun lo ignora y toma las variables del shell (`turbo dev` deja pasar `DATABASE_URL`). Las pruebas que no necesitan base de datos se ejecutan sin infraestructura. Las de integración necesitan `TEST_DATABASE_URL` (ver `RUNBOOKS/migrations.md`).
+No hace falta `.env`: si no existe, Bun lo ignora y toma las variables del shell (`turbo dev` deja pasar `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `PORT` y `NODE_ENV`). Para usar un archivo, `cp .env.example .env` y rellénalo: `.env` y `.env.*` están en `.gitignore`. Las pruebas que no necesitan base de datos se ejecutan sin infraestructura. Las de integración necesitan `TEST_DATABASE_URL` (ver `RUNBOOKS/migrations.md`).
 
 ## Comandos frecuentes
 

@@ -4,13 +4,13 @@
 
 - `packages/auth/src/auth.ts`: `betterAuth` con `drizzleAdapter(db, { provider: "pg" })` sobre las cuatro tablas de `packages/db/schema/identity.ts` (`users`, `sessions`, `accounts` y `verifications`). Solo `emailAndPassword`: sin plugins, sin correo y sin verificación de email.
 - `apps/api/src/main.ts` monta el handler en `GET` y `POST /api/auth/*`.
-- **Variables** (leídas por Better Auth del entorno; `.env.example` y la validación con Zod llegan en T17):
+- **Variables** (validadas por el esquema de `packages/config` desde T17; `secret` y `baseURL` se pasan explícitos a `betterAuth()`; ver `RUNBOOKS/configuration.md` y `.env.example`):
 
-| Variable             | Uso                                                                                                         | Si falta                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `DATABASE_URL`       | PostgreSQL del runtime                                                                                      | `apps/api` no arranca (T15)                                         |
-| `BETTER_AUTH_SECRET` | Firma de las cookies de sesión. Debe ser el mismo entre reinicios, o las sesiones existentes dejan de valer | Better Auth usa un secreto por defecto (inaceptable fuera de local) |
-| `BETTER_AUTH_URL`    | URL pública del servidor. Define el origen de confianza (CSRF) y si las cookies llevan `Secure`             | Aviso `Base URL is not set` (pendiente de T17)                      |
+| Variable             | Uso                                                                                                         | Si falta                                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`       | PostgreSQL del runtime                                                                                      | `apps/api` no arranca: `EnvError` que nombra la variable                                                           |
+| `BETTER_AUTH_SECRET` | Firma de las cookies de sesión. Debe ser el mismo entre reinicios, o las sesiones existentes dejan de valer | `apps/api` no arranca. También con < 32 caracteres o con el secreto por defecto de Better Auth                     |
+| `BETTER_AUTH_URL`    | URL pública del servidor. Define el origen de confianza (CSRF) y si las cookies llevan `Secure`             | `apps/api` no arranca. También si no es `http(s)://` o lleva credenciales. Resuelve el aviso `Base URL is not set` |
 
 - **Cookies** (por defecto, HTTP local): `better-auth.session_token` firmada, `HttpOnly; SameSite=Lax; Path=/; Max-Age=604800`. No lleva `Secure` porque la URL es `http://`; con una `BETTER_AUTH_URL` `https://` sí lo llevaría. El cierre de sesión la expira (`Max-Age=0`) y borra la fila de `sessions`.
 - **CSRF:** un `POST` con cookie de sesión y sin cabecera `Origin` recibe 403 `MISSING_OR_NULL_ORIGIN`. Con un `Origin` distinto de `BETTER_AUTH_URL`, 403 `INVALID_ORIGIN`. La web debe llamar desde el mismo origen (la API sirve la web en producción, o el proxy de Vite en desarrollo); no se toca CORS.
@@ -64,4 +64,3 @@ La suite HTTP:
 - Verificación de email y envío de correo: EPIC-02 / Notifications.
 - Formularios de `/login` y `/register` en `apps/web`: Task Spec de EPIC-02.
 - CORS: EPIC-02, US-02.2.1.
-- `.env.example`, validación con Zod y el aviso de `baseURL`: T17.
