@@ -1,5 +1,8 @@
 {
   "name": "@ruwaqmaqui/site",
   "version": "0.0.0",
-  "private": true
+  "private": true,
+  "scripts": {
+    "lint": "oxlint -c ../../oxlint.json --deny-warnings --no-error-on-unmatched-pattern ."
+  }
 }

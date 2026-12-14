@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "bun --env-file=../../.env --watch src/main.ts",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "lint": "oxlint -c ../../oxlint.json --deny-warnings --no-error-on-unmatched-pattern ."
   },
   "dependencies": {
     "@ruwaqmaqui/auth": "workspace:*",
