@@ -61,7 +61,7 @@ export function createIdGenerator(now: () => number = Date.now): () => string {
 /** Genera un UUIDv7 en minúsculas (`xxxxxxxx-xxxx-7xxx-[89ab]xxx-xxxxxxxxxxxx`). Un generador por proceso. */
 export const generateId: () => string = createIdGenerator();
 
-/** UUIDv7 en minúsculas, el formato que produce `generateId()`. */
+/** UUIDv7 en minúsculas, el formato que produce `generateId()` (RFC 9562). */
 export const UUID_V7_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
