@@ -2,6 +2,8 @@
 
 > **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D7).** **Tarea aplazada, no rechazada:** la elección de proveedor gestionado, región y cuenta queda pendiente del product owner. No bloquea T12–T18, que se validan contra PostgreSQL local desechable; solo bloquea el corte a un entorno no local y la casilla correspondiente del checklist de EPIC-01. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
 
+> **Propuesta pendiente de aprobación (2026-12-14):** evaluación de Neon, Supabase, RDS y Cloud SQL, con una recomendación y las decisiones D7.1–D7.8 en [`T11-propuesta-postgresql-gestionado.md`](../08-implementation-plans/T11-propuesta-postgresql-gestionado.md) ([sesión 032](../../development/sessions/2026-12-14-session-032.md)). **No es una decisión aprobada:** la tarea sigue aplazada y los AC siguen sin cumplir.
+
 ## Objetivo
 Provisionar una instancia de PostgreSQL gestionado (Neon, Supabase Postgres, RDS o Cloud SQL, según `ARQ §18` ADR-002) para los entornos de desarrollo/staging del proyecto.
 
