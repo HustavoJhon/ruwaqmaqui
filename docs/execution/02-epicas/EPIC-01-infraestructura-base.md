@@ -82,7 +82,7 @@ Como equipo técnico, quiero logs estructurados y un endpoint `/health` por serv
 
 - [ ] Monorepo con Turborepo funcional, build incremental verificado
 - [ ] PostgreSQL gestionado provisionado en al menos un entorno (dev/staging)
-- [ ] Migraciones de Drizzle aplicadas y versionadas en `packages/db/migrations/` (ADR-0006 D3; la carpeta raíz `drizzle/` se retiró en T13)
+- [ ] Migraciones de Drizzle aplicadas y versionadas en `packages/db/migrations/` (ADR-0006 D3; la carpeta raíz `drizzle/` se retiró en T13). *2026-12-13: aplicadas y verificadas en PostgreSQL 18 local y desechable (T14a); falta aplicarlas en un entorno dev/staging (T11, aplazada)*
 - [ ] Pipeline de CI verde en la rama principal
 - [ ] Hooks de pre-commit probados por al menos dos desarrolladores distintos
 - [ ] Variables de entorno documentadas con esquema tipado (Zod), sin secretos en el repositorio
