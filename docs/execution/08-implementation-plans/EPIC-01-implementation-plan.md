@@ -125,7 +125,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 - [ ] Código existente reubicado sin pérdida de funcionalidad (T05-T07 verificados)
 - [ ] PostgreSQL gestionado provisionado en al menos un entorno no local (T11, aunque no bloquee el resto)
 - [ ] Esquema de Drizzle migrado a dialecto `postgres`, con migraciones versionadas en el repositorio
-- [ ] Conexión de `packages/db` usando el driver de Postgres, sin referencias residuales a `bun:sqlite`
+- [x] Conexión de `packages/db` usando el driver de Postgres, sin referencias residuales a `bun:sqlite` *(T15, 2026-12-13, [sesión 019](../../development/sessions/2026-12-13-session-019.md))*
 - [ ] Convención ULID/UUIDv7 documentada y lista para aplicarse a toda tabla nueva desde EPIC-02 en adelante
 - [ ] `.env.example` actualizado, sin secretos reales; esquema Zod de variables de entorno validando al arranque
 - [ ] Pipeline de GitHub Actions con jobs `lint`/`typecheck`/`test`/`build`, con servicio de PostgreSQL disponible en CI
@@ -149,7 +149,7 @@ Además del DoD transversal ya definido en `docs/execution/06-calidad/definition
 - [ ] Los tres gates de bloque (T07, T18, T21, T24) están todos verificados, no solo implementados
 - [ ] La validación end-to-end de §4 se ejecutó y pasó en un entorno limpio, no solo en la máquina de quien desarrolló
 - [ ] El Checklist técnico (§5) y el Checklist QA (§6) están completos al 100% — EPIC-01 es la base de las 13 épicas restantes de Fase 0-1; un ítem pendiente aquí se propaga como riesgo a todas ellas
-- [ ] No queda ninguna referencia activa a SQLite en el código de aplicación (solo puede permanecer en el historial de Git, nunca en una rama activa)
+- [ ] No queda ninguna referencia activa a SQLite en el código de aplicación (solo puede permanecer en el historial de Git, nunca en una rama activa) *(2026-12-13, T15: cumplido en `packages/` y `apps/`. Queda `DATABASE_URL=/data/sqlite.db` en `docker-compose.yml`, que no se ha modificado; se revisa en T25)*
 - [ ] EPIC-02 puede empezar sin que su equipo necesite tomar ninguna decisión de infraestructura que debiera haberse resuelto aquí
 
 ---
