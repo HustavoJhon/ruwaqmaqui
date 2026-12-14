@@ -131,7 +131,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 - [x] Pipeline de GitHub Actions con jobs `lint`/`typecheck`/`test`/`build`, con servicio de PostgreSQL disponible en CI *(2026-12-13: ejecución real `49205117500` en la PR #1, los cuatro jobs en verde y PostgreSQL 18.7 de servicio; T19 AC2 y el gate T21 siguen abiertos. [Sesión 026](../../development/sessions/2026-12-13-session-026.md).)*
 - [ ] Husky + lint-staged + Commitlint activos y verificados con una prueba negativa
 - [x] Logger estructurado reemplazando los `console.log` sueltos identificados en la auditoría original *(2026-12-13, T22: logger JSON en `apps/api`, sin `console` ni supresiones; avisos de Better Auth aún en texto plano. [Sesión 029](../../development/sessions/2026-12-13-session-029.md).)*
-- [ ] `/health` implementado y verificado con la base de datos tanto disponible como caída
+- [ ] `/health` implementado y verificado con la base de datos tanto disponible como caída *(2026-12-14, T23: implementado; 200 con la base disponible, 503 con la base detenida y vuelta a 200 sin reiniciar, en la [sesión 030](../../development/sessions/2026-12-14-session-030.md). Queda la verificación formal del gate T24.)*
 
 ## 6. Checklist QA
 
