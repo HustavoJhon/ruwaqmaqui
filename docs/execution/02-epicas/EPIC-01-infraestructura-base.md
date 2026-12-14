@@ -85,7 +85,7 @@ Como equipo técnico, quiero logs estructurados y un endpoint `/health` por serv
 - [ ] Migraciones de Drizzle aplicadas y versionadas en `packages/db/migrations/` (ADR-0006 D3; la carpeta raíz `drizzle/` se retiró en T13). *2026-12-13: aplicadas y verificadas en PostgreSQL 18 local y desechable (T14a); falta aplicarlas en un entorno dev/staging (T11, aplazada)*
 - [ ] Pipeline de CI verde en la rama principal
 - [ ] Hooks de pre-commit probados por al menos dos desarrolladores distintos
-- [ ] Variables de entorno documentadas con esquema tipado (Zod), sin secretos en el repositorio
+- [x] Variables de entorno documentadas con esquema tipado (Zod), sin secretos en el repositorio *(T17, 2026-12-13: `packages/config/src/env.ts` + `.env.example`; ver `RUNBOOKS/configuration.md`)*
 
 ## Checklist QA (EPIC-01)
 
