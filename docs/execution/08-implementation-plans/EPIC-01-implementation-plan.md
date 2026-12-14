@@ -138,7 +138,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 - [ ] Un desarrollador nuevo puede clonar el repositorio, ejecutar `bun install && bun run dev` y tener el entorno funcionando sin pasos no documentados
 - [ ] Un commit con lint roto no llega a GitHub (bloqueado localmente por el hook, no solo detectado después en CI)
 - [ ] Un PR con un test que falla queda visiblemente bloqueado en la interfaz de GitHub, sin ambigüedad sobre por qué
-- [ ] El flujo de registro/verificación/login funciona igual después de la migración a Postgres que antes, sin regresión perceptible para el usuario final
+- [ ] El flujo de registro/verificación/login funciona igual después de la migración a Postgres que antes, sin regresión perceptible para el usuario final *(2026-12-13, T14b: registro, login, sesión y logout verificados por HTTP sobre PostgreSQL ([sesión 020](../../development/sessions/2026-12-13-session-020.md)). Siguen sin verificar: la «verificación» de email, excluida por D2, y la experiencia del usuario final, porque los formularios web son de EPIC-02)*
 - [ ] `/health` es consultado y responde correctamente desde una máquina distinta a la que corre el servidor (no solo `localhost`)
 - [ ] Ningún archivo de configuración commiteado contiene una credencial real (revisión manual explícita antes de cerrar el epic)
 
