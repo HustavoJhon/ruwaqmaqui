@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import {
+  createAuthLogSink,
   createErrorHandler,
   createServerErrorHandler,
   HTTP_ERROR_MESSAGE,
@@ -131,5 +132,30 @@ describe("error de Bun.serve (lo que Hono no captura)", () => {
     } finally {
       await server.stop(true);
     }
+  });
+});
+
+describe("registros de Better Auth (T24)", () => {
+  test("llegan como JSON, con el nivel original y el Error sin consulta ni parámetros", () => {
+    const lines: string[] = [];
+    const sink = createAuthLogSink(createLogger((_, line) => lines.push(line)));
+    const query = 'select "token" from "sessions" where "sessions"."token" = $1';
+    const err = Object.assign(new Error(`Failed query: ${query}\nparams: ${SECRET}`), {
+      query,
+      params: [SECRET],
+      cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }),
+    });
+    sink("error", "INTERNAL_SERVER_ERROR", [err]);
+    sink("warn", "Invalid password", []);
+    const records = lines.map((l) => JSON.parse(l) as LogRecord);
+    expect(records.map((r) => [r.level, r.msg])).toEqual([
+      ["error", "Better Auth: INTERNAL_SERVER_ERROR"],
+      ["warn", "Better Auth: Invalid password"],
+    ]);
+    expect(records[0]?.err).toMatchObject({ cause: { code: "ECONNREFUSED" } });
+    expect(records[1]?.err).toBeUndefined();
+    const out = lines.join("");
+    expect(out).not.toContain(SECRET);
+    expect(out).not.toContain("sessions");
   });
 });

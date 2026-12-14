@@ -361,13 +361,11 @@ describe.skipIf(!url)("autenticación por HTTP sobre PostgreSQL", () => {
 
   test("los logs de apps/api no contienen contraseñas, el secreto ni credenciales de la base", () => {
     const dbPassword = decodeURIComponent(new URL(url ?? "").password);
-    // T22: cada línea de apps/api es un registro JSON y cada arranque deja un registro info.
-    // Excepción conocida: Better Auth escribe sus propios avisos en texto plano (p. ej.
-    // «WARN [Better Auth]: Invalid password»); no salen de código de apps/api (pendiente, ver T22).
+    // T22: cada línea es un registro JSON y cada arranque deja un registro info. Desde T24 también
+    // los avisos de Better Auth (p. ej. «Invalid password») pasan por el logger JSON.
     const lines = logs.split("\n").filter((line) => line.trim() !== "");
-    for (const line of lines.filter((l) => !l.startsWith("{")))
-      expect(line).toContain("[Better Auth]:");
-    const records = lines.filter((l) => l.startsWith("{")).map((l) => JSON.parse(l) as LogRecord);
+    const records = lines.map((l) => JSON.parse(l) as LogRecord);
+    expect(records.some((r) => r.msg === "Better Auth: Invalid password")).toBe(true);
     const startups = records.filter((r) => r.msg === STARTUP_MESSAGE);
     expect(startups.length).toBe(starts);
     for (const r of startups) expect(r).toMatchObject({ level: "info", port: expect.any(Number) });

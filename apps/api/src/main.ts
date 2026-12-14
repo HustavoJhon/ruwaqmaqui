@@ -5,11 +5,14 @@ import { env } from "./env";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serveStatic } from "hono/bun";
-import { auth } from "@ruwaqmaqui/auth";
+import { auth, setAuthLogSink } from "@ruwaqmaqui/auth";
 import { checkDatabaseConnection, closeDatabase } from "@ruwaqmaqui/db";
-import { createErrorHandler, createServerErrorHandler } from "./errors";
+import { createAuthLogSink, createErrorHandler, createServerErrorHandler } from "./errors";
 import { createHealthHandler, HEALTH_PATH } from "./health";
 import { logger } from "./logger";
+
+// T24: Better Auth registra con el logger JSON, sin SQL ni parámetros (tokens, emails).
+setAuthLogSink(createAuthLogSink());
 
 export const app = new Hono();
 
@@ -22,6 +25,7 @@ app.get(HEALTH_PATH, createHealthHandler({ checkDatabase: checkDatabaseConnectio
 
 app.use("/api/**", cors());
 
+// Los errores no controlados de Better Auth llegan a app.onError (onAPIError.throw, T24).
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 if (env.NODE_ENV === "production") {

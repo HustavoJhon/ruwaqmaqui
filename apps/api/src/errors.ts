@@ -3,6 +3,7 @@
 // genérico, sin detalles internos. La ruta no incluye la query, que puede llevar tokens.
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import type { AuthLogSink } from "@ruwaqmaqui/auth";
 import { logger as defaultLogger, type Logger } from "./logger";
 
 export const INTERNAL_ERROR_BODY = { error: "Internal Server Error" } as const;
@@ -28,5 +29,17 @@ export function createServerErrorHandler(log: Logger = defaultLogger) {
   return (err: unknown): Response => {
     log.error(SERVER_ERROR_MESSAGE, { err });
     return internalError();
+  };
+}
+
+/**
+ * T24: destino de los registros internos de Better Auth (`setAuthLogSink`). Llegan como JSON con el
+ * logger de apps/api; el mensaje ya viene saneado por @ruwaqmaqui/auth y de los argumentos solo se
+ * conserva el primer `Error`, que el logger serializa sin consulta SQL ni parámetros.
+ */
+export function createAuthLogSink(log: Logger = defaultLogger): AuthLogSink {
+  return (level, message, args) => {
+    const err = args.find((arg) => arg instanceof Error);
+    log[level](`Better Auth: ${message}`, err === undefined ? undefined : { err });
   };
 }
