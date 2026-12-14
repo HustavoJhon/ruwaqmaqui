@@ -2,6 +2,33 @@
 
 > **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D2 y D6).** El gate verifica también `bun run db:migrate` (aplicar migraciones de forma versionada contra un PostgreSQL desechable; dos ejecuciones seguidas, la segunda sin cambios). `db:push` se prueba solo en un entorno desechable, nunca con datos reales. Depende de T17 y de **T14b**. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
 
+## Resultado (2026-12-13)
+
+Verificado en la [sesión 023](../../development/sessions/2026-12-13-session-023.md) contra **PostgreSQL 18.7** desechable (`compose.dev.yml`, solo `127.0.0.1`). Además del gate, se corrigieron los errores silenciosos de `db:migrate` que T14a y T15 habían dejado para esta tarea.
+
+- [x] **`db:studio`** arranca en `127.0.0.1:4983` («Drizzle Studio is up and running»).
+  - Su backend devuelve el esquema (`identity.ts`) y, mediante el proxy de consultas que usa la interfaz, lista las tablas migradas.
+  - La respuesta no incluye la contraseña. Se detuvo por su PID.
+  - No se abrió la interfaz web, que se sirve desde el dominio externo `local.drizzle.studio`.
+- [x] **`db:generate`**, sobre un cambio de prueba en un worktree desechable (tabla `t18_probe` con `id uuid`), genera `0001_*.sql` con `CREATE TABLE … "id" uuid PRIMARY KEY NOT NULL …`, sin `DATABASE_URL`.
+  - `db:migrate` lo aplica sobre una base nueva (2 migraciones registradas, 5 tablas).
+  - El worktree se eliminó; el repositorio no tiene cambios de esquema ni de migraciones.
+- [x] **`db:push`**, autorizado expresamente y ejecutado una sola vez sobre una base vacía del contenedor desechable: «Changes applied», exit 0. El catálogo (columnas, tipos, nulabilidad, valores por defecto, índices y restricciones) es idéntico, línea a línea (75 líneas), al de una base migrada con `db:migrate`.
+- [x] **`db:migrate` (enmienda D6):** la primera ejecución aplica y la segunda no cambia nada (1 fila en `__drizzle_migrations`). Una migración con un error SQL no deja cambios parciales ni se registra.
+
+### Errores silenciosos de `drizzle-kit migrate`
+
+- **Causa raíz.** `renderWithTask` captura el error y llama a `TaskTerminal.reject(err)`, pero `MigrateProgress.render("rejected", err)` ignora `err` y vuelve a pintar `applying migrations...`; después ejecuta `process.exit(1)`. Una URL mal formada falla antes y sin capturar: el *stack* de Node imprime `input:` con la URL completa, **incluida la contraseña**. Por su parte, postgres.js acepta `mysql://` y conecta igualmente.
+- **0.31.11.** El código es idéntico en ese punto y da los mismos resultados en un proyecto aislado (drizzle-orm 0.45.2, postgres 3.4.11, Bun 1.3.14). Por eso no se actualizó.
+- **Corrección**, manteniendo `drizzle-kit migrate` como responsable (D6):
+  - `patches/drizzle-kit@0.31.10.patch` (`bun patch`): `MigrateProgress` muestra el mensaje, el código y la causa, y oculta las credenciales de las URL.
+  - `drizzle.config.ts` valida `DATABASE_URL`, si está definida, con `postgresUrlCheck` de T17.
+  - Detalle y tabla de mensajes: `RUNBOOKS/migrations.md`.
+- **Pruebas.** `packages/db/src/migrate-cli.test.ts` ejecuta el script real: 4 casos sin infraestructura y 4 con `TEST_DATABASE_URL`. Sin el parche fallan 3; sin la validación de la configuración, 2.
+- **Regresión con PostgreSQL 18.7.** core 16, config 35, db 70, auth 11 y api 22 pasan.
+
+Commits: `9fa79c5`, `c81c9c4`, `8fa1a39`, `21cf4b1`. `a6e5327` reordenó por error el `package.json` histórico y `f2a08ed` lo revierte.
+
 ## Objetivo
 Confirmar que los tres scripts de Drizzle ya existentes en `package.json` (`db:studio`, `db:generate`, `db:push`) funcionan correctamente contra PostgreSQL, cerrando formalmente el Bloque 2 del Implementation Plan.
 
