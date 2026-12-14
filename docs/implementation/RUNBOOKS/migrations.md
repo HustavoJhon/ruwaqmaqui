@@ -48,6 +48,14 @@ Se omiten sin `TEST_DATABASE_URL` y rechazan cualquier host que no sea local. No
 TEST_DATABASE_URL="$DATABASE_URL" bun --cwd=packages/db test
 ```
 
+Desde T15 hay dos suites de integración más, con la misma protección (helper `packages/db/testing.ts`):
+- `packages/db/src/index.test.ts`: conexión del runtime, consulta y cierre del pool;
+- `packages/auth/src/auth.test.ts`: adaptador `pg` de Better Auth sobre las cuatro tablas. Borra sus filas al terminar.
+
+```bash
+TEST_DATABASE_URL="$DATABASE_URL" bun --cwd=packages/auth test
+```
+
 Por `turbo run test` se omiten siempre: el modo estricto de variables de Turborepo no pasa `TEST_DATABASE_URL`. Exponerla en CI corresponde a T20.
 
 `db:push` aplica el esquema directo sin migraciones. Solo se usa en una base desechable, para iterar; nunca con datos reales.

@@ -4,6 +4,15 @@
 
 Una única base de datos PostgreSQL física; propiedad lógica dividida por módulo (`docs/architecture/09-migraciones/estrategia-migraciones.md`). La cadena de conexión vive en `DATABASE_URL` (ver `.env.example`), validada al arranque por el esquema de `packages/config`.
 
+**Estado actual (desde T15):** PostgreSQL es el runtime; SQLite ya no se usa.
+- `packages/db/src/index.ts` crea un único cliente `postgres` (postgres.js) por proceso y lo usa con `drizzle-orm/postgres-js` y el esquema de `packages/db/schema/`.
+- Exporta `db`, `client`, `schema`, `checkDatabaseConnection()` y `closeDatabase()`.
+- Si `DATABASE_URL` falta, no es una URL o no usa `postgres://`, importar el paquete falla con un mensaje que nombra la variable y no la repite.
+- Importar no abre conexiones. `apps/api` ejecuta `checkDatabaseConnection()` antes de servir y no arranca si PostgreSQL no responde; el error indica host, puerto y base, sin credenciales.
+- Con `SIGINT`/`SIGTERM`, cierra el pool.
+- Better Auth usa `drizzleAdapter(db, { provider: "pg" })` sobre las cuatro tablas de `identity`.
+- `.env.example` y la validación con Zod llegan en T17.
+
 ## Convención de esquema
 
 Cada módulo define su propio archivo de esquema:
@@ -39,7 +48,7 @@ Ningún módulo hace `JOIN` o `SELECT` directo contra las tablas de otro módulo
 | Aplicar migraciones versionadas (`DATABASE_URL` obligatoria) | `bun run db:migrate` |
 | Aplicar esquema directo (solo dev/prueba) | `bun run db:push` |
 | PostgreSQL 18 local y desechable | `docker compose -f compose.dev.yml up -d --wait` (ver `RUNBOOKS/migrations.md`) |
-| Pruebas de integración de la migración | `TEST_DATABASE_URL=… bun --cwd=packages/db test` |
+| Pruebas de integración (migración, conexión, adaptador de Better Auth) | `TEST_DATABASE_URL=… bun --cwd=packages/db test` y `bun --cwd=packages/auth test` |
 | Inspección visual (Drizzle Studio) | `bun run db:studio` |
 
 ## Referencias

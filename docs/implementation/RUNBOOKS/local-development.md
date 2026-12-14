@@ -1,5 +1,19 @@
 # Runbook · Desarrollo local del día a día
 
+## Base de datos (PostgreSQL, desde T15)
+
+`apps/api` necesita `DATABASE_URL` y una base PostgreSQL migrada; sin ellas no arranca. SQLite ya no se usa.
+
+```bash
+export POSTGRES_PASSWORD="$(openssl rand -hex 16)"   # local y desechable
+docker compose -f compose.dev.yml up -d --wait
+export DATABASE_URL="postgres://ruwaqmaqui:$POSTGRES_PASSWORD@127.0.0.1:55432/ruwaqmaqui_dev"
+bun run db:migrate
+bun run dev:server
+```
+
+No hace falta `.env`: si no existe, Bun lo ignora y toma las variables del shell (`turbo dev` deja pasar `DATABASE_URL`). Las pruebas que no necesitan base de datos se ejecutan sin infraestructura. Las de integración necesitan `TEST_DATABASE_URL` (ver `RUNBOOKS/migrations.md`).
+
 ## Comandos frecuentes
 
 | Acción | Comando |
