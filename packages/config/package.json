@@ -2,6 +2,14 @@
   "name": "@ruwaqmaqui/config",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "main": "./index.ts",
-  "types": "./index.ts"
+  "types": "./index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
+  }
 }

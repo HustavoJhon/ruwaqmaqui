@@ -115,6 +115,9 @@
     "packages/config": {
       "name": "@ruwaqmaqui/config",
       "version": "0.0.0",
+      "dependencies": {
+        "zod": "^4.4.3",
+      },
     },
     "packages/core": {
       "name": "@ruwaqmaqui/core",
