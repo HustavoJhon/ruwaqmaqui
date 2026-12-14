@@ -1,0 +1,22 @@
+// Utilidades de prueba compartidas (ADR-0006 D8). Solo para tests: no lo importa el runtime.
+//
+// Las pruebas de integración usan TEST_DATABASE_URL, nunca DATABASE_URL. Sin ella se omiten;
+// con una URL que no sea local (localhost, 127.0.0.1 o ::1) fallan antes de conectar.
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+export function testDatabaseUrl(): string | undefined {
+  const url = process.env.TEST_DATABASE_URL;
+  if (!url) return undefined;
+  let host: string;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    throw new Error("TEST_DATABASE_URL no es una URL válida.");
+  }
+  if (!LOCAL_HOSTS.has(host)) {
+    throw new Error(
+      "TEST_DATABASE_URL debe apuntar a una base de datos local y desechable (localhost).",
+    );
+  }
+  return url;
+}

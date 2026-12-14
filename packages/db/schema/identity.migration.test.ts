@@ -11,16 +11,10 @@ import path from "node:path";
 import { is, SQL } from "drizzle-orm";
 import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import postgres from "postgres";
+import { testDatabaseUrl } from "../testing";
 import * as schema from "./identity";
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
-const url = process.env.TEST_DATABASE_URL;
-
-if (url && !LOCAL_HOSTS.has(new URL(url).hostname)) {
-  throw new Error(
-    "TEST_DATABASE_URL debe apuntar a una base de datos local y desechable (localhost).",
-  );
-}
+const url = testDatabaseUrl();
 
 const migrationsDir = path.join(import.meta.dir, "../migrations");
 const configs = [schema.users, schema.sessions, schema.accounts, schema.verifications].map(
