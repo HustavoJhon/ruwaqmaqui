@@ -24,7 +24,7 @@ No hace falta `.env`: si no existe, Bun lo ignora y toma las variables del shell
 | Levantar todo (api + web) | `bun run dev` |
 | Levantar solo el servidor | `bun run dev:server` |
 | Levantar solo el cliente | `bun run dev:client` |
-| Lint de todo el monorepo | `bunx turbo run lint` |
+| Lint de todo el monorepo | `bun run lint` (una pasada) o `bunx turbo run lint lint:root` (por paquete más los archivos de la raíz, como en CI) |
 | Lint de un paquete específico | `bunx turbo run lint --filter=<módulo>` |
 | Typecheck | `bunx turbo run typecheck` |
 | Tests de todo el monorepo | `bunx turbo run test` |
