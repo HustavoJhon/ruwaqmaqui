@@ -14,7 +14,15 @@ import * as schema from "../schema/identity";
 const { DATABASE_URL } = loadDatabaseEnv();
 const databaseUrl = new URL(DATABASE_URL);
 
-export const client = postgres(DATABASE_URL, { connect_timeout: 10 });
+/**
+ * Segundos máximos para abrir una conexión (T24). Con una base que acepta TCP pero no responde, cada
+ * consulta espera este tiempo antes de fallar, y una petición de Better Auth puede encadenar dos.
+ * Con 10 s superaba el `idleTimeout` por defecto de Bun.serve (10 s), que cortaba la petición; con 3 s
+ * el fallo llega en unos 6 s como un 500 controlado. En local, CI y staging conectar tarda milisegundos.
+ */
+export const CONNECT_TIMEOUT_SECONDS = 3;
+
+export const client = postgres(DATABASE_URL, { connect_timeout: CONNECT_TIMEOUT_SECONDS });
 
 export const db = drizzle(client, { schema });
 
