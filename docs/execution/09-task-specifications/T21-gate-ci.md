@@ -1,5 +1,27 @@
 # T21 · Gate — verificar el pipeline con PR válida y PR rota
 
+## Estado (2026-12-13): 2/3 AC, pendiente de un intento real de fusión
+
+Ejecutada en la sesión [027](../../development/sessions/2026-12-13-session-027.md).
+
+**Protección temporal de `dev`.** Antes de la prueba, ni `dev` ni `main` tenían protección (`Branch not protected`) ni *rulesets*. Se configuró en `dev`:
+- checks obligatorios `lint`, `typecheck`, `build` y `test`, de GitHub Actions (`app_id` 15368);
+- `enforce_admins: true` (comprobado: `enforcement_level: everyone`);
+- sin *force push* ni borrado.
+
+`main` no se tocó. Al terminar se eliminó la protección y `dev` volvió a su estado original, `Branch not protected`.
+
+- **AC1, demostrado.** PR #2 (`t21-valid-core` → `dev`, `f3f15d5`): cambio trivial en `packages/core`. Ejecución `49206681201`: `lint`, `typecheck`, `build` y `test` en verde; la PR quedó fusionable (`MERGEABLE`). Se cerró sin fusionar.
+- **AC2, demostrado.** PR #3 (`t21-broken-test` → `dev`, `a97b1ed`): `packages/core/src/t21-broken.test.ts` falla a propósito. Ejecución `49206820821`:
+  - `lint`, `typecheck` y `build` en verde;
+  - `test` en rojo: `(fail) T21 gate > fails on purpose`, 16 pass / 1 fail, `Failed: @ruwaqmaqui/core#test`;
+  - la PR quedó `mergeStateStatus: BLOCKED` (`mergeable_state: blocked`), con `test` marcado como obligatorio.
+- **AC3, pendiente.** La consulta GraphQL de la PR #3 devolvió `viewerCanMergeAsAdmin: false` para la cuenta propietaria (administradora), y `enforce_admins` estaba activo. **No se hizo ningún intento real de fusión**, que es lo que pide el AC: el permiso para lanzarlo se denegó en la sesión, y el responsable de producto decidió dejar el criterio pendiente. La PR #3 se cerró sin fusionar.
+
+Ramas temporales eliminadas; en `dev` no queda ningún test roto.
+
+Para repetir el AC3 hace falta, de nuevo: protección temporal en `dev`, una PR con un test roto, el intento de fusión (por ejemplo `gh pr merge <n> --merge`) con su rechazo registrado, y después cerrar la PR y restaurar `dev`.
+
 ## Objetivo
 Confirmar, con dos pruebas reales (una PR trivial que debe pasar, una PR con un test roto a propósito que debe bloquear el merge), que el pipeline de CI configurado en T19-T20 funciona como control de calidad real, no solo como configuración presente.
 
@@ -26,8 +48,8 @@ Ninguno de forma permanente — se abre una PR de prueba con un cambio deliberad
 - Dar este gate por válido solo con la PR exitosa, sin probar también el caso de fallo — ambos casos son obligatorios, igual que en T10, porque un pipeline que siempre pasa (incluso con errores reales) es tan inútil como no tener pipeline.
 
 ## Acceptance Criteria
-- [ ] Given una PR con un cambio trivial y válido, when el pipeline corre, then todos los checks (`lint`, `typecheck`, `test`, `build`) pasan en verde.
-- [ ] Given una PR con un test roto a propósito, when el pipeline corre, then el check `test` falla visiblemente y el estado general de la PR queda bloqueado para merge.
+- [x] Given una PR con un cambio trivial y válido, when el pipeline corre, then todos los checks (`lint`, `typecheck`, `test`, `build`) pasan en verde.
+- [x] Given una PR con un test roto a propósito, when el pipeline corre, then el check `test` falla visiblemente y el estado general de la PR queda bloqueado para merge.
 - [ ] Given la configuración de protección de rama del repositorio (si ya existe o se configura como parte de esta verificación), when se intenta mergear la PR rota, then GitHub lo impide sin aprobación manual explícita de excepción.
 
 ## Definition of Done
