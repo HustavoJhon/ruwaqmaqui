@@ -1,6 +1,16 @@
 # T19 · Crear el workflow de GitHub Actions
 
-## Estado (2026-12-13): implementada, pendiente de una ejecución real
+## Estado (2026-12-13): AC1 demostrado en GitHub Actions; AC2 pendiente
+
+Primera ejecución real: `49205117500` del workflow `CI` (evento `pull_request`, PR #1 `dev → main` en borrador, commit `91d54b3`, resultado `success`). Sesión [026](../../development/sessions/2026-12-13-session-026.md).
+
+- **AC1, demostrado.** La PR muestra cuatro checks independientes, todos en verde: `lint` (16 s), `typecheck` (23 s), `build` (18 s) y `test` (23 s). No hubo avisos ni errores de sintaxis, permisos o configuración, y `bun install --frozen-lockfile` aplicó el parche.
+- **AC2, pendiente.** La PR compara contra `main` (`78b3402`), que está muy por detrás de `dev`. El cambio abarca casi todo el monorepo, así que `--affected` procesó todos los paquetes, como corresponde (`Running test in 26 packages`). Falta una PR cuyo diff toque un solo paquete, por ejemplo `packages/core`, y comprobar en su log que solo se procesan ese paquete y sus dependientes. El comportamiento solo está verificado en local (ver más abajo).
+- **Lint recorre todo el repositorio.** `bun run lint` (Oxlint con la configuración única de la raíz) no se filtra por paquetes. Hoy tarda menos de un segundo, pero AC2 no se cumple para `lint`. Cambiarlo exige una decisión aparte; no se ha modificado.
+
+T19 **no está cerrada**: queda abierta hasta demostrar AC2 en GitHub.
+
+### Registro anterior: implementada, pendiente de una ejecución real
 
 Implementada en la [sesión 025](../../development/sessions/2026-12-13-session-025.md). Sin push todavía, el workflow **no se ha ejecutado en GitHub Actions**, así que los AC, que piden verlo en la interfaz de GitHub, siguen sin marcar.
 
@@ -58,7 +68,7 @@ Bloqueado hasta ahora porque no había nada coherente que ejecutar en CI (sin mo
 - El job de `test` fallará o quedará vacío si no hay Postgres disponible en el runner de CI — esa parte específica se completa en T20; esta tarea puede dejar el job de test definido pero dependiente de T20 para ser plenamente funcional.
 
 ## Acceptance Criteria
-- [ ] Given un Pull Request abierto, when el workflow se dispara, then ejecuta `lint`, `typecheck` y `build` como checks individuales visibles en la interfaz de GitHub.
+- [x] Given un Pull Request abierto, when el workflow se dispara, then ejecuta `lint`, `typecheck` y `build` como checks individuales visibles en la interfaz de GitHub.
 - [ ] Given un cambio que solo afecta a un paquete (ej. `packages/core`), when el workflow corre, then el tiempo de ejecución y el alcance de las tareas reflejan que solo se procesó ese paquete y sus dependientes, no el monorepo completo.
 
 ## Definition of Done
