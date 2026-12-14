@@ -6,6 +6,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { loadAuthEnv } from "@ruwaqmaqui/config";
 import { db, schema } from "@ruwaqmaqui/db";
+import { authLog } from "./log";
 
 const env = loadAuthEnv();
 
@@ -23,5 +24,15 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+  },
+  logger: {
+    log: authLog,
+  },
+  // T24: con la base caída, Better Auth imprimía por consola el error de Drizzle con la consulta y
+  // sus parámetros (tokens de sesión, emails), y su router añadía un `console.error` incondicional.
+  // Con `throw`, los APIError (401, 422…) se siguen respondiendo igual y el resto de errores sale de
+  // `auth.handler` hacia quien lo sirve, que lo registra con su logger (apps/api: app.onError).
+  onAPIError: {
+    throw: true,
   },
 });
