@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 
-// main.ts abre la base de datos al importarse (vía @ruwaqmaqui/auth → @ruwaqmaqui/db).
-// /api/auth/ok no la usa, así que basta una SQLite en memoria para no depender de data/.
-process.env.DATABASE_URL ??= ":memory:";
+// main.ts importa @ruwaqmaqui/db (vía @ruwaqmaqui/auth), que exige DATABASE_URL al importarse.
+// Estas pruebas no consultan la base (/api/auth/ok no la usa) y postgres.js no conecta al importar,
+// así que basta una URL local a un puerto cerrado. Se fija siempre (no `??=`): una prueba nunca
+// hereda el DATABASE_URL del entorno, y cualquier consulta accidental falla en vez de tocar una base real.
+process.env.DATABASE_URL = "postgres://unused:unused@127.0.0.1:1/unused";
 
 let fetchApi: (request: Request) => Response | Promise<Response>;
 
