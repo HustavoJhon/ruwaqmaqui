@@ -127,6 +127,7 @@
       "name": "@ruwaqmaqui/db",
       "version": "0.0.0",
       "dependencies": {
+        "@ruwaqmaqui/config": "workspace:*",
         "postgres": "^3.4.4",
       },
     },

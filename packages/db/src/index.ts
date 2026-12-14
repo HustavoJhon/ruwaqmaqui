@@ -1,41 +1,20 @@
 // T15 (ADR-0006 D4): conexión de runtime a PostgreSQL con postgres.js y drizzle-orm/postgres-js.
 //
-// - La URL sale solo de DATABASE_URL. Sin fallback: si falta o no es postgres://, importar este módulo
-//   lanza un error que nombra la variable (y nunca la repite, porque puede llevar la contraseña).
+// - DATABASE_URL se valida con el esquema central de @ruwaqmaqui/config (T17): obligatoria, postgres:// o
+//   postgresql:// y con host. Si no cumple, importar este módulo lanza un EnvError que nombra la variable
+//   y nunca repite su valor (puede llevar la contraseña). Sin valor por defecto.
 // - Un único cliente por proceso (este módulo es un singleton). postgres.js conecta de forma perezosa:
 //   importar no abre conexiones; checkDatabaseConnection() las comprueba al arrancar.
 // - closeDatabase() vacía el pool para un cierre limpio (señales del proceso, pruebas).
 import { drizzle } from "drizzle-orm/postgres-js";
+import { loadDatabaseEnv } from "@ruwaqmaqui/config";
 import postgres from "postgres";
 import * as schema from "../schema/identity";
 
-function readDatabaseUrl(): URL {
-  const value = process.env.DATABASE_URL;
-  if (!value) {
-    throw new Error(
-      "Falta DATABASE_URL: define la URL de PostgreSQL (postgres://usuario:contraseña@host:puerto/base). " +
-        "Para desarrollo local, ver compose.dev.yml y docs/implementation/RUNBOOKS/migrations.md.",
-    );
-  }
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error(
-      "DATABASE_URL no es una URL válida: se espera postgres://usuario:contraseña@host:puerto/base.",
-    );
-  }
-  if (url.protocol !== "postgres:" && url.protocol !== "postgresql:") {
-    throw new Error(
-      `DATABASE_URL debe usar postgres:// o postgresql:// (recibido: ${url.protocol}//).`,
-    );
-  }
-  return url;
-}
+const { DATABASE_URL } = loadDatabaseEnv();
+const databaseUrl = new URL(DATABASE_URL);
 
-const databaseUrl = readDatabaseUrl();
-
-export const client = postgres(databaseUrl.href, { connect_timeout: 10 });
+export const client = postgres(DATABASE_URL, { connect_timeout: 10 });
 
 export const db = drizzle(client, { schema });
 
