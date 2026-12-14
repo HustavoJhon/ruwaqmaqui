@@ -2,6 +2,7 @@
 //
 // Las pruebas de integración usan TEST_DATABASE_URL, nunca DATABASE_URL. Sin ella se omiten;
 // con una URL que no sea local (localhost, 127.0.0.1 o ::1) fallan antes de conectar.
+import { postgresUrlCheck } from "@ruwaqmaqui/config";
 import postgres from "postgres";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
@@ -15,6 +16,8 @@ export function testDatabaseUrl(): string | undefined {
   } catch {
     throw new Error("TEST_DATABASE_URL no es una URL válida.");
   }
+  const invalid = postgresUrlCheck("TEST_DATABASE_URL")(url); // misma regla que DATABASE_URL (T17)
+  if (invalid) throw new Error(invalid);
   if (!LOCAL_HOSTS.has(host)) {
     throw new Error(
       "TEST_DATABASE_URL debe apuntar a una base de datos local y desechable (localhost).",
