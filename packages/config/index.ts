@@ -1,3 +1,17 @@
 // Punto de entrada público del package.
-// Sin lógica todavía — se completa a partir de T05 en adelante.
-export {};
+export {
+  authEnvSchema,
+  BETTER_AUTH_DEFAULT_SECRET,
+  databaseEnvSchema,
+  EnvError,
+  loadAuthEnv,
+  loadDatabaseEnv,
+  loadServerEnv,
+  MIN_AUTH_SECRET_LENGTH,
+  postgresUrl,
+  postgresUrlCheck,
+  serverEnvSchema,
+  type AuthEnv,
+  type DatabaseEnv,
+  type ServerEnv,
+} from "./src/env";
