@@ -1,6 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": ["packages/config/tsconfig.base.json"],
+  "globalDependencies": ["packages/config/tsconfig.base.json", ".env.example"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
