@@ -2,6 +2,28 @@
 
 > **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D8).** En CI, la URL de base de datos de prueba (`TEST_DATABASE_URL`) es **obligatoria**: si falta, el job falla en lugar de omitir las pruebas de integración. La migración se aplica con `db:migrate` (D6). «T14» en los AC se refiere a T14a y T14b. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
 
+## Estado (2026-12-13): preparada, pendiente de T19
+
+**Bloqueada en su parte de workflow.** Depende de **T19**, que no se ha iniciado: no existe `.github/`. Además, ejecutar el workflow real requiere un push que todavía no está autorizado. Con el visto bueno del responsable de producto, en la [sesión 024](../../development/sessions/2026-12-13-session-024.md) se hizo solo la parte que no necesita el workflow:
+
+- **D8, la URL es obligatoria en CI.** `testDatabaseUrl()` (`packages/db/testing.ts`) lanza `TEST_DATABASE_URL es obligatoria en CI…` si `CI` está definida, es distinta de `false`/`0` y falta la URL. En local, sin `CI`, se siguen omitiendo. Las 5 suites de integración (db ×3, auth, api) pasan por ese helper. Lo cubren 14 pruebas en `packages/db/src/testing.test.ts`.
+- **Turbo.** `turbo.json`, en la tarea `test`, declara `"env": ["TEST_DATABASE_URL"]`. Antes, el modo estricto la filtraba y en CI las pruebas habrían fallado siempre. Al formar parte del hash, un resultado guardado en caché sin base no se reutiliza con base. `CI` ya la transmite Turbo por defecto (comprobado).
+- **Ensayo equivalente a CI**, con PostgreSQL 18.7 desechable, la base aislada `ci_test`, `db:migrate` y `CI=true bunx turbo run test --force` con los 5 paquetes en paralelo sobre la misma base:
+  - dos ejecuciones seguidas, config 35, core 16, db 84, auth 11 y api 22: 168 pruebas, 0 fallos, **0 omitidas**;
+  - 0 filas restantes y la migración no se repite;
+  - la contraseña no aparece en los logs.
+- **Negativos:** `CI=true` sin URL → exit 1 (`@ruwaqmaqui/db#test`); PostgreSQL caído → exit 1 (`ECONNREFUSED`).
+- El contrato que debe cumplir el job `test` (servicio con healthcheck, credenciales de un solo uso, puerto en el runner, `db:migrate` y `turbo run test`) está documentado en `RUNBOOKS/migrations.md`.
+
+AC pendientes:
+- (1) servicio saludable antes de las pruebas;
+- (2) migración aplicada en el job;
+- (3) mismo resultado en CI que en local.
+
+Los tres requieren `.github/workflows/ci.yml` (T19) y una ejecución real en GitHub Actions.
+
+Commits: `c61206f`, `df8e519`, `5b9685e`, `c79cb91`.
+
 ## Objetivo
 Añadir un contenedor de servicio de PostgreSQL al workflow de GitHub Actions creado en T19, para que las pruebas de integración que requieren base de datos puedan ejecutarse en CI, no solo en el entorno local del desarrollador.
 
