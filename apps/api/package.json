@@ -9,6 +9,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@ruwaqmaqui/auth": "workspace:*"
+    "@ruwaqmaqui/auth": "workspace:*",
+    "@ruwaqmaqui/db": "workspace:*"
   }
 }
