@@ -1,9 +1,12 @@
 {
   "name": "ruwaqmaqui",
   "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "modules/*",
+    "packages/*"
+  ],
   "type": "module",
-  "packageManager": "bun@1.3.14",
-  "workspaces": ["apps/*", "modules/*", "packages/*"],
   "scripts": {
     "dev": "turbo run dev",
     "dev:client": "bun --cwd=apps/web run dev",
@@ -56,6 +59,7 @@
       "oxfmt --write --no-error-on-unmatched-pattern"
     ]
   },
+  "packageManager": "bun@1.3.14",
   "patchedDependencies": {
     "drizzle-kit@0.31.10": "patches/drizzle-kit@0.31.10.patch"
   }
