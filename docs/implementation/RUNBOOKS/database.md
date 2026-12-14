@@ -36,6 +36,7 @@ Ningún módulo hace `JOIN` o `SELECT` directo contra las tablas de otro módulo
 | Acción | Comando |
 |---|---|
 | Generar migración a partir del esquema | `bun run db:generate` |
+| Aplicar migraciones versionadas (`DATABASE_URL` obligatoria) | `bun run db:migrate` |
 | Aplicar esquema directo (solo dev/prueba) | `bun run db:push` |
 | Inspección visual (Drizzle Studio) | `bun run db:studio` |
 

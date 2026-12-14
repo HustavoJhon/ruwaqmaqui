@@ -6,12 +6,21 @@
 bun run db:generate
 ```
 
-Genera un archivo SQL nuevo en el directorio de migraciones a partir del esquema actual de `packages/db/schema/`. Revisa el SQL generado manualmente antes de aplicarlo — nunca se aplica una migración sin haberla leído.
+Genera un archivo SQL nuevo en `packages/db/migrations/` (con su `meta/_journal.json` y snapshot) a partir del esquema actual de `packages/db/schema/`. No necesita `DATABASE_URL`. Si el esquema no cambió, responde "No schema changes" y no genera nada. Revisa el SQL generado manualmente antes de aplicarlo — nunca se aplica una migración sin haberla leído.
 
 ## Aplicar una migración
 
-En desarrollo/prueba: `bun run db:push` (aplica el esquema directo, útil para iterar rápido).
-En un entorno que ya tiene datos reales: aplicar la migración generada de forma explícita (no `db:push`, que puede ser destructivo sin previo aviso sobre datos existentes).
+Mecanismo versionado (ADR-0006, D6):
+
+```bash
+DATABASE_URL=postgres://… bun run db:migrate
+```
+
+`db:migrate` ejecuta `drizzle-kit migrate`: aplica en orden las migraciones de `packages/db/migrations/` que aún no figuran en la tabla `__drizzle_migrations` de la base de datos. La URL solo sale de `DATABASE_URL`, sin valor por defecto. Si falta, el comando termina con error (`Either connection "url" or "host", "database" are required`). Necesita el driver `postgres` (D4), que se instala en T14a; hasta entonces termina con error pidiendo un driver.
+
+`db:push` aplica el esquema directo sin migraciones. Solo se usa en una base desechable, para iterar; nunca con datos reales.
+
+La carpeta raíz `drizzle/` (migración SQLite) se retiró en T13; su historial queda en Git (`git show 3969eb5:drizzle/0000_even_vulture.sql`).
 
 ## Patrón expand/contract (obligatorio para cualquier cambio que pueda romper compatibilidad)
 
