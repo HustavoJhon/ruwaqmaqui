@@ -7,6 +7,28 @@
 >
 > Los AC originales de T14 quedan sustituidos por los de T14a y T14b. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
 
+## Resultado de T14a (2026-12-13)
+
+AC de T14a, verificados en la [sesión 018](../../development/sessions/2026-12-13-session-018.md) contra **PostgreSQL 18.7** (`compose.dev.yml`, proyecto desechable, solo `127.0.0.1`):
+
+- [x] (1) La migración se aplica sin error y una segunda ejecución no hace nada.
+  - Sobre una base vacía, `bun run db:migrate` termina con exit 0 y deja 1 fila en `drizzle.__drizzle_migrations`, con el SHA-256 del `.sql` y el `when` del journal.
+  - La segunda ejecución termina con exit 0, sigue habiendo 1 fila y los OID de las tablas no cambian.
+  - Una migración fallida no se registra y no deja cambios parciales: todo se aplica en una sola transacción.
+- [x] (2) Tipos, `NOT NULL`, `UNIQUE`, FK `ON DELETE CASCADE` e índices coinciden con `identity.ts`.
+  - Lo comprueban las consultas al catálogo y `packages/db/schema/identity.migration.test.ts`, que pasa 15/15.
+  - La prueba detecta las 8 desviaciones inyectadas.
+  - La cascada se comprueba también con datos, en una transacción revertida.
+- [x] (3) Las pruebas de integración se omiten sin `TEST_DATABASE_URL` (16 omitidas) y rechazan cualquier host que no sea local. No leen `DATABASE_URL`.
+
+Driver: `postgres` 3.4.11, en `packages/db` (D4).
+
+Commits: `4b3032a`, `ce4d146`, `53b7808`.
+
+Fuera de T14a: el runtime sigue en SQLite (T15) y la autenticación por HTTP sigue **pendiente** (T14b).
+
+Limitación de `drizzle-kit` 0.31.10: los errores de conexión o de SQL terminan con exit 1 sin mensaje (ver `RUNBOOKS/migrations.md`).
+
 ## Objetivo
 Aplicar la migración generada en T13 contra una instancia de PostgreSQL local (vía Docker Compose, **no** la instancia gestionada de T11), y validar que el flujo de autenticación existente (registro, verificación de email, login) funciona igual que sobre SQLite.
 
