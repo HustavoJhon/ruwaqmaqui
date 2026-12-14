@@ -127,7 +127,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 - [x] Esquema de Drizzle migrado a dialecto `postgres`, con migraciones versionadas en el repositorio *(T12/T13; confirmado por el gate T18, 2026-12-13: `db:generate`, `db:migrate` (×2), `db:studio` y `db:push` (desechable) contra PostgreSQL 18.7, [sesión 023](../../development/sessions/2026-12-13-session-023.md))*
 - [x] Conexión de `packages/db` usando el driver de Postgres, sin referencias residuales a `bun:sqlite` *(T15, 2026-12-13, [sesión 019](../../development/sessions/2026-12-13-session-019.md))*
 - [x] Convención ULID/UUIDv7 documentada y lista para aplicarse a toda tabla nueva desde EPIC-02 en adelante *(T16, 2026-12-13: `generateId()` UUIDv7 en `packages/core`, [DEC-001](../../development/decisions/DEC-LOG.md), `RUNBOOKS/database.md`)*
-- [ ] `.env.example` actualizado, sin secretos reales; esquema Zod de variables de entorno validando al arranque
+- [x] `.env.example` actualizado, sin secretos reales; esquema Zod de variables de entorno validando al arranque *(T17, [sesión 021](../../development/sessions/2026-12-13-session-021.md); evidencia revisada de nuevo el 2026-12-13: `.env.example` versionado y `.env`/`.env.*` ignorados, `packages/config` 35/35, `apps/api/src/env.test.ts` 9/9, y `apps/api` sin variables no arranca y nombra las 3 obligatorias)*
 - [ ] Pipeline de GitHub Actions con jobs `lint`/`typecheck`/`test`/`build`, con servicio de PostgreSQL disponible en CI
 - [ ] Husky + lint-staged + Commitlint activos y verificados con una prueba negativa
 - [ ] Logger estructurado reemplazando los `console.log` sueltos identificados en la auditoría original
