@@ -1,6 +1,48 @@
 # T19 · Crear el workflow de GitHub Actions
 
-## Estado (2026-12-13): AC1 demostrado; AC2 demostrado para `typecheck`, `build` y `test`, no para `lint`
+## Estado (2026-12-13): aprobada, 2/2 AC con ejecución real
+
+Sesión [028](../../development/sessions/2026-12-13-session-028.md).
+
+**Por qué `lint` recorría todo el repositorio.** Ningún workspace definía un script `lint`: la tarea `lint` de `turbo.json` no tenía nada que ejecutar, y el job llamaba a `bun run lint`, un solo `oxlint` sobre el repositorio entero.
+
+**Cambio** (commits `7591405`, `533bbe9`, `53f7a60`, `dcd0436`):
+- Cada uno de los 25 workspaces define `lint`: `oxlint -c ../../oxlint.json --deny-warnings --no-error-on-unmatched-pattern .`, con la misma configuración y las mismas 97 reglas. El último flag evita el fallo en `apps/site`, que aún no tiene código.
+- `//#lint:root` (`bun run lint:root`) analiza los archivos fuera de los workspaces: `drizzle.config.ts` y `commitlint.config.js`.
+- `oxlint.json`:
+  - es dependencia global de Turbo, así que si cambia se analiza todo;
+  - su `ignorePatterns` pasa a `**/routeTree.gen.ts`, porque la ruta relativa a la raíz no se aplicaba al analizar desde `apps/web`.
+- La tarea `lint` ya no depende de `^lint`: analizar un paquete no requiere analizar sus dependencias.
+- **Job `lint`:**
+  - comprueba que todos los workspaces definen `lint`, para que un paquete nuevo no quede fuera sin avisar;
+  - ejecuta `turbo run lint lint:root --affected`;
+  - ejecuta el lint completo si cambian `package.json` o `bun.lock` de la raíz (por ejemplo, al actualizar Oxlint), o si la base no es válida.
+- `bun run lint` (una pasada) y el `pre-commit` no cambian.
+
+**Cobertura y escenarios**, verificados en local:
+- **Archivos:** los paquetes más la raíz suman 52 archivos, los mismos que `bun run lint`.
+- **Mutaciones:** un `debugger` en `packages/core`, `apps/web`, `modules/catalog`, `drizzle.config.ts` o `commitlint.config.js` hace fallar su tarea. En `routeTree.gen.ts` sigue ignorado.
+- **`--affected`:**
+  - `core` → `core#lint`;
+  - `db` → `db`, `auth` y `api`;
+  - raíz, documentación o workflow → `//#lint:root`;
+  - `oxlint.json` → 26 tareas;
+  - `package.json` de la raíz o base inválida → lint completo.
+
+**AC2, demostrado en GitHub.** PR de prueba #4 (`t19-affected-core` → `dev`, `af13e1d`): un cambio de comentario en `packages/core/src/id.ts`. Ejecución `49208199371`, `success`. Los cuatro jobs procesaron solo `@ruwaqmaqui/core`:
+
+| Job | En alcance | Tareas | Duración |
+|---|---|---|---|
+| `lint` | `@ruwaqmaqui/core` | 1/1 | 10 s |
+| `typecheck` | `@ruwaqmaqui/core` | 1/1 | 18 s |
+| `build` | `@ruwaqmaqui/core` | 0 (core no tiene `build`) | 19 s |
+| `test` | `@ruwaqmaqui/core` | 1/1 | 21 s |
+
+En la PR #1, con `package.json` cambiado frente a `main`, el job `lint` ejecutó el lint completo en 26 paquetes (`49208041242`), como corresponde. La PR #4 se cerró sin fusionar.
+
+**AC1:** demostrado en la ejecución `49205117500` (ver más abajo).
+
+### Registro anterior: AC1 demostrado; AC2 demostrado para `typecheck`, `build` y `test`, no para `lint`
 
 PR de prueba #2 (`t21-valid-core` → `dev`, commit `f3f15d5`): un cambio de una línea en un comentario de `packages/core/src/id.ts`. Ejecución `49206681201` (`pull_request`, `success`). Sesión [027](../../development/sessions/2026-12-13-session-027.md). La PR se cerró sin fusionar.
 
@@ -86,7 +128,7 @@ Bloqueado hasta ahora porque no había nada coherente que ejecutar en CI (sin mo
 
 ## Acceptance Criteria
 - [x] Given un Pull Request abierto, when el workflow se dispara, then ejecuta `lint`, `typecheck` y `build` como checks individuales visibles en la interfaz de GitHub.
-- [ ] Given un cambio que solo afecta a un paquete (ej. `packages/core`), when el workflow corre, then el tiempo de ejecución y el alcance de las tareas reflejan que solo se procesó ese paquete y sus dependientes, no el monorepo completo.
+- [x] Given un cambio que solo afecta a un paquete (ej. `packages/core`), when el workflow corre, then el tiempo de ejecución y el alcance de las tareas reflejan que solo se procesó ese paquete y sus dependientes, no el monorepo completo.
 
 ## Definition of Done
 - Workflow versionado, disparado correctamente en PRs y en `main`, con los tres checks base visibles y funcionando (el cuarto, `test`, se completa formalmente en T20-T21).
