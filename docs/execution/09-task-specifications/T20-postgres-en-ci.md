@@ -2,7 +2,20 @@
 
 > **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D8).** En CI, la URL de base de datos de prueba (`TEST_DATABASE_URL`) es **obligatoria**: si falta, el job falla en lugar de omitir las pruebas de integración. La migración se aplica con `db:migrate` (D6). «T14» en los AC se refiere a T14a y T14b. Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
 
-## Estado (2026-12-13): preparada, pendiente de T19
+## Estado (2026-12-13): aprobada, 3/3 AC con ejecución real
+
+Verificada en GitHub Actions, en la ejecución `49205117500` del workflow `CI` (evento `pull_request`, PR #1 `dev → main` en borrador, commit `91d54b3`, resultado `success`). Sesión [026](../../development/sessions/2026-12-13-session-026.md).
+
+- **AC1, servicio saludable antes de las pruebas.** En «Initialize containers», el runner descarga `postgres:18-alpine@sha256:160c9d77…`, el contenedor arranca con `health: starting` y el runner espera hasta `healthy` (03:24:41Z) antes del primer paso del job. El log del servidor indica `starting PostgreSQL 18.7`.
+- **AC2, migración aplicada antes de las pruebas.** El paso «Aplicar migraciones (db:migrate, D6)» termina con `migrations applied successfully!` (03:24:45Z). Las pruebas empiezan después, en «Tests de los paquetes afectados» (03:24:46Z).
+- **AC3, mismo resultado que en local.** Con `CI=true`, `turbo run test --affected` ejecuta 5/5 tareas: config 35, core 16, auth 11, api 22, db 84. Son **168 pruebas aprobadas, 0 fallos y 0 omitidas**, igual que el ensayo local de la sesión 024. Incluyen las suites de integración de db (migración, runtime y `migrate-cli`), el adaptador de Better Auth y las 9 pruebas HTTP de `apps/api`.
+- **Credenciales.** `TEST_DATABASE_URL` aparece enmascarada en los logs (`***127.0.0.1:5432/ruwaqmaqui_test`). Solo se ve la contraseña pública de arranque, que se invalida antes de usar la base.
+
+Para reproducirlo: `gh run view 49205117500 --log` (los logs de Actions caducan según la retención del repositorio).
+
+Dependencia: la especificación pide «T19 completada». T19 tiene su AC1 demostrado, y es el que aporta el job `test`. Su AC2 (alcance `--affected` visto en GitHub) sigue pendiente, pero no afecta a ninguno de los tres AC de T20.
+
+### Registro anterior: preparada, pendiente de T19
 
 > **Actualización (sesión 025):** T19 añadió el job `test` en `.github/workflows/ci.yml` (`c4410e1`). Tiene un servicio PostgreSQL 18.7 con healthcheck, credenciales efímeras rotadas y enmascaradas, `db:migrate` antes de las pruebas y `turbo run test --affected` con `CI=true`. Se ejecutó localmente con el texto exacto de sus pasos. Los 3 AC de T20 siguen **pendientes** hasta verlo en una ejecución real en GitHub Actions.
 
@@ -53,9 +66,9 @@ Sin esto, el job `test` de T19 no tiene contra qué correr ninguna prueba que de
 - Reutilizar credenciales reales (de T11) en el pipeline de CI en vez de credenciales efímeras propias del contenedor de servicio — el servicio de CI debe ser completamente independiente de la instancia gestionada de T11, con sus propias credenciales de un solo uso definidas en el propio workflow.
 
 ## Acceptance Criteria
-- [ ] Given el workflow de CI ejecutándose, when el job `test` arranca, then el servicio de PostgreSQL está disponible y saludable antes de que se ejecute cualquier prueba.
-- [ ] Given el servicio disponible, when el job aplica la migración de T13, then se aplica correctamente antes de las pruebas.
-- [ ] Given las pruebas de integración que requieren base de datos, when corren en CI, then pasan con el mismo resultado que al ejecutarse localmente en T14.
+- [x] Given el workflow de CI ejecutándose, when el job `test` arranca, then el servicio de PostgreSQL está disponible y saludable antes de que se ejecute cualquier prueba.
+- [x] Given el servicio disponible, when el job aplica la migración de T13, then se aplica correctamente antes de las pruebas.
+- [x] Given las pruebas de integración que requieren base de datos, when corren en CI, then pasan con el mismo resultado que al ejecutarse localmente en T14.
 
 ## Definition of Done
 - El job `test` del pipeline corre pruebas reales contra un PostgreSQL efímero de CI, de forma reproducible en cada ejecución.
