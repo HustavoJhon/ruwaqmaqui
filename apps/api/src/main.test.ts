@@ -11,8 +11,15 @@ process.env.BETTER_AUTH_URL = "http://localhost";
 
 let fetchApi: (request: Request) => Response | Promise<Response>;
 
+const ERROR_ROUTE = "/api/__t22-prueba-error";
+
 beforeAll(async () => {
   const { app } = await import("./main");
+  // T22: ruta solo de estas pruebas, registrada antes de la primera petición (después Hono ya no
+  // admite rutas nuevas). Su error se registra en stderr como una línea JSON.
+  app.get(ERROR_ROUTE, () => {
+    throw new Error("error provocado por main.test.ts (T22)");
+  });
   fetchApi = app.fetch;
 });
 
@@ -29,6 +36,15 @@ describe("rutas /api/auth/*", () => {
   test("una ruta fuera de /api/auth sigue respondiendo 404", async () => {
     const res = await request("/api/no-existe");
     expect(res.status).toBe(404);
+  });
+});
+
+describe("errores no controlados (T22)", () => {
+  test("la app de main.ts responde un 500 genérico con el handler de ./errors", async () => {
+    const { INTERNAL_ERROR_BODY } = await import("./errors");
+    const res = await request(ERROR_ROUTE);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual(INTERNAL_ERROR_BODY);
   });
 });
 

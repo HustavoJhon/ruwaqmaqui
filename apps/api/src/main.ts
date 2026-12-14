@@ -7,9 +7,13 @@ import { cors } from "hono/cors";
 import { serveStatic } from "hono/bun";
 import { auth } from "@ruwaqmaqui/auth";
 import { checkDatabaseConnection, closeDatabase } from "@ruwaqmaqui/db";
+import { createErrorHandler, createServerErrorHandler } from "./errors";
 import { logger } from "./logger";
 
 export const app = new Hono();
+
+// T22: errores no controlados → registro estructurado y 500 genérico (ver ./errors.ts).
+app.onError(createErrorHandler());
 
 app.use("/api/**", cors());
 
@@ -37,6 +41,6 @@ if (import.meta.main) {
   }
   // Arranque explícito (T22): el servidor automático de Bun para un `export default { fetch }`
   // imprime una línea de texto plano. El registro se emite cuando el puerto ya está abierto.
-  const server = Bun.serve({ port, fetch: app.fetch });
+  const server = Bun.serve({ port, fetch: app.fetch, error: createServerErrorHandler() });
   logger.info(STARTUP_MESSAGE, { port: server.port ?? port, url: server.url.href });
 }
