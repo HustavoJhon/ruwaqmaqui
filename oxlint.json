@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/refs/heads/main/crates/oxc_linter/src/snapshots/oxlintrc.schema.json",
-  "ignorePatterns": ["apps/web/src/routeTree.gen.ts"],
+  "ignorePatterns": ["**/routeTree.gen.ts"],
   "rules": {
     "no-console": "warn",
     "eqeqeq": "error",
