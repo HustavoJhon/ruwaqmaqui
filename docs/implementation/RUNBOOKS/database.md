@@ -28,6 +28,22 @@ packages/db/schema/
 
 Todos se componen en una única instancia de Drizle para la aplicación, pero **solo el equipo propietario de un módulo modifica el esquema de sus propias tablas** (`docs/architecture/02-modulos/registro-modulos.md`, regla de ownership).
 
+### Identificadores de tablas nuevas (T16)
+
+Toda tabla nueva desde EPIC-02 usa una columna `id` de tipo `uuid` con un UUIDv7 generado por `generateId()` de `@ruwaqmaqui/core` (ordenable por tiempo; ver [DEC-001](../../development/decisions/DEC-LOG.md)):
+
+```ts
+import { generateId } from "@ruwaqmaqui/core";
+import { pgTable, uuid } from "drizzle-orm/pg-core";
+
+export const craftTerms = pgTable("craft_terms", {
+  id: uuid("id").primaryKey().$defaultFn(generateId),
+  // ...
+});
+```
+
+Las 4 tablas de autenticación (`users`, `sessions`, `accounts`, `verifications`) mantienen `id text` generado por Better Auth: no se migran.
+
 ## Regla de acceso
 
 Ningún módulo hace `JOIN` o `SELECT` directo contra las tablas de otro módulo. Si necesitas un dato de otro módulo, lo pides a través de su contrato público (`docs/architecture/04-contratos/<módulo>.md`), nunca accediendo a su tabla — más lento que un `JOIN`, pero es el costo aceptado a cambio de poder migrar o extraer un módulo sin romper a los demás.
