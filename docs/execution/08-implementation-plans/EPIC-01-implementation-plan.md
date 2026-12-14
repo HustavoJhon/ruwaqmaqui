@@ -124,7 +124,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 - [ ] Estructura física completa creada exactamente como en `docs/architecture/01-repositorio/estructura-fisica.md` (13 módulos de Fase 0-1 + 9 packages + 3 apps)
 - [ ] Código existente reubicado sin pérdida de funcionalidad (T05-T07 verificados)
 - [ ] PostgreSQL gestionado provisionado en al menos un entorno no local (T11, aunque no bloquee el resto)
-- [ ] Esquema de Drizzle migrado a dialecto `postgres`, con migraciones versionadas en el repositorio
+- [x] Esquema de Drizzle migrado a dialecto `postgres`, con migraciones versionadas en el repositorio *(T12/T13; confirmado por el gate T18, 2026-12-13: `db:generate`, `db:migrate` (×2), `db:studio` y `db:push` (desechable) contra PostgreSQL 18.7, [sesión 023](../../development/sessions/2026-12-13-session-023.md))*
 - [x] Conexión de `packages/db` usando el driver de Postgres, sin referencias residuales a `bun:sqlite` *(T15, 2026-12-13, [sesión 019](../../development/sessions/2026-12-13-session-019.md))*
 - [x] Convención ULID/UUIDv7 documentada y lista para aplicarse a toda tabla nueva desde EPIC-02 en adelante *(T16, 2026-12-13: `generateId()` UUIDv7 en `packages/core`, [DEC-001](../../development/decisions/DEC-LOG.md), `RUNBOOKS/database.md`)*
 - [ ] `.env.example` actualizado, sin secretos reales; esquema Zod de variables de entorno validando al arranque
@@ -146,7 +146,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 
 Además del DoD transversal ya definido en `docs/execution/06-calidad/definition-of-done.md`, EPIC-01 se considera Hecho únicamente cuando:
 
-- [ ] Los tres gates de bloque (T07, T18, T21, T24) están todos verificados, no solo implementados
+- [ ] Los tres gates de bloque (T07, T18, T21, T24) están todos verificados, no solo implementados *(2026-12-13: gate T18 verificado, [sesión 023](../../development/sessions/2026-12-13-session-023.md))*
 - [ ] La validación end-to-end de §4 se ejecutó y pasó en un entorno limpio, no solo en la máquina de quien desarrolló
 - [ ] El Checklist técnico (§5) y el Checklist QA (§6) están completos al 100% — EPIC-01 es la base de las 13 épicas restantes de Fase 0-1; un ítem pendiente aquí se propaga como riesgo a todas ellas
 - [ ] No queda ninguna referencia activa a SQLite en el código de aplicación (solo puede permanecer en el historial de Git, nunca en una rama activa) *(2026-12-13, T15: cumplido en `packages/` y `apps/`. Queda `DATABASE_URL=/data/sqlite.db` en `docker-compose.yml`, que no se ha modificado; se revisa en T25)*
