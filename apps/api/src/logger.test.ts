@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createLogger, redact, serializeError, type LogRecord } from "./logger";
+import {
+  createLogger,
+  QUERY_ERROR_MESSAGE,
+  redact,
+  serializeError,
+  type LogRecord,
+} from "./logger";
 
 const SECRET = "secreto-de-prueba-9f3c1d7a2b";
 const DB_PASSWORD = "clave-db-4e8a0c6b";
@@ -104,6 +110,41 @@ describe("errores", () => {
       type: "object",
       message: "[valor lanzado que no es un Error]",
     });
+  });
+
+  test("un error de consulta no expone el SQL ni sus parámetros, pero sí tipo, código y causa", () => {
+    // Misma forma que DrizzleQueryError de drizzle-orm 0.45: mensaje con la consulta y los parámetros.
+    const query = 'select "token" from "sessions" where "sessions"."token" = $1';
+    const params = ["tokenSesionSecreto123", "persona@example.test"];
+    const cause = Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:5432"), {
+      code: "ECONNREFUSED",
+    });
+    const err = Object.assign(new Error(`Failed query: ${query}\nparams: ${params}`, { cause }), {
+      query,
+      params,
+    });
+    const { logger, lines } = capture();
+    logger.error("fallo", { err });
+    const out = lines.map((l) => l.line).join("");
+    for (const value of [...params, "sessions", "select"]) expect(out).not.toContain(value);
+    const serialized = JSON.parse(out).err;
+    expect(serialized).toEqual({
+      type: "Error",
+      message: QUERY_ERROR_MESSAGE,
+      cause: {
+        type: "Error",
+        message: "connect ECONNREFUSED 127.0.0.1:5432",
+        code: "ECONNREFUSED",
+        stack: expect.any(String),
+      },
+    });
+  });
+
+  test("también con la forma de postgres.js (`parameters`)", () => {
+    const err = Object.assign(new Error("fallo con persona@example.test"), {
+      parameters: ["persona@example.test"],
+    });
+    expect(serializeError(err)).toEqual({ type: "Error", message: QUERY_ERROR_MESSAGE });
   });
 
   test("las causas circulares no cuelgan la serialización", () => {

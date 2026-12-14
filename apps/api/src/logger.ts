@@ -92,6 +92,18 @@ export function redact(text: string, secrets: readonly string[] = sensitiveValue
   return out.replace(URL_CREDENTIALS, "$1***@");
 }
 
+export const QUERY_ERROR_MESSAGE = "Consulta SQL fallida (consulta y parámetros omitidos)";
+
+/** Errores que llevan la consulta SQL adjunta: DrizzleQueryError (`query`, `params`) y similares. */
+function carriesQuery(error: Error): boolean {
+  const fields = error as { query?: unknown; params?: unknown; parameters?: unknown };
+  return (
+    typeof fields.query === "string" ||
+    fields.params !== undefined ||
+    fields.parameters !== undefined
+  );
+}
+
 /** Serializa un valor lanzado con campos permitidos: tipo, mensaje, stack, código y causa. */
 export function serializeError(value: unknown, depth = 0): SerializedError {
   if (!(value instanceof Error)) {
@@ -106,7 +118,13 @@ export function serializeError(value: unknown, depth = 0): SerializedError {
     type: value.name || value.constructor.name,
     message: value.message,
   };
-  if (value.stack) out.stack = value.stack;
+  if (carriesQuery(value)) {
+    // T24: el mensaje y el stack de un error de consulta (p. ej. DrizzleQueryError) contienen el SQL
+    // y sus parámetros: tokens de sesión, emails o hashes. Se registran tipo, código y causa.
+    out.message = QUERY_ERROR_MESSAGE;
+  } else if (value.stack) {
+    out.stack = value.stack;
+  }
   const code = (value as { code?: unknown }).code;
   if (typeof code === "string" || typeof code === "number") out.code = code;
   if (value.cause !== undefined && depth < MAX_CAUSE_DEPTH) {
