@@ -109,6 +109,7 @@
       "name": "@ruwaqmaqui/auth",
       "version": "0.0.0",
       "dependencies": {
+        "@ruwaqmaqui/config": "workspace:*",
         "@ruwaqmaqui/db": "workspace:*",
       },
     },
