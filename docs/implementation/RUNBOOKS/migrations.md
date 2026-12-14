@@ -20,7 +20,27 @@ DATABASE_URL=postgres://… bun run db:migrate
 
 Una segunda ejecución sin migraciones nuevas no aplica nada. Todas las migraciones pendientes se aplican en **una sola transacción**: si una falla, no se registra ninguna y no quedan cambios parciales (comprobado en T14a).
 
-> **Limitación conocida de `drizzle-kit` 0.31.10:** si la conexión o una sentencia fallan (puerto cerrado, contraseña incorrecta, base inexistente, SQL inválido), el comando termina con código 1 **sin imprimir el error**: solo se ve `applying migrations...`. Comprueba el código de salida y, para ver la causa, conecta con `psql "$DATABASE_URL"`. Una URL mal formada sí muestra el error, incluida la URL completa, así que no copies esa salida si contiene una contraseña.
+### Errores de `db:migrate` (T18)
+
+`drizzle-kit` 0.31.10 (y 0.31.11, comprobado) descarta el error de `migrate` y sale con código 1 mostrando solo `applying migrations...`. Desde T18 hay dos correcciones mínimas; Drizzle Kit sigue siendo quien aplica las migraciones:
+
+- **Parche** `patches/drizzle-kit@0.31.10.patch` (`patchedDependencies` en `package.json`, aplicado por `bun install`). Solo cambia `MigrateProgress.render`, que ahora imprime `migrations failed:` con el mensaje, el código y la causa. Las credenciales de cualquier URL se ocultan con `//***@`. El código de salida sigue siendo 1.
+- **`drizzle.config.ts`** valida `DATABASE_URL`, si está definida, con la regla de T17 (`postgresUrlCheck`). Si la URL está mal formada, drizzle-kit ya no imprime la URL con la contraseña en el *stack*, y `mysql://` se rechaza en lugar de que postgres.js conecte igualmente.
+
+| Situación | Salida (exit 1 salvo indicación) |
+|---|---|
+| Sin `DATABASE_URL` | `Either connection "url" or "host", "database" are required` |
+| URL mal formada | `DATABASE_URL no es una URL válida: …` |
+| `mysql://`, `http://`… | `DATABASE_URL debe usar postgres:// o postgresql://.` |
+| Puerto cerrado | `migrations failed: … cause: connect ECONNREFUSED 127.0.0.1:1 (ECONNREFUSED)` |
+| Credenciales incorrectas | `… cause: password authentication failed for user "…" (28P01)` |
+| Base inexistente | `… cause: database "…" does not exist (3D000)` |
+| Error SQL en una migración | `migrations failed: Failed query: <sentencia> … cause: <error> (<código>)`. Nada aplicado ni registrado |
+| Pendientes / ya aplicadas | exit 0, `migrations applied successfully!` (la segunda vez no aplica nada) |
+
+`packages/db/src/migrate-cli.test.ts` lo comprueba con el script real: las cuatro primeras situaciones sin infraestructura y el resto con `TEST_DATABASE_URL`.
+
+**Al actualizar `drizzle-kit`:** `bun install` falla si el parche ya no aplica. Comprueba si la versión nueva ya informa del error: si lo hace, retira el parche (`patchedDependencies` y `patches/`). Si no, regenéralo con `bun patch drizzle-kit`. En ambos casos, ejecuta `migrate-cli.test.ts`.
 
 ### PostgreSQL local y desechable
 

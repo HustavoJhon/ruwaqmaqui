@@ -55,7 +55,7 @@ openssl rand -hex 32            # pégalo en BETTER_AUTH_SECRET
 
 ## Excepciones conocidas
 
-- `drizzle.config.ts` lee `DATABASE_URL` directamente: es configuración de `drizzle-kit`, no del runtime. `db:generate` no la necesita y debe funcionar sin ella. `db:migrate` falla sin ella, pero con el defecto de mensajes silenciosos de `drizzle-kit` que se aborda en T18.
+- `drizzle.config.ts` lee `DATABASE_URL` directamente: es configuración de `drizzle-kit`, no del runtime. `db:generate` no la necesita y debe funcionar sin ella. Si está definida, se valida con la misma regla (`postgresUrlCheck`) desde T18; los errores de `db:migrate` están en `RUNBOOKS/migrations.md`.
 - Las pruebas leen `TEST_DATABASE_URL` mediante `@ruwaqmaqui/db/testing`, con la regla de URL del esquema y además el filtro de host local. No leen nunca `DATABASE_URL`.
 
 ## Pruebas
