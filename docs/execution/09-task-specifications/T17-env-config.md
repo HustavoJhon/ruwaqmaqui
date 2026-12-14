@@ -42,6 +42,8 @@ Las mutaciones comprobadas también fallan las pruebas: quitar la validación de
 
 Commits: `e70dff3`, `925995f`, `f066321`, `5187380`, `eb20de4`, `c3bde37`, `b5a3c2d`, `581f757`, `9e0a0b2`, `c96980e`, `1f1b3a8`, `5919d80`.
 
+> **Nota (2026-12-13, [sesión 024](../../development/sessions/2026-12-13-session-024.md)):** en `e70dff3` y `925995f`, `turbo run test` falla, comprobado en worktrees aislados. El script `test` de `packages/config` llegó antes que sus pruebas, y `bun test` sin archivos de prueba sale con código 1. Desde `f066321` pasa. No se reescribe el historial: al hacer `git bisect`, salta esos dos commits con `git bisect skip`. En HEAD, todo paquete con script `test` tiene pruebas.
+
 ## Objetivo
 Crear `.env.example` (inexistente hasta ahora, hallazgo ya señalado en la auditoría técnica original como fricción de onboarding) y un esquema Zod centralizado en `packages/config` que valide todas las variables de entorno al arranque, incluyendo la nueva `DATABASE_URL` de PostgreSQL.
 
