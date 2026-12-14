@@ -1,0 +1,83 @@
+# CI de Ruwaqmaqui (T19).
+#
+# - Se dispara en cada Pull Request y en cada push a `main` (spec de T19).
+# - Jobs independientes y visibles como checks: lint, typecheck y build (`test` llega con su servicio
+#   PostgreSQL, T20).
+# - Turborepo procesa solo lo afectado (`--affected`): en una PR compara con la rama base y en un push a
+#   `main` con el commit anterior (`TURBO_SCM_BASE`). Si no puede determinar el rango (primer push),
+#   avisa y procesa todo. Un cambio global (turbo.json, bun.lock, tsconfig.base.json, .env.example)
+#   también lo procesa todo.
+# - Lint (Oxlint) se ejecuta sobre todo el repositorio: su configuración es única en la raíz y ningún
+#   paquete define una tarea `lint` propia.
+# - Bun sale de `packageManager` en package.json. `bun install --frozen-lockfile` falla si bun.lock no
+#   corresponde y aplica `patchedDependencies` (parche de drizzle-kit, T18).
+# - Ningún job usa secretos ni escribe en el repositorio (`permissions: contents: read`).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # PR: base de la PR. Push a main: commit anterior. Lo usa `turbo run … --affected`.
+  TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+  TURBO_SCM_HEAD: ${{ github.sha }}
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # --affected necesita la historia para comparar con la base
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Typecheck de la raíz (drizzle.config.ts)
+        run: bunx tsc --noEmit
+      - name: Typecheck de los paquetes afectados
+        run: bunx turbo run typecheck --affected
+
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bunx turbo run build --affected
+
