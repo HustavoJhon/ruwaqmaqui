@@ -1,0 +1,188 @@
+// T14a (ADR-0006 D2/D8): la migración versionada, aplicada con `bun run db:migrate`, deja en PostgreSQL
+// exactamente el esquema de identity.ts.
+//
+// Pruebas de integración: se omiten si no hay TEST_DATABASE_URL. Solo aceptan una base local
+// (localhost, 127.0.0.1 o ::1) y nunca leen DATABASE_URL. La base debe estar migrada antes de ejecutarlas.
+// No dejan datos: la prueba de cascadas se ejecuta dentro de una transacción que se revierte.
+import { afterAll, describe, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { is, SQL } from "drizzle-orm";
+import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
+import postgres from "postgres";
+import * as schema from "./identity";
+
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+const url = process.env.TEST_DATABASE_URL;
+
+if (url && !LOCAL_HOSTS.has(new URL(url).hostname)) {
+  throw new Error(
+    "TEST_DATABASE_URL debe apuntar a una base de datos local y desechable (localhost).",
+  );
+}
+
+const migrationsDir = path.join(import.meta.dir, "../migrations");
+const configs = [schema.users, schema.sessions, schema.accounts, schema.verifications].map(
+  (t: PgTable) => getTableConfig(t),
+);
+
+// Clave ordenable de una fila de las consultas al catálogo.
+const sorted = (rows: string[]) => [...rows].sort();
+
+// Valor por defecto esperado en information_schema.columns.column_default.
+const expectedDefault = (value: unknown): string | null => {
+  if (value === undefined) return null;
+  if (is(value, SQL)) return "now()"; // defaultNow() es el único default SQL del esquema
+  return String(value);
+};
+
+describe.skipIf(!url)("migración de identity aplicada en PostgreSQL", () => {
+  const sql = postgres(url ?? "", { max: 1, onnotice: () => {} });
+
+  afterAll(() => sql.end());
+
+  test("cada migración del journal está registrada una sola vez, con el hash de su archivo", async () => {
+    const journal = JSON.parse(
+      readFileSync(path.join(migrationsDir, "meta/_journal.json"), "utf8"),
+    ) as {
+      entries: { tag: string; when: number }[];
+    };
+    const expected = journal.entries.map((e) => ({
+      hash: createHash("sha256")
+        .update(readFileSync(path.join(migrationsDir, `${e.tag}.sql`), "utf8"))
+        .digest("hex"),
+      created_at: String(e.when),
+    }));
+    const applied = await sql<{ hash: string; created_at: string }[]>`
+      select hash, created_at::text from drizzle.__drizzle_migrations order by id`;
+    expect(applied.map((r) => ({ ...r }))).toEqual(expected);
+  });
+
+  test("las tablas de public son exactamente las del esquema", async () => {
+    const rows = await sql<{ name: string }[]>`
+      select tablename as name from pg_tables where schemaname = 'public'`;
+    expect(sorted(rows.map((r) => r.name))).toEqual(sorted(configs.map((c) => c.name)));
+  });
+
+  for (const config of configs) {
+    describe(config.name, () => {
+      test("columnas: nombre, tipo, NOT NULL y valor por defecto", async () => {
+        const rows = await sql<
+          { name: string; type: string; nullable: string; def: string | null }[]
+        >`
+          select column_name as name, data_type as type, is_nullable as nullable, column_default as def
+          from information_schema.columns
+          where table_schema = 'public' and table_name = ${config.name}`;
+        const actual = sorted(rows.map((r) => `${r.name}|${r.type}|${r.nullable}|${r.def}`));
+        const expected = sorted(
+          config.columns.map(
+            (c) =>
+              `${c.name}|${c.getSQLType()}|${c.notNull ? "NO" : "YES"}|${expectedDefault(c.default)}`,
+          ),
+        );
+        expect(actual).toEqual(expected);
+      });
+
+      test("clave primaria, UNIQUE y claves foráneas (con ON DELETE)", async () => {
+        const rows = await sql<{ def: string }[]>`
+          select pg_get_constraintdef(oid) as def from pg_constraint
+          where conrelid = ${`public.${config.name}`}::regclass and contype in ('p', 'u', 'f')`;
+        const expected = [
+          ...config.columns.filter((c) => c.primary).map((c) => `PRIMARY KEY (${c.name})`),
+          ...config.columns.filter((c) => c.isUnique).map((c) => `UNIQUE (${c.name})`),
+          ...config.foreignKeys.map((fk) => {
+            const ref = fk.reference();
+            const cols = ref.columns.map((c) => c.name).join(", ");
+            const target = `${getTableConfig(ref.foreignTable).name}(${ref.foreignColumns.map((c) => c.name).join(", ")})`;
+            const onDelete = fk.onDelete ? ` ON DELETE ${fk.onDelete.toUpperCase()}` : "";
+            return `FOREIGN KEY (${cols}) REFERENCES ${target}${onDelete}`;
+          }),
+        ];
+        expect(sorted(rows.map((r) => r.def))).toEqual(sorted(expected));
+      });
+
+      test("índices declarados en el esquema (además de los de PK y UNIQUE)", async () => {
+        const rows = await sql<{ name: string; def: string }[]>`
+          select indexname as name, indexdef as def from pg_indexes
+          where schemaname = 'public' and tablename = ${config.name}`;
+        const implicit = new Set([
+          `${config.name}_pkey`,
+          ...config.columns.filter((c) => c.isUnique).map((c) => c.uniqueName),
+        ]);
+        const actual = rows.filter((r) => !implicit.has(r.name)).map((r) => r.def);
+        const expected = config.indexes.map((i) => {
+          const cols = i.config.columns.map((c) => (c as { name: string }).name).join(", ");
+          return `CREATE INDEX ${i.config.name} ON public.${config.name} USING btree (${cols})`;
+        });
+        expect(sorted(actual)).toEqual(sorted(expected));
+      });
+    });
+  }
+
+  test("restricciones y cascadas en datos (transacción revertida)", async () => {
+    const id = `t14a-${crypto.randomUUID()}`;
+    const rollback = new Error("rollback");
+    const result = await sql
+      .begin(async (tx) => {
+        await tx`insert into users (id, name, email) values (${id}, 'Prueba', ${`${id}@example.invalid`})`;
+        await tx`insert into sessions (id, expires_at, token, user_id) values (${`${id}-s`}, now() + interval '1 day', ${`${id}-tok`}, ${id})`;
+        await tx`insert into accounts (id, account_id, provider_id, user_id) values (${`${id}-a`}, ${id}, 'credential', ${id})`;
+
+        const [user] = await tx<{ email_verified: boolean; created: boolean }[]>`
+          select email_verified, created_at is not null and updated_at is not null as created from users where id = ${id}`;
+
+        // Cada violación en su propio savepoint, para que la transacción siga utilizable.
+        const violation = (query: () => Promise<unknown>) =>
+          tx.savepoint(query).then(
+            () => null,
+            (e: { code?: string }) => e.code ?? "sin código",
+          );
+        const duplicateEmail = await violation(
+          () =>
+            tx`insert into users (id, name, email) values (${`${id}-2`}, 'Otro', ${`${id}@example.invalid`})`,
+        );
+        const duplicateToken = await violation(
+          () =>
+            tx`insert into sessions (id, expires_at, token, user_id) values (${`${id}-s2`}, now(), ${`${id}-tok`}, ${id})`,
+        );
+        const orphanSession = await violation(
+          () =>
+            tx`insert into sessions (id, expires_at, token, user_id) values (${`${id}-s3`}, now(), ${`${id}-tok3`}, ${`${id}-nadie`})`,
+        );
+        const missingName = await violation(
+          () =>
+            tx`insert into users (id, email) values (${`${id}-3`}, ${`${id}-3@example.invalid`})`,
+        );
+
+        await tx`delete from users where id = ${id}`;
+        const [left] = await tx<{ sessions: number; accounts: number }[]>`
+          select (select count(*) from sessions where user_id = ${id})::int as sessions,
+                 (select count(*) from accounts where user_id = ${id})::int as accounts`;
+
+        throw Object.assign(rollback, {
+          observed: { user, duplicateEmail, duplicateToken, orphanSession, missingName, left },
+        });
+      })
+      .then(
+        () => null,
+        (e: Error & { observed?: unknown }) => {
+          if (e !== rollback) throw e;
+          return e.observed;
+        },
+      );
+
+    expect(result).toEqual({
+      user: { email_verified: false, created: true },
+      duplicateEmail: "23505",
+      duplicateToken: "23505",
+      orphanSession: "23503",
+      missingName: "23502",
+      left: { sessions: 0, accounts: 0 },
+    });
+    const [after] = await sql<
+      { n: number }[]
+    >`select count(*)::int as n from users where id like ${`${id}%`}`;
+    expect(after?.n).toBe(0);
+  });
+});
