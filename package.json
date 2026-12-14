@@ -12,6 +12,7 @@
     "start": "NODE_ENV=production bun run apps/api/src/main.ts",
     "gen:routes": "bun --cwd=apps/web run gen:routes",
     "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "lint": "oxlint -c oxlint.json --deny-warnings",
