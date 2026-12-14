@@ -1,0 +1,33 @@
+# PostgreSQL local y desechable para desarrollo y pruebas (ADR-0006 D5, T14a).
+# Independiente de docker-compose.yml, que no se modifica.
+#
+# No contiene credenciales: la contraseña sale de POSTGRES_PASSWORD, exportada solo en el shell.
+# El puerto se publica únicamente en 127.0.0.1. Nunca usar con datos reales.
+#
+#   export POSTGRES_PASSWORD=<valor desechable>
+#   docker compose -f compose.dev.yml up -d --wait
+#   export DATABASE_URL="postgres://ruwaqmaqui:$POSTGRES_PASSWORD@127.0.0.1:${RUWAQMAQUI_PG_PORT:-55432}/ruwaqmaqui_dev"
+#   bun run db:migrate
+#   docker compose -f compose.dev.yml down -v   # borra el contenedor y su volumen
+name: ruwaqmaqui-postgres-dev
+
+services:
+  postgres:
+    # postgres:18-alpine (PostgreSQL 18.7), fijada por digest el 2026-12-13.
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    environment:
+      POSTGRES_USER: ruwaqmaqui
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Exporta POSTGRES_PASSWORD (valor local y desechable) antes de levantar PostgreSQL}
+      POSTGRES_DB: ruwaqmaqui_dev
+    ports:
+      - "127.0.0.1:${RUWAQMAQUI_PG_PORT:-55432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ruwaqmaqui -d ruwaqmaqui_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:
