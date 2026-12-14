@@ -1,7 +1,7 @@
 // Esquema PostgreSQL del módulo identity (T12, ADR-0006 D1/D3).
 // Tablas de Better Auth: deben cubrir todos los campos de getAuthTables() de la versión instalada
 // (lo comprueba identity.test.ts). Los id son text porque los genera Better Auth (T16 no aplica aquí).
-// Todavía no lo usa el runtime: la conexión y el adaptador siguen en SQLite hasta T15.
+// Es el esquema del runtime desde T15 (packages/db/src/index.ts y el adaptador pg de Better Auth).
 import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
