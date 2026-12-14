@@ -1,5 +1,35 @@
 # T19 · Crear el workflow de GitHub Actions
 
+## Estado (2026-12-13): implementada, pendiente de una ejecución real
+
+Implementada en la [sesión 025](../../development/sessions/2026-12-13-session-025.md). Sin push todavía, el workflow **no se ha ejecutado en GitHub Actions**, así que los AC, que piden verlo en la interfaz de GitHub, siguen sin marcar.
+
+`.github/workflows/ci.yml`:
+- **Eventos:** `pull_request` (cualquier rama base) y `push` a `main`.
+- **Jobs**, visibles como checks: `lint`, `typecheck` y `build`, más `test`, con su servicio PostgreSQL preparado para T20.
+- **Permisos:** `contents: read`, sin secretos, sin `continue-on-error` y `persist-credentials: false`.
+- **Concurrencia:** una ejecución por PR o rama; la anterior se cancela.
+- **Acciones fijadas por SHA:** `actions/checkout` v7.0.1 (`3d3c42e5…`) y `oven-sh/setup-bun` v2.2.0 (`0c5077e5…`). Bun se toma de `packageManager` (1.3.14).
+- **Instalación:** `bun install --frozen-lockfile`, que aplica el parche de drizzle-kit.
+- **Afectados:** `turbo run <tarea> --affected`, con `TURBO_SCM_BASE` igual a la base de la PR o, en un push, a `github.event.before`. Comprobado en local con rangos reales: un cambio solo en `packages/core` procesa solo `core#typecheck` y `core#test`; solo documentación, nada; `turbo.json`, todo; base inválida (primer push), todo, con un aviso.
+- **Lint:** Oxlint recorre todo el repositorio. Su configuración es única y ningún paquete define una tarea `lint`, así que el AC2 se cumple para `typecheck`, `build` y `test`, pero no para `lint`, que tarda menos de un segundo.
+
+Validación local:
+- YAML válido; comprobados eventos, permisos, SHAs, expresiones y referencias.
+- En un clon limpio, con Bun 1.3.14:
+  - `bun install --frozen-lockfile` aplica el parche;
+  - `lint`, `tsc` de la raíz, `typecheck` (6/6) y `build` (1/1) pasan.
+- Job `test`, ejecutado con la misma imagen, las mismas opciones de healthcheck y el texto exacto de sus pasos `run`:
+  - el servicio queda sano y la contraseña de arranque queda invalidada (`password authentication failed`);
+  - `db:migrate` termina con exit 0;
+  - con `CI=true`, 168 pruebas pasan y 0 se omiten;
+  - la contraseña rotada solo aparece en la orden `::add-mask::`, que el runner no muestra.
+- No se pudo ejecutar `actionlint`: se denegó el permiso para descargar y ejecutar su imagen.
+
+Pendiente: abrir una PR de prueba y ver los checks en GitHub. Corresponde al gate T21 y requiere push.
+
+Commits: `d8fa7a6`, `c4410e1`.
+
 ## Objetivo
 Crear el pipeline de CI en `.github/workflows/` con los jobs `lint`, `typecheck`, `test`, `build`, usando el grafo de Turborepo para limitar la ejecución a los paquetes afectados por cada cambio.
 
