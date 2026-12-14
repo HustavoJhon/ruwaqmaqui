@@ -2,6 +2,46 @@
 
 > **Nota (auditoría del 2026-12-05):** en la máquina de desarrollo actual no existe `.env` en la raíz, así que el «`.env` actual» del Contexto no se puede usar como referencia. Las variables se deducen del código: `DATABASE_URL`, `PORT`, `NODE_ENV`, `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL` (lista `passThroughEnv` de `turbo.json`), más `TEST_DATABASE_URL` para las pruebas de integración (D8). Depende de T14b además de T15.
 
+## Resultado (2026-12-13)
+
+AC verificados en la [sesión 021](../../development/sessions/2026-12-13-session-021.md). Detalle operativo: `docs/implementation/RUNBOOKS/configuration.md`.
+
+- [x] **(1) Sin una variable obligatoria, `apps/api` no arranca y dice cuál falta.**
+  - `apps/api/src/env.ts` llama a `loadServerEnv()` y es el primer import de `main.ts`, así que la validación ocurre antes de cargar `auth` o `db` y antes de escuchar.
+  - Si algo falla, el proceso termina con exit ≠ 0 y un `EnvError` que enumera todas las variables a corregir, sin sus valores.
+  - Lo comprueba `apps/api/src/env.test.ts`, que arranca `bun src/main.ts` real: sin ninguna variable, sin cada una de las tres obligatorias, `mysql://`, secreto corto, secreto por defecto y `PORT` inválido. En ningún caso aparece `Server running` ni el valor recibido.
+  - Validación manual: `bun --env-file=../../.env src/main.ts` sin `.env` falla nombrando `DATABASE_URL`, `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL`. Con las variables definidas arranca, responde 200 y registra un usuario en PostgreSQL 18.7.
+- [x] **(2) `.env.example` declara exactamente las variables que se usan.**
+  - Declara `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `PORT` y `NODE_ENV`, más `TEST_DATABASE_URL` comentada porque es solo para pruebas.
+  - `packages/config/src/env-example.test.ts` falla si `.env.example` y el esquema no declaran las mismas variables.
+  - En `grep process.env` ya no queda ningún acceso del runtime fuera de `packages/config`. Las excepciones documentadas son `drizzle.config.ts` (herramienta: `db:generate` debe funcionar sin URL), `TEST_DATABASE_URL` en `@ruwaqmaqui/db/testing` (misma regla de URL más el filtro de host local) y las pruebas que preparan el entorno de un subproceso.
+- [x] **(3) `.env.example` no contiene credenciales reales.**
+  - `DATABASE_URL=postgres://user:password@localhost:5432/ruwaqmaqui` (la de la especificación) y `BETTER_AUTH_SECRET` vacío, así que copiado tal cual no arranca.
+  - La prueba comprueba que los únicos credenciales son los marcadores `user`/`password`, que no aparece el secreto por defecto de Better Auth y que no hay ninguna cadena hexadecimal larga.
+  - `.gitignore` excluye `.env` y `.env.*`, salvo `.env.example`. No se ha creado ningún `.env` local.
+
+Decisiones:
+- **Mínimo de `BETTER_AUTH_SECRET`: 32 caracteres.** La especificación no fija cifra; es lo que recomienda Better Auth 1.6. Además se rechaza expresamente el secreto por defecto de Better Auth, que tiene 39 caracteres.
+- **`BETTER_AUTH_URL`** solo admite `http(s)://` y sin credenciales.
+- **`DATABASE_URL`** solo admite `postgres://` o `postgresql://` con host. Se rechazan `mysql://`, `http://`, rutas de SQLite y URLs mal formadas.
+- **Opcionales:** `PORT` (1–65535, por defecto 3000) y `NODE_ENV` (`development`/`test`/`production`, por defecto `development`).
+- **Una sola definición por regla.** `packages/db` usa `loadDatabaseEnv()` y `packages/auth` usa `loadAuthEnv()`, que pasa `secret` y `baseURL` explícitos a `betterAuth()`. Sin valores por defecto inseguros, Better Auth nunca llega a usar su secreto predeterminado, y desaparece el aviso `Base URL is not set` pendiente desde T14b.
+- **Importar no conecta:** postgres.js sigue siendo perezoso y `checkDatabaseConnection()` sigue comprobando PostgreSQL al arrancar (T15).
+- **Dependencia:** `zod` ^4.4.3 en `packages/config`, la misma versión mayor que usan Better Auth y `@hono/zod-validator`.
+
+Pruebas:
+
+| Paquete | Sin infraestructura | Con PostgreSQL 18.7 |
+|---|---|---|
+| `packages/config` | 35 pass | 35 pass |
+| `packages/db` | 46 pass / 17 skip | 62 pass |
+| `packages/auth` | 6 pass / 7 skip | 11 pass |
+| `apps/api` | 13 pass / 11 skip | 22 pass |
+
+Las mutaciones comprobadas también fallan las pruebas: quitar la validación de `auth` hace fallar 5 de las 6, y mover el import de `./env` detrás de `auth`/`db` hace fallar la prueba de arranque sin variables.
+
+Commits: `e70dff3`, `925995f`, `f066321`, `5187380`, `eb20de4`, `c3bde37`, `b5a3c2d`, `581f757`, `9e0a0b2`, `c96980e`, `1f1b3a8`, `5919d80`.
+
 ## Objetivo
 Crear `.env.example` (inexistente hasta ahora, hallazgo ya señalado en la auditoría técnica original como fricción de onboarding) y un esquema Zod centralizado en `packages/config` que valide todas las variables de entorno al arranque, incluyendo la nueva `DATABASE_URL` de PostgreSQL.
 
