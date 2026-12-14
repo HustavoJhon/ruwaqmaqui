@@ -146,7 +146,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 
 Además del DoD transversal ya definido en `docs/execution/06-calidad/definition-of-done.md`, EPIC-01 se considera Hecho únicamente cuando:
 
-- [ ] Los tres gates de bloque (T07, T18, T21, T24) están todos verificados, no solo implementados *(2026-12-13: gate T18 verificado, [sesión 023](../../development/sessions/2026-12-13-session-023.md))*
+- [ ] Los tres gates de bloque (T07, T18, T21, T24) están todos verificados, no solo implementados *(2026-12-13: gate T18 verificado, [sesión 023](../../development/sessions/2026-12-13-session-023.md); gate T21 verificado, [sesión 028](../../development/sessions/2026-12-13-session-028.md))*
 - [ ] La validación end-to-end de §4 se ejecutó y pasó en un entorno limpio, no solo en la máquina de quien desarrolló
 - [ ] El Checklist técnico (§5) y el Checklist QA (§6) están completos al 100% — EPIC-01 es la base de las 13 épicas restantes de Fase 0-1; un ítem pendiente aquí se propaga como riesgo a todas ellas
 - [ ] No queda ninguna referencia activa a SQLite en el código de aplicación (solo puede permanecer en el historial de Git, nunca en una rama activa) *(2026-12-13, T15: cumplido en `packages/` y `apps/`. Queda `DATABASE_URL=/data/sqlite.db` en `docker-compose.yml`, que no se ha modificado; se revisa en T25)*
