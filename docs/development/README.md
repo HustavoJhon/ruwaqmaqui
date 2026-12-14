@@ -21,6 +21,7 @@ Ningún documento de esta carpeta decide alcance, arquitectura o reglas de negoc
 | `WORKFLOW.md` | La relación entre el agente que implementa (Claude) y el agente que revisa/integra (OpenCode) — quién hace qué, quién nunca hace qué |
 | `PROGRESS_TRACKER.md` | El estado real de fases, épicas y tareas — vivo, se actualiza con cada sesión, pensado para años |
 | `DECISION_LOG_TEMPLATE.md` | Cómo registrar una decisión técnica de implementación sin tocar los documentos constitucionales |
+| `decisions/DEC-LOG.md` | Las decisiones de implementación ya registradas (instancias de la plantilla anterior) |
 | `IMPLEMENTATION_SESSION_TEMPLATE.md` | Cómo documentar cada sesión de trabajo real |
 | `CODE_REVIEW_CHECKLIST.md` | Qué se verifica, siempre, antes de dar una tarea por terminada |
 
