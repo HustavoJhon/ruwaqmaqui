@@ -1,6 +1,6 @@
 # T13 · Generar la migración inicial de PostgreSQL
 
-> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D3 y D6).** La migración se genera en `packages/db/migrations/`. La carpeta raíz `drizzle/` (migración SQLite) se retira del árbol; su historial queda en Git. T13 añade el script `db:migrate` (`drizzle-kit migrate`) como mecanismo versionado para aplicar migraciones; `db:push` nunca se usa con datos reales. AC adicional: `- [ ] Given el script db:migrate, when se inspecciona package.json, then existe y apunta a drizzle-kit migrate con la configuración del proyecto.` Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
+> **Enmienda aprobada (2026-12-05, [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución, decisiones D3 y D6).** La migración se genera en `packages/db/migrations/`. La carpeta raíz `drizzle/` (migración SQLite) se retira del árbol; su historial queda en Git. T13 añade el script `db:migrate` (`drizzle-kit migrate`) como mecanismo versionado para aplicar migraciones; `db:push` nunca se usa con datos reales. AC adicional: `- [x] Given el script db:migrate, when se inspecciona package.json, then existe y apunta a drizzle-kit migrate con la configuración del proyecto.` Prevalece sobre el texto original donde lo contradiga; el texto original se conserva como registro.
 
 ## Objetivo
 Ejecutar `drizzle-kit generate` a partir del esquema ya actualizado en T12, produciendo la migración SQL inicial de PostgreSQL para las tablas `users`, `sessions`, `accounts`, `verifications`.
@@ -29,9 +29,21 @@ Es el paso mecánico que traduce la decisión de dialecto (T12) en un artefacto 
 - Generar la migración sin haber verificado antes que los tipos de columna son correctos (dependencia directa de la verificación manual de T12) — una migración generada sobre un esquema con tipos incorrectos simplemente traslada el error a SQL real, más costoso de corregir después de aplicarse.
 
 ## Acceptance Criteria
-- [ ] Given el esquema de T12, when se ejecuta `drizzle-kit generate`, then produce un archivo `.sql` con sentencias `CREATE TABLE` válidas para PostgreSQL para las 4 tablas de autenticación.
-- [ ] Given la migración generada, when se inspecciona manualmente, then las claves foráneas (`sessions.user_id → users.id`, `accounts.user_id → users.id`) están correctamente expresadas en sintaxis PostgreSQL.
-- [ ] Given la migración generada, when se compara contra el esquema TypeScript de origen, then no hay tablas, columnas o constraints faltantes ni de más.
+- [x] Given el esquema de T12, when se ejecuta `drizzle-kit generate`, then produce un archivo `.sql` con sentencias `CREATE TABLE` válidas para PostgreSQL para las 4 tablas de autenticación.
+- [x] Given la migración generada, when se inspecciona manualmente, then las claves foráneas (`sessions.user_id → users.id`, `accounts.user_id → users.id`) están correctamente expresadas en sintaxis PostgreSQL.
+- [x] Given la migración generada, when se compara contra el esquema TypeScript de origen, then no hay tablas, columnas o constraints faltantes ni de más.
+
+Verificados en la [sesión 017](../../development/sessions/2026-12-13-session-017.md):
+
+- Migración `packages/db/migrations/0000_outstanding_otto_octavius.sql`, con `meta/_journal.json` (dialecto `postgresql`) y `meta/0000_snapshot.json`.
+- Revisión manual campo por campo, más una comparación automática del snapshot con los metadatos de `identity.ts`: 0 diferencias.
+- Una segunda ejecución de `db:generate` responde "No schema changes".
+- `db:migrate` añadido (AC adicional).
+- `drizzle/` retirado del árbol (D3); su historial queda en Git.
+
+Commits: `a2c4255`, `8e6ec6c`, `f673e06`.
+
+La aplicación sobre PostgreSQL (incluida la segunda ejecución de `db:migrate` sin cambios) **no** forma parte de T13: es T14a.
 
 ## Definition of Done
 - Migración SQL generada, versionada en el repositorio, revisada manualmente campo por campo antes de pasar a T14.
