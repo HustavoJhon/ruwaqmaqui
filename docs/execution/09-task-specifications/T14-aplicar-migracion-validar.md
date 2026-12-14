@@ -29,6 +29,28 @@ Fuera de T14a: el runtime sigue en SQLite (T15) y la autenticación por HTTP sig
 
 Limitación de `drizzle-kit` 0.31.10: los errores de conexión o de SQL terminan con exit 1 sin mensaje (ver `RUNBOOKS/migrations.md`).
 
+## Resultado de T14b (2026-12-13)
+
+AC de T14b, verificados en la [sesión 020](../../development/sessions/2026-12-13-session-020.md) por **HTTP real** contra `apps/api` (proceso propio) conectada a PostgreSQL 18.7 (`compose.dev.yml`). Lo cubre la suite `apps/api/src/auth.http.test.ts` (9 pruebas). Sin correo ni comparación con SQLite.
+
+- [x] Alta (`POST /sign-up/email`) → 200, con cookie `HttpOnly; SameSite=Lax`. Crea 1 fila en `users`, 1 en `accounts` (`credential`, con hash) y 1 en `sessions`.
+- [x] Inicio de sesión (`POST /sign-in/email`) → 200 y cookie nueva.
+- [x] `GET /get-session` con esa cookie → 200, con su usuario y su sesión. Sin cookie → `null`.
+- [x] Cierre de sesión (`POST /sign-out`) → 200 `{ success: true }`. La cookie queda expirada, la fila se borra y la cookie antigua ya no abre sesión.
+- [x] Email duplicado → 422 `USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL`, sin segunda fila ni cookie.
+- [x] Contraseña incorrecta → 401 `INVALID_EMAIL_OR_PASSWORD`. Con un email desconocido, el mismo 401.
+- [x] La sesión sigue válida tras reiniciar `apps/api`: `SIGTERM`, exit 0, API caída y proceso nuevo con otro PID; PostgreSQL sigue activo y `get-session` con la cookie anterior devuelve la misma sesión.
+
+Seguridad, también comprobada:
+- un usuario no ve ni revoca la sesión de otro;
+- una cookie alterada o un token sin firma dan `null`;
+- un `POST` con cookie sin `Origin` o con un `Origin` ajeno → 403;
+- no aparecen contraseñas, el secreto ni la credencial de la base ni en las respuestas ni en los logs.
+
+La configuración de Better Auth no se modificó: con `BETTER_AUTH_SECRET` y `BETTER_AUTH_URL` definidas en el entorno, el flujo funciona con los valores por defecto.
+
+Commits: `6d62682`, `3333b7f`.
+
 ## Objetivo
 Aplicar la migración generada en T13 contra una instancia de PostgreSQL local (vía Docker Compose, **no** la instancia gestionada de T11), y validar que el flujo de autenticación existente (registro, verificación de email, login) funciona igual que sobre SQLite.
 
