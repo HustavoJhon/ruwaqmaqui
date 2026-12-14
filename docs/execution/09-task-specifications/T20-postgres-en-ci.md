@@ -4,6 +4,8 @@
 
 ## Estado (2026-12-13): preparada, pendiente de T19
 
+> **Actualización (sesión 025):** T19 añadió el job `test` en `.github/workflows/ci.yml` (`c4410e1`). Tiene un servicio PostgreSQL 18.7 con healthcheck, credenciales efímeras rotadas y enmascaradas, `db:migrate` antes de las pruebas y `turbo run test --affected` con `CI=true`. Se ejecutó localmente con el texto exacto de sus pasos. Los 3 AC de T20 siguen **pendientes** hasta verlo en una ejecución real en GitHub Actions.
+
 **Bloqueada en su parte de workflow.** Depende de **T19**, que no se ha iniciado: no existe `.github/`. Además, ejecutar el workflow real requiere un push que todavía no está autorizado. Con el visto bueno del responsable de producto, en la [sesión 024](../../development/sessions/2026-12-13-session-024.md) se hizo solo la parte que no necesita el workflow:
 
 - **D8, la URL es obligatoria en CI.** `testDatabaseUrl()` (`packages/db/testing.ts`) lanza `TEST_DATABASE_URL es obligatoria en CI…` si `CI` está definida, es distinta de `false`/`0` y falta la URL. En local, sin `CI`, se siguen omitiendo. Las 5 suites de integración (db ×3, auth, api) pasan por ese helper. Lo cubren 14 pruebas en `packages/db/src/testing.test.ts`.
