@@ -1,0 +1,28 @@
+diff --git a/bin.cjs b/bin.cjs
+index 07274ea6f53fd54a129b3d338892feda6e995cff..5fd8b278b7aec93d43d0d547006164db05dd94b9 100755
+--- a/bin.cjs
++++ b/bin.cjs
+@@ -7711,8 +7711,21 @@ Is ${source_default.bold.blue(
+         }, 128);
+         this.on("detach", () => clearInterval(this.timeout));
+       }
+-      render(status) {
+-        if (status === "pending" || status === "rejected") {
++      render(status, error2) {
++        if (status === "rejected") {
++          // ruwaqmaqui (T18): drizzle-kit 0.31.10/0.31.11 descarta el error y sale con 1 sin explicarlo.
++          // Se muestran mensaje, código y causa; las credenciales de cualquier URL se ocultan.
++          const describe = (e, depth = 0) => {
++            if (!e) return "unknown error";
++            const parts = [e.message || String(e)];
++            if (e.code) parts.push(`(${e.code})`);
++            if (e.cause && e.cause !== e && depth < 3) parts.push(`\n  cause: ${describe(e.cause, depth + 1)}`);
++            return parts.join(" ");
++          };
++          const text = describe(error2).replace(/\/\/[^\s/@]*@/g, "//***@");
++          return `[${source_default.red("x")}] migrations failed: ${text}\n`;
++        }
++        if (status === "pending") {
+           const spin = this.spinner.value();
+           return `[${spin}] applying migrations...`;
+         }
