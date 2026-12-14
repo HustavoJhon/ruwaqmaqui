@@ -1,3 +1,8 @@
 // Punto de entrada público del package.
-// Sin lógica todavía — se completa a partir de T05 en adelante.
-export {};
+export {
+  createIdGenerator,
+  generateId,
+  idTimestamp,
+  MAX_CLOCK_REGRESSION_MS,
+  UUID_V7_PATTERN,
+} from "./src/id";
