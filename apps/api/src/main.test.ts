@@ -5,6 +5,9 @@ import { beforeAll, describe, expect, test } from "bun:test";
 // así que basta una URL local a un puerto cerrado. Se fija siempre (no `??=`): una prueba nunca
 // hereda el DATABASE_URL del entorno, y cualquier consulta accidental falla en vez de tocar una base real.
 process.env.DATABASE_URL = "postgres://unused:unused@127.0.0.1:1/unused";
+// T17: la configuración completa es obligatoria. Secreto aleatorio de esta ejecución; URL local.
+process.env.BETTER_AUTH_SECRET = crypto.randomUUID() + crypto.randomUUID();
+process.env.BETTER_AUTH_URL = "http://localhost";
 
 let fetchApi: (request: Request) => Response | Promise<Response>;
 

@@ -38,6 +38,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@ruwaqmaqui/auth": "workspace:*",
+        "@ruwaqmaqui/config": "workspace:*",
         "@ruwaqmaqui/db": "workspace:*",
       },
     },

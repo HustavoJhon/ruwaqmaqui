@@ -1,3 +1,5 @@
+// Debe ser el primer import: valida la configuración antes de cargar el resto (ver ./env.ts).
+import { env } from "./env";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serveStatic } from "hono/bun";
@@ -10,11 +12,11 @@ app.use("/api/**", cors());
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
-if (process.env.NODE_ENV === "production") {
+if (env.NODE_ENV === "production") {
   app.use("/*", serveStatic({ root: "apps/web/dist/client" }));
 }
 
-const port = Number(process.env.PORT ?? 3000);
+const port = env.PORT;
 
 // Solo al ejecutarse como proceso (bun src/main.ts), no al importarse desde las pruebas:
 // sin conexión a PostgreSQL el servidor no arranca, y al recibir una señal se cierra el pool.
