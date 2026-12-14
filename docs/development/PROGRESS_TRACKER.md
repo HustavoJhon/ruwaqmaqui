@@ -2,7 +2,7 @@
 
 Estado real del proyecto. Este documento se actualiza con cada sesión de trabajo (ver `WORKFLOW.md`, OpenCode lo actualiza tras cada push exitoso) — nunca se reescribe de golpe. Las filas no se eliminan al cerrarse; el historial de cierre queda como registro permanente al final del documento, mismo espíritu de auditoría append-only que ya rige el resto del proyecto (`docs/architecture/04-contratos/permissions-audit.md`).
 
-**Última actualización:** 2026-12-13 · T15 cerrada: **PostgreSQL es el runtime activo y SQLite deja de serlo** ([sesión 019](sessions/2026-12-13-session-019.md)). Antes, T14a cerrada: migración aplicada y verificada en PostgreSQL 18.7 desechable ([sesión 018](sessions/2026-12-13-session-018.md)). Antes, T13 cerrada: migración inicial de PostgreSQL en `packages/db/migrations/`, script `db:migrate` y `drizzle/` retirada ([sesión 017](sessions/2026-12-13-session-017.md)). Antes, 2026-12-05: D1–D8 del bloque PostgreSQL aprobadas ([ADR-0006](../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución) y T12 cerrada ([sesión 016](sessions/2026-12-05-session-016.md)). Estado verificado contra el código y el historial de Git, no inferido.
+**Última actualización:** 2026-12-13 · T14b cerrada: registro, login, sesión y logout verificados por HTTP sobre PostgreSQL, con persistencia tras reiniciar la API ([sesión 020](sessions/2026-12-13-session-020.md)). Antes, T15 cerrada: **PostgreSQL es el runtime activo y SQLite deja de serlo** ([sesión 019](sessions/2026-12-13-session-019.md)). Antes, T14a cerrada: migración aplicada y verificada en PostgreSQL 18.7 desechable ([sesión 018](sessions/2026-12-13-session-018.md)). Antes, T13 cerrada: migración inicial de PostgreSQL en `packages/db/migrations/`, script `db:migrate` y `drizzle/` retirada ([sesión 017](sessions/2026-12-13-session-017.md)). Antes, 2026-12-05: D1–D8 del bloque PostgreSQL aprobadas ([ADR-0006](../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución) y T12 cerrada ([sesión 016](sessions/2026-12-05-session-016.md)). Estado verificado contra el código y el historial de Git, no inferido.
 
 ## Leyenda de estado
 
@@ -43,7 +43,7 @@ Correspondencia épica → fase: [`docs/product/roadmap.md`](../product/roadmap.
 
 | Épica | Fase | Estado | % avance | Fecha inicio | Fecha cierre | Historias hechas | Plan de implementación |
 |---|---|---|---|---|---|---|---|
-| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 58 % (18/31 tareas, T07a, T10a, T10b y T10c incluidas; T14 dividida en T14a/T14b) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
+| EPIC-01 Infraestructura técnica base | 0 | 🟨 | 61 % (19/31 tareas, T07a, T10a, T10b y T10c incluidas; T14 dividida en T14a/T14b) | 05/08/2026 | __/__/____ | 0 / 6 | `docs/execution/08-implementation-plans/EPIC-01-implementation-plan.md` |
 | EPIC-02 Identity & Access | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 3 | _(pendiente)_ |
 | EPIC-03 Artisan Identity | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
 | EPIC-04 Craft Taxonomy mínima | 0 | ⬜ | __ % | __/__/____ | __/__/____ | __ / 2 | _(pendiente)_ |
@@ -105,7 +105,7 @@ Estas filas permanecen en `⬜ No iniciada` hasta que su fase alcance el gate co
 | T12 Drizzle a Postgres *(enmienda D1)* | ✅ 4/4 AC · esquema compatible con Better Auth 1.6.23 (41 pruebas, 7 mutaciones detectadas); runtime aún en SQLite hasta T15 | 05/12/2026 | [`session-016`](sessions/2026-12-05-session-016.md) · commits `7db6751`, `0415a42`, `4bd5560` |
 | T13 Generar migración inicial *(D3, D6)* | ✅ 4/4 AC · `0000_outstanding_otto_octavius.sql` revisada campo por campo (0 diferencias con el esquema); `db:migrate` sin driver hasta T14a; no se aplicó a ninguna base (T14a) | 13/12/2026 | [`session-017`](sessions/2026-12-13-session-017.md) · commits `a2c4255`, `8e6ec6c`, `f673e06` |
 | T14a Aplicar migración en PostgreSQL local *(D2)* | ✅ 3/3 AC · PostgreSQL 18.7 (`compose.dev.yml`), segunda ejecución sin cambios, esquema y cascadas verificados (15 pruebas de integración, 8 mutaciones detectadas); `drizzle-kit` 0.31.10 no muestra los errores de conexión | 13/12/2026 | [`session-018`](sessions/2026-12-13-session-018.md) · commits `4b3032a`, `ce4d146`, `53b7808` |
-| T14b Registro y login HTTP sobre PostgreSQL *(D2)* | ⬜ · depende de T15 (cerrada): desbloqueada, no iniciada | __/__/____ | _(pendiente)_ |
+| T14b Registro y login HTTP sobre PostgreSQL *(D2)* | ✅ 4/4 AC · 9 pruebas HTTP reales contra `apps/api` + PostgreSQL 18.7 (alta, login, sesión, logout → 200; duplicado → 422; contraseña mala → 401; sesión válida tras reiniciar la API; aislamiento, CSRF y logs sin secretos); 3 mutaciones detectadas; sin correo | 13/12/2026 | [`session-020`](sessions/2026-12-13-session-020.md) · commits `6d62682`, `3333b7f` |
 | T15 Driver de Postgres *(D4)* | ✅ 3/3 AC · runtime en PostgreSQL (`postgres` + `drizzle-orm/postgres-js`, `provider: "pg"`); sin `bun:sqlite`; arranque falla con mensaje claro sin `DATABASE_URL` o sin conexión; integración: db 62, auth 5, api 4 pass sobre PostgreSQL 18.7 | 13/12/2026 | [`session-019`](sessions/2026-12-13-session-019.md) · commits `ac0fb65`, `19c75f0`, `f58b115`, `9bb2956`, `cef3523` |
 | T16 Convención ULID/UUIDv7 | ⬜ | __/__/____ | _(pendiente)_ |
 | T17 `.env.example` + config Zod | ⬜ | __/__/____ | _(pendiente)_ |
