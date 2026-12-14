@@ -38,6 +38,8 @@ Ningún módulo hace `JOIN` o `SELECT` directo contra las tablas de otro módulo
 | Generar migración a partir del esquema | `bun run db:generate` |
 | Aplicar migraciones versionadas (`DATABASE_URL` obligatoria) | `bun run db:migrate` |
 | Aplicar esquema directo (solo dev/prueba) | `bun run db:push` |
+| PostgreSQL 18 local y desechable | `docker compose -f compose.dev.yml up -d --wait` (ver `RUNBOOKS/migrations.md`) |
+| Pruebas de integración de la migración | `TEST_DATABASE_URL=… bun --cwd=packages/db test` |
 | Inspección visual (Drizzle Studio) | `bun run db:studio` |
 
 ## Referencias

@@ -16,7 +16,39 @@ Mecanismo versionado (ADR-0006, D6):
 DATABASE_URL=postgres://… bun run db:migrate
 ```
 
-`db:migrate` ejecuta `drizzle-kit migrate`: aplica en orden las migraciones de `packages/db/migrations/` que aún no figuran en la tabla `__drizzle_migrations` de la base de datos. La URL solo sale de `DATABASE_URL`, sin valor por defecto. Si falta, el comando termina con error (`Either connection "url" or "host", "database" are required`). Necesita el driver `postgres` (D4), que se instala en T14a; hasta entonces termina con error pidiendo un driver.
+`db:migrate` ejecuta `drizzle-kit migrate`: aplica en orden las migraciones de `packages/db/migrations/` que aún no figuran en la tabla `__drizzle_migrations` de la base de datos. La URL solo sale de `DATABASE_URL`, sin valor por defecto. Si falta, el comando termina con error (`Either connection "url" or "host", "database" are required`). Usa el driver `postgres` (postgres.js 3.4, D4), declarado en `packages/db` desde T14a.
+
+Una segunda ejecución sin migraciones nuevas no aplica nada. Todas las migraciones pendientes se aplican en **una sola transacción**: si una falla, no se registra ninguna y no quedan cambios parciales (comprobado en T14a).
+
+> **Limitación conocida de `drizzle-kit` 0.31.10:** si la conexión o una sentencia fallan (puerto cerrado, contraseña incorrecta, base inexistente, SQL inválido), el comando termina con código 1 **sin imprimir el error**: solo se ve `applying migrations...`. Comprueba el código de salida y, para ver la causa, conecta con `psql "$DATABASE_URL"`. Una URL mal formada sí muestra el error, incluida la URL completa, así que no copies esa salida si contiene una contraseña.
+
+### PostgreSQL local y desechable
+
+`compose.dev.yml` (D5) levanta `postgres:18-alpine`, fijado por digest, publicado solo en `127.0.0.1` (puerto `RUWAQMAQUI_PG_PORT`, por defecto 55432). No contiene credenciales: `POSTGRES_PASSWORD` se exporta en el shell y, si falta, Compose no arranca. `docker-compose.yml` no se usa para esto.
+
+```bash
+export POSTGRES_PASSWORD="$(openssl rand -hex 16)"   # local y desechable
+docker compose -f compose.dev.yml up -d --wait
+export DATABASE_URL="postgres://ruwaqmaqui:$POSTGRES_PASSWORD@127.0.0.1:55432/ruwaqmaqui_dev"
+bun run db:migrate
+docker compose -f compose.dev.yml down -v           # elimina contenedor y volumen
+```
+
+### Pruebas de integración de la migración
+
+`packages/db/schema/identity.migration.test.ts` compara la base migrada con `identity.ts`:
+- el registro en `__drizzle_migrations` (hash de cada archivo);
+- las tablas, columnas, tipos, `NOT NULL` y valores por defecto;
+- la PK, los UNIQUE, las FK con `ON DELETE` y los índices;
+- las restricciones y cascadas sobre datos, dentro de una transacción revertida.
+
+Se omiten sin `TEST_DATABASE_URL` y rechazan cualquier host que no sea local. No leen `DATABASE_URL`. La base debe estar migrada antes.
+
+```bash
+TEST_DATABASE_URL="$DATABASE_URL" bun --cwd=packages/db test
+```
+
+Por `turbo run test` se omiten siempre: el modo estricto de variables de Turborepo no pasa `TEST_DATABASE_URL`. Exponerla en CI corresponde a T20.
 
 `db:push` aplica el esquema directo sin migraciones. Solo se usa en una base desechable, para iterar; nunca con datos reales.
 
