@@ -76,7 +76,36 @@ Desde T15 hay dos suites de integración más, con la misma protección (helper 
 TEST_DATABASE_URL="$DATABASE_URL" bun --cwd=packages/auth test
 ```
 
-Por `turbo run test` se omiten siempre: el modo estricto de variables de Turborepo no pasa `TEST_DATABASE_URL`. Exponerla en CI corresponde a T20.
+Desde T20, `turbo run test` transmite `TEST_DATABASE_URL` (`env` de la tarea `test` en `turbo.json`; forma parte del hash de caché, así que un resultado sin base no se reutiliza con base):
+
+```bash
+TEST_DATABASE_URL="$DATABASE_URL" bunx turbo run test --force
+```
+
+### Pruebas de integración en CI (ADR-0006 D8, T20)
+
+Con `CI` definida (GitHub Actions pone `CI=true`) y distinta de `false`/`0`, `testDatabaseUrl()` **exige** `TEST_DATABASE_URL`: si falta, las suites de integración fallan con `TEST_DATABASE_URL es obligatoria en CI…` en lugar de omitirse. En local, sin `CI`, se siguen omitiendo. La URL debe ser local (`localhost`/`127.0.0.1`/`::1`), así que en CI el servicio PostgreSQL se publica en un puerto del runner; un job dentro de contenedor, que lo vería por el nombre `postgres`, sería rechazado.
+
+Lo que debe hacer el job `test` del workflow (T19 crea el workflow; T20 lo amplía):
+
+1. Servicio `postgres:18-alpine` (el mismo digest que `compose.dev.yml`) con `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_DB` de un solo uso, definidos en el propio workflow. Nunca credenciales de T11 ni secretos personales.
+2. Healthcheck del servicio (`pg_isready`), para que ninguna prueba empiece antes de que acepte conexiones.
+3. `ports: ["5432:5432"]` y `TEST_DATABASE_URL=postgres://<usuario>:<contraseña>@127.0.0.1:5432/<base>`.
+4. `DATABASE_URL="$TEST_DATABASE_URL" bun run db:migrate` antes de las pruebas (D6; nunca `db:push`).
+5. `bunx turbo run test` con `TEST_DATABASE_URL` en el entorno del paso. Turbo transmite `CI` por defecto.
+6. El servicio se destruye con el runner al terminar el job.
+
+Ensayo local equivalente (verificado en T20, [sesión 024](../../development/sessions/2026-12-13-session-024.md)):
+
+```bash
+export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+docker compose -p ruwaqmaqui-ci -f compose.dev.yml up -d --wait
+docker exec ruwaqmaqui-ci-postgres-1 psql -U ruwaqmaqui -d ruwaqmaqui_dev -c "create database ci_test"
+export TEST_DATABASE_URL="postgres://ruwaqmaqui:$POSTGRES_PASSWORD@127.0.0.1:55432/ci_test"
+DATABASE_URL="$TEST_DATABASE_URL" bun run db:migrate
+CI=true bunx turbo run test --force                     # ninguna prueba debe aparecer como skip
+docker compose -p ruwaqmaqui-ci -f compose.dev.yml down -v
+```
 
 `db:push` aplica el esquema directo sin migraciones. Solo se usa en una base desechable, para iterar; nunca con datos reales.
 

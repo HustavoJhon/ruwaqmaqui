@@ -57,7 +57,7 @@ La suite HTTP:
 
 - arranca su propia API en un puerto libre, con un `BETTER_AUTH_SECRET` aleatorio y `DATABASE_URL = TEST_DATABASE_URL`, que debe ser local y estar migrada;
 - crea usuarios `t14b-…@example.invalid` y los borra al terminar;
-- se omite sin `TEST_DATABASE_URL`, y por `turbo run test` siempre se omite (T20).
+- se omite sin `TEST_DATABASE_URL` en local; en CI (`CI=true`) falta = fallo. `turbo run test` la transmite desde T20 (ver `RUNBOOKS/migrations.md`).
 
 ## Fuera de alcance (todavía)
 
