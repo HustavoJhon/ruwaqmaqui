@@ -49,9 +49,11 @@ Ningún módulo hace `JOIN` o `SELECT` directo contra las tablas de otro módulo
 | Aplicar esquema directo (solo dev/prueba) | `bun run db:push` |
 | PostgreSQL 18 local y desechable | `docker compose -f compose.dev.yml up -d --wait` (ver `RUNBOOKS/migrations.md`) |
 | Pruebas de integración (migración, conexión, adaptador de Better Auth) | `TEST_DATABASE_URL=… bun --cwd=packages/db test` y `bun --cwd=packages/auth test` |
+| Pruebas HTTP de autenticación (registro, login, sesión, logout) | `TEST_DATABASE_URL=… bun --cwd=apps/api test` (ver `RUNBOOKS/authentication.md`) |
 | Inspección visual (Drizzle Studio) | `bun run db:studio` |
 
 ## Referencias
 - `docs/architecture/09-migraciones/estrategia-migraciones.md`
 - `docs/architecture/03-dependencias/dependencias-permitidas.md`
 - `RUNBOOKS/migrations.md`
+- `RUNBOOKS/authentication.md`

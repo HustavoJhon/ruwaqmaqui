@@ -35,6 +35,7 @@ docs/implementation/
 │   ├── bootstrap-project.md
 │   ├── local-development.md
 │   ├── database.md
+│   ├── authentication.md
 │   ├── migrations.md
 │   ├── deploy-staging.md
 │   ├── rollback.md
