@@ -126,7 +126,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 - [ ] PostgreSQL gestionado provisionado en al menos un entorno no local (T11, aunque no bloquee el resto)
 - [ ] Esquema de Drizzle migrado a dialecto `postgres`, con migraciones versionadas en el repositorio
 - [x] Conexión de `packages/db` usando el driver de Postgres, sin referencias residuales a `bun:sqlite` *(T15, 2026-12-13, [sesión 019](../../development/sessions/2026-12-13-session-019.md))*
-- [ ] Convención ULID/UUIDv7 documentada y lista para aplicarse a toda tabla nueva desde EPIC-02 en adelante
+- [x] Convención ULID/UUIDv7 documentada y lista para aplicarse a toda tabla nueva desde EPIC-02 en adelante *(T16, 2026-12-13: `generateId()` UUIDv7 en `packages/core`, [DEC-001](../../development/decisions/DEC-LOG.md), `RUNBOOKS/database.md`)*
 - [ ] `.env.example` actualizado, sin secretos reales; esquema Zod de variables de entorno validando al arranque
 - [ ] Pipeline de GitHub Actions con jobs `lint`/`typecheck`/`test`/`build`, con servicio de PostgreSQL disponible en CI
 - [ ] Husky + lint-staged + Commitlint activos y verificados con una prueba negativa
