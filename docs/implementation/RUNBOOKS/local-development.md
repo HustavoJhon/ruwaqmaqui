@@ -32,6 +32,21 @@ No hace falta `.env`: si no existe, Bun lo ignora y toma las variables del shell
 | Formatear | `bun run format:fix` |
 | Build completo | `bun run build` |
 
+## Health check (`GET /health`, desde T23)
+
+`apps/api` responde en `/health`, fuera de `/api`, sin autenticación y con `Cache-Control: no-store`. Ejecuta una consulta real (`select 1`) contra PostgreSQL, con un máximo de 2 s:
+
+| Estado | Código | Cuerpo |
+|---|---|---|
+| Base accesible | `200` | `{"status":"ok","checks":{"database":"ok"}}` |
+| Base caída, inaccesible o sin respuesta en 2 s | `503` | `{"status":"error","checks":{"database":"unavailable"}}` |
+
+```bash
+curl -i http://localhost:3000/health   # con PORT por defecto
+```
+
+La respuesta nunca incluye host, usuario, URL ni el error. El motivo de un `503` se registra en el log JSON como `warn` («Health check: PostgreSQL no disponible»), con la redacción de secretos de T22. Cuando la base vuelve, el endpoint responde `200` sin reiniciar la API.
+
 ## Trabajar en un módulo específico
 
 Usa siempre el filtro de Turborepo para no esperar al monorepo completo en cada verificación:
