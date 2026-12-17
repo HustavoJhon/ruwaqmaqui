@@ -1,6 +1,8 @@
-# T11 · Propuesta de decisión: PostgreSQL gestionado (D7)
+# T11 · Propuesta de decisión: PostgreSQL gestionado (D7) — aprobada
 
-**Estado:** **Propuesta, pendiente de aprobación del product owner.** No registra ninguna decisión aprobada, no contrata servicios ni crea cuentas. T11 sigue aplazada (D7) y T25 sigue bloqueada hasta que se apruebe una de las dos vías del §6.
+**Estado:** **Aprobada el 17/12/2026** (D7.1–D7.8, vía A del §6), con las precisiones registradas en [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) «Resolución de D7» ([sesión 034](../../development/sessions/2026-12-17-session-034.md)). **T11 no está completada:** la cuenta, el proyecto y la instancia siguen sin crear (§6, vía A, pasos 1–4). T25 sigue bloqueada.
+
+_Estado original (14/12/2026), que se conserva como historial:_ **Propuesta, pendiente de aprobación del product owner.** No registra ninguna decisión aprobada, no contrata servicios ni crea cuentas. T11 sigue aplazada (D7) y T25 sigue bloqueada hasta que se apruebe una de las dos vías del §6.
 **Fecha:** 14/12/2026 · **Sesión:** [032](../../development/sessions/2026-12-14-session-032.md)
 **Referencias:** [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución D7 · [T11](../09-task-specifications/T11-provisionar-postgresql.md) · [auditoría del Bloque 2](EPIC-01-bloque-2-auditoria-postgresql.md) §D7
 
@@ -19,7 +21,7 @@
 **Bloqueos que no dependen del proveedor de base de datos:**
 
 - **No hay hosting decidido para `apps/api`.** No existe ninguna decisión documentada. Vercel solo despliega previews estáticas, que además fallan (`STATIC_BUILD_NO_OUT_DIR`), y la API es un servidor Bun de larga duración. La región de la base debe coincidir con la del hosting de la API, así que esta decisión condiciona la región.
-- **El `Dockerfile` está desactualizado:** ejecuta `src/server/index.ts`, que ya no existe. No afecta a T11, pero sí a cualquier entorno no local; corresponde a T25.
+- **El `Dockerfile` está desactualizado:** ejecuta `src/server/index.ts`, que ya no existe. No afecta a T11, pero sí a cualquier entorno no local; corresponde a T25. _(16/12/2026: corregido en la preparación de T25, [sesión 033](../../development/sessions/2026-12-16-session-033.md))_
 
 ## 2. Alternativas evaluadas
 
@@ -86,6 +88,8 @@ Las cuatro que nombra la especificación de T11. Etiquetas:
 
 ## 5. Decisiones que requieren aprobación humana
 
+> **Aprobadas el 17/12/2026.** El texto aprobado prevalece sobre esta tabla en dos puntos: D7.4 admite una cuenta propia del product owner u organizacional (con 2FA y un segundo administrador) y D7.5 fija un tope de 25 USD/mes. Además, D7.6 en Free solo cubre 6 h de restauración. Detalle en ADR-0006 «Resolución de D7».
+
 | #    | Decisión             | Propuesta                                                                                                                                                                                         | Alternativa                                   |
 | ---- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | D7.1 | Proveedor            | Neon                                                                                                                                                                                              | Supabase, RDS, Cloud SQL                      |
@@ -98,6 +102,8 @@ Las cuatro que nombra la especificación de T11. Etiquetas:
 | D7.8 | Alcance de T11       | Un entorno (staging). Producción queda fuera                                                                                                                                                      | —                                             |
 
 ## 6. Vías para cerrar T11 y habilitar T25
+
+> **Vía elegida: A** (17/12/2026). El registro de la decisión (paso 5) está hecho: ADR-0006, la especificación de T11, la sesión 034 y el tracker. Los pasos 1–4 siguen pendientes y los hace el propietario de la cuenta. La lista operativa está en la [especificación de T11](../09-task-specifications/T11-provisionar-postgresql.md).
 
 **Vía A: aprobar D7.1–D7.8 y ejecutar T11.** Lo hace una persona con la cuenta; ningún agente crea cuentas ni maneja credenciales.
 
@@ -122,7 +128,7 @@ Las cuatro que nombra la especificación de T11. Etiquetas:
 
 **En ambas vías**, T25 sigue teniendo otros pendientes ajenos a T11:
 
-- el `Dockerfile` desactualizado;
-- `DATABASE_URL=/data/sqlite.db` en `docker-compose.yml`;
+- ~~el `Dockerfile` desactualizado;~~ _(corregido el 16/12/2026, sesión 033)_
+- ~~`DATABASE_URL=/data/sqlite.db` en `docker-compose.yml`;~~ _(corregido el 16/12/2026, sesión 033)_
 - la validación de extremo a extremo en un entorno limpio;
 - la consulta a `/health` desde otra máquina.
