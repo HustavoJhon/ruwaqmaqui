@@ -13,6 +13,7 @@
     "gen:routes": "bun --cwd=apps/web run gen:routes",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:seed": "bun run modules/craft-taxonomy/infrastructure/seed-cli.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "lint": "oxlint -c oxlint.json --deny-warnings",
