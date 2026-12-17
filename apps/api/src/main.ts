@@ -4,13 +4,13 @@ import { STARTUP_MESSAGE } from "./runtime";
 import { env } from "./env";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { serveStatic } from "hono/bun";
 import { auth, setAuthLogSink } from "@ruwaqmaqui/auth";
 import { createCraftTaxonomyModule } from "@ruwaqmaqui/craft-taxonomy";
 import { checkDatabaseConnection, closeDatabase, db } from "@ruwaqmaqui/db";
 import { createAuthLogSink, createErrorHandler, createServerErrorHandler } from "./errors";
 import { createHealthHandler, HEALTH_PATH } from "./health";
 import { logger } from "./logger";
+import { mountWeb } from "./web";
 
 // T24: Better Auth registra con el logger JSON, sin SQL ni parámetros (tokens, emails).
 setAuthLogSink(createAuthLogSink());
@@ -33,7 +33,7 @@ app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 app.route("/api/craft-taxonomy", createCraftTaxonomyModule({ db }).router);
 
 if (env.NODE_ENV === "production") {
-  app.use("/*", serveStatic({ root: "apps/web/dist/client" }));
+  mountWeb(app, "apps/web/dist/client");
 }
 
 const port = env.PORT;
