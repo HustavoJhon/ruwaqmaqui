@@ -6,7 +6,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serveStatic } from "hono/bun";
 import { auth, setAuthLogSink } from "@ruwaqmaqui/auth";
-import { checkDatabaseConnection, closeDatabase } from "@ruwaqmaqui/db";
+import { createCraftTaxonomyModule } from "@ruwaqmaqui/craft-taxonomy";
+import { checkDatabaseConnection, closeDatabase, db } from "@ruwaqmaqui/db";
 import { createAuthLogSink, createErrorHandler, createServerErrorHandler } from "./errors";
 import { createHealthHandler, HEALTH_PATH } from "./health";
 import { logger } from "./logger";
@@ -27,6 +28,9 @@ app.use("/api/**", cors());
 
 // Los errores no controlados de Better Auth llegan a app.onError (onAPIError.throw, T24).
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+// EPIC-04: vocabulario de oficios y técnicas, lectura pública (modules/craft-taxonomy).
+app.route("/api/craft-taxonomy", createCraftTaxonomyModule({ db }).router);
 
 if (env.NODE_ENV === "production") {
   app.use("/*", serveStatic({ root: "apps/web/dist/client" }));

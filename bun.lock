@@ -39,6 +39,8 @@
       "dependencies": {
         "@ruwaqmaqui/auth": "workspace:*",
         "@ruwaqmaqui/config": "workspace:*",
+        "@ruwaqmaqui/core": "workspace:*",
+        "@ruwaqmaqui/craft-taxonomy": "workspace:*",
         "@ruwaqmaqui/db": "workspace:*",
       },
     },
