@@ -15,6 +15,19 @@
 - **Cookies** (por defecto, HTTP local): `better-auth.session_token` firmada, `HttpOnly; SameSite=Lax; Path=/; Max-Age=604800`. No lleva `Secure` porque la URL es `http://`; con una `BETTER_AUTH_URL` `https://` sí lo llevaría. El cierre de sesión la expira (`Max-Age=0`) y borra la fila de `sessions`.
 - **CSRF:** un `POST` con cookie de sesión y sin cabecera `Origin` recibe 403 `MISSING_OR_NULL_ORIGIN`. Con un `Origin` distinto de `BETTER_AUTH_URL`, 403 `INVALID_ORIGIN`. La web debe llamar desde el mismo origen (la API sirve la web en producción, o el proxy de Vite en desarrollo); no se toca CORS.
 
+## Flujo en la web (2026-12-17, [sesión 038](../../development/sessions/2026-12-17-session-038.md))
+
+| Ruta        | Qué hace                                                                                                                                                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/register` | Nombre, email y contraseña (8–128). Valida en el navegador y llama a `POST /api/auth/sign-up/email`. Con éxito, entra con la sesión y va a `/account`. Si el email ya existe, muestra un mensaje genérico que no confirma la cuenta |
+| `/login`    | Llama a `POST /api/auth/sign-in/email`. `?redirect=` solo acepta rutas internas de la web (no `//…`, `https://…` ni `/api/…`); por defecto va a `/account`                                                                          |
+| `/account`  | Comprueba la sesión con `GET /api/auth/get-session` en cada visita; sin sesión, redirige a `/login?redirect=/account`. Muestra nombre, email y si está verificado                                                                   |
+| Navegación  | Con sesión: «Account» y «Sign out» (`POST /api/auth/sign-out`); sin ella: «Login» y «Register»                                                                                                                                      |
+
+- El cliente (`apps/web/src/lib/auth.ts`) llama siempre al mismo origen y nunca lee ni guarda el token: la cookie es `HttpOnly` y la gestiona el navegador. Los errores de Better Auth se traducen a códigos propios y la UI no muestra sus mensajes.
+- **Desarrollo con Vite:** el navegador envía `Origin: http://localhost:5173`, distinto de `BETTER_AUTH_URL`, y Better Auth respondía 403 `INVALID_ORIGIN`. El proxy de `/api` (`apps/web/dev/api-proxy.ts`) apunta a `BETTER_AUTH_URL` y reescribe el `Origin`, pero **solo** si es el del propio servidor de Vite (puerto 5173, `strictPort`). Un `Origin` de otro sitio llega intacto y sigue siendo rechazado.
+- **Pendiente:** la API sigue respondiendo 422 `USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL` a un registro duplicado. La web no lo revela, pero la API sí. Ocultarlo del todo requiere la verificación de email (US-02.1.2), que necesita un servicio de correo.
+
 ## Probar el flujo en local
 
 ```bash

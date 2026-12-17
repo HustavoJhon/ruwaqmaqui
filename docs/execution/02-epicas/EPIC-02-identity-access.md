@@ -10,9 +10,11 @@
 ### FEAT-02.1 · Registro y autenticación
 
 #### US-02.1.1 · Registro de cuenta
+
 Como visitante, quiero registrarme con email y contraseña, para crear una cuenta en la plataforma.
 
 **Criterios de aceptación**
+
 - Given un email no registrado, when completo el registro con contraseña válida, then se crea la cuenta y recibo un correo de verificación.
 - Given un email ya registrado, when intento registrarme con él, then recibo un mensaje de error claro sin revelar si la cuenta existe por motivos de seguridad.
 
@@ -20,9 +22,11 @@ Como visitante, quiero registrarme con email y contraseña, para crear una cuent
 **Trazabilidad:** `DOM §05(Fase 1)` `BIZ §doc4`
 
 #### US-02.1.2 · Verificación de email
+
 Como usuario registrado, quiero verificar mi email, para activar completamente mi cuenta.
 
 **Criterios de aceptación**
+
 - Given un correo de verificación válido y no expirado, when hago clic en el enlace, then mi cuenta queda marcada como `email_verified`.
 - Given un enlace expirado, when intento usarlo, then puedo solicitar el reenvío del correo.
 
@@ -30,9 +34,11 @@ Como usuario registrado, quiero verificar mi email, para activar completamente m
 **Trazabilidad:** `DOM §05(Fase 1)`
 
 #### US-02.1.3 · Inicio de sesión seguro
+
 Como usuario, quiero iniciar sesión y mantenerla activa de forma segura, para no tener que autenticarme en cada visita.
 
 **Criterios de aceptación**
+
 - Given credenciales válidas, when inicio sesión, then recibo una cookie de sesión `httpOnly`, `secure` y con `sameSite` configurado explícitamente.
 - Given una sesión expirada, when hago una petición autenticada, then se me solicita iniciar sesión de nuevo sin exponer datos protegidos.
 
@@ -42,9 +48,11 @@ Como usuario, quiero iniciar sesión y mantenerla activa de forma segura, para n
 ### FEAT-02.2 · Seguridad base de la API
 
 #### US-02.2.1 · CORS restringido por entorno
+
 Como equipo técnico, quiero CORS restringido a los orígenes conocidos de cada entorno, para eliminar el riesgo de configuración abierta detectado en la auditoría original del proyecto.
 
 **Criterios de aceptación**
+
 - Given una petición desde un origen no autorizado, when llega a `/api/**`, then es rechazada por la política CORS.
 - Given una petición desde `apps/web` o `apps/site` en su entorno correspondiente, when llega a `/api/**`, then es aceptada.
 
@@ -52,9 +60,11 @@ Como equipo técnico, quiero CORS restringido a los orígenes conocidos de cada 
 **Trazabilidad:** `ARQ §09` `ARQ §14(ítem crítico)`
 
 #### US-02.2.2 · Secreto de sesión gestionado
+
 Como equipo técnico, quiero que el secreto de firma de sesión se gestione vía variables de entorno seguras por entorno, para que no dependa de un valor por defecto inseguro.
 
 **Criterios de aceptación**
+
 - Given el servidor en cualquier entorno, when arranca sin el secreto definido, then falla explícitamente en vez de usar un valor por defecto silencioso.
 - Given entornos distintos (dev/staging/producción), when se inspeccionan sus secretos, then son valores distintos y ninguno está en el repositorio.
 
@@ -74,3 +84,10 @@ Como equipo técnico, quiero que el secreto de firma de sesión se gestione vía
 - [ ] Enlace de verificación expirado no permite activar la cuenta
 - [ ] Petición CORS desde un origen no listado es rechazada (prueba manual con `curl -H Origin`)
 - [ ] Servidor rechaza arrancar si falta el secreto de sesión (prueba negativa deliberada)
+
+## Estado de implementación
+
+- **2026-12-17 ([sesión 038](../../development/sessions/2026-12-17-session-038.md)):** la web ya registra, inicia y cierra sesión contra Better Auth (`/register`, `/login`, `/account` y la navegación según la sesión). Comprobado en Chromium headless: la cookie de sesión es `HttpOnly` y `SameSite=Lax`; `Secure` solo con una `BETTER_AUTH_URL` `https://`, todavía no verificada en un entorno real. Siguen pendientes:
+  - el correo y la verificación de email (US-02.1.1 AC1 y US-02.1.2), que necesitan un servicio de correo;
+  - CORS restringido por entorno (US-02.2.1), porque `apps/api` aún usa `cors()` abierto;
+  - que la API no revele si un email existe en el registro.
