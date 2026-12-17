@@ -123,7 +123,7 @@ Cada bloque tiene su propio gate (marcado arriba con **Gate**) — ninguno es op
 - [ ] Monorepo con Turborepo funcional; `turbo run build` reconstruye solo lo afectado por un cambio de prueba
 - [ ] Estructura física completa creada exactamente como en `docs/architecture/01-repositorio/estructura-fisica.md` (13 módulos de Fase 0-1 + 9 packages + 3 apps)
 - [ ] Código existente reubicado sin pérdida de funcionalidad (T05-T07 verificados)
-- [ ] PostgreSQL gestionado provisionado en al menos un entorno no local (T11, aunque no bloquee el resto)
+- [ ] PostgreSQL gestionado provisionado en al menos un entorno no local (T11, aunque no bloquee el resto) *(2026-12-17: D7.1–D7.8 aprobadas: Neon, `aws-sa-east-1` provisional y solo staging ([ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) «Resolución de D7», [sesión 034](../../development/sessions/2026-12-17-session-034.md)). Sin provisionar: falta que el propietario cree la cuenta y la instancia, y verificarla)*
 - [x] Esquema de Drizzle migrado a dialecto `postgres`, con migraciones versionadas en el repositorio *(T12/T13; confirmado por el gate T18, 2026-12-13: `db:generate`, `db:migrate` (×2), `db:studio` y `db:push` (desechable) contra PostgreSQL 18.7, [sesión 023](../../development/sessions/2026-12-13-session-023.md))*
 - [x] Conexión de `packages/db` usando el driver de Postgres, sin referencias residuales a `bun:sqlite` *(T15, 2026-12-13, [sesión 019](../../development/sessions/2026-12-13-session-019.md))*
 - [x] Convención ULID/UUIDv7 documentada y lista para aplicarse a toda tabla nueva desde EPIC-02 en adelante *(T16, 2026-12-13: `generateId()` UUIDv7 en `packages/core`, [DEC-001](../../development/decisions/DEC-LOG.md), `RUNBOOKS/database.md`)*

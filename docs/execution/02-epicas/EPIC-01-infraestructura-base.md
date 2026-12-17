@@ -81,8 +81,8 @@ Como equipo técnico, quiero logs estructurados y un endpoint `/health` por serv
 ## Checklist técnico (EPIC-01)
 
 - [ ] Monorepo con Turborepo funcional, build incremental verificado
-- [ ] PostgreSQL gestionado provisionado en al menos un entorno (dev/staging)
-- [ ] Migraciones de Drizzle aplicadas y versionadas en `packages/db/migrations/` (ADR-0006 D3; la carpeta raíz `drizzle/` se retiró en T13). *2026-12-13: aplicadas y verificadas en PostgreSQL 18 local y desechable (T14a); falta aplicarlas en un entorno dev/staging (T11, aplazada)*
+- [ ] PostgreSQL gestionado provisionado en al menos un entorno (dev/staging) *(2026-12-17: D7.1–D7.8 aprobadas: Neon, `aws-sa-east-1` provisional y solo staging ([ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) «Resolución de D7», [sesión 034](../../development/sessions/2026-12-17-session-034.md)). Sin provisionar: falta que el propietario cree la cuenta y la instancia, y verificarla)*
+- [ ] Migraciones de Drizzle aplicadas y versionadas en `packages/db/migrations/` (ADR-0006 D3; la carpeta raíz `drizzle/` se retiró en T13). *2026-12-13: aplicadas y verificadas en PostgreSQL 18 local y desechable (T14a); falta aplicarlas en un entorno dev/staging (T11, aplazada)* *(2026-12-17: D7 aprobada; T11 sigue sin provisionar)*
 - [ ] Pipeline de CI verde en la rama principal
 - [ ] Hooks de pre-commit probados por al menos dos desarrolladores distintos
 - [x] Variables de entorno documentadas con esquema tipado (Zod), sin secretos en el repositorio *(T17, 2026-12-13: `packages/config/src/env.ts` + `.env.example`; ver `RUNBOOKS/configuration.md`)*

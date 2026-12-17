@@ -4,6 +4,8 @@
 
 > **Actualización 2026-12-05:** el product owner aprobó D1–D8 tal como se recomiendan en §6, con D7 **aplazada** (no rechazada). Quedan registradas en [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) §Resolución y en las Task Specs afectadas. El resto de este documento se conserva como la auditoría original.
 
+> **Actualización 2026-12-17:** D7 se resolvió con la aprobación de D7.1–D7.8 (Neon, `aws-sa-east-1` provisional, solo staging): ver [ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md) «Resolución de D7». T11 sigue sin provisionar.
+
 ## 1. Estado real (verificado)
 
 | Pieza                  | Estado                                                                                                                                                                                                                         |
