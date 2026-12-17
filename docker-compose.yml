@@ -1,14 +1,31 @@
+# Ejecución local de la imagen de producción (Dockerfile): apps/api con NODE_ENV=production, que sirve
+# también la web compilada. No es el entorno de desarrollo (bun run dev + compose.dev.yml) ni un despliegue.
+#
+# PostgreSQL es externo a este archivo: en un entorno real será el gestionado (T11). Para probar la
+# imagen en local se combina con la base desechable de compose.dev.yml (ver RUNBOOKS/docker.md).
+#
+# Sin credenciales versionadas: las tres variables obligatorias salen del shell o de un archivo de
+# entorno fuera de Git (--env-file). Si falta alguna, Compose no arranca.
 services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - "${RUWAQMAQUI_APP_PORT:-3000}:3000"
     environment:
-      - DATABASE_URL=/data/sqlite.db
-      - NODE_ENV=production
-    volumes:
-      - data:/data
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: ${DATABASE_URL:?Define DATABASE_URL (PostgreSQL accesible desde el contenedor)}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Define BETTER_AUTH_SECRET (openssl rand -hex 32)}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Define BETTER_AUTH_URL (URL pública de la API)}
+    # /health hace select 1 contra PostgreSQL (T23): el contenedor solo está sano si la base responde.
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "const r = await fetch('http://127.0.0.1:3000/health'); process.exit(r.ok ? 0 : 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
-
-volumes:
-  data:
