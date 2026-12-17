@@ -1,0 +1,47 @@
+// Esquema PostgreSQL del módulo craft-taxonomy (EPIC-04, US-04.1.1). Propiedad de modules/craft-taxonomy:
+// ningún otro módulo lo consulta directamente, solo a través del contrato público del módulo
+// (docs/architecture/04-contratos/craft-taxonomy.md).
+//
+// - IDs UUIDv7 estables de por vida (T16, contrato): las referencias desde otros módulos van por ID,
+//   nunca por texto. Un término no se borra ni se reutiliza: se retira con `deleted_at`.
+// - `locale` (BCP 47) guarda el idioma original del texto público (ADR-0004).
+// - Una técnica siempre pertenece a un oficio (FK sin cascada: no se puede borrar un oficio con técnicas).
+import { pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+const deletedAt = () => timestamp("deleted_at", { withTimezone: true });
+
+export const craftTerms = pgTable("craft_terms", {
+  id: uuid("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  locale: text("locale").notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+  deletedAt: deletedAt(),
+});
+
+export const techniqueTerms = pgTable(
+  "technique_terms",
+  {
+    id: uuid("id").primaryKey(),
+    craftId: uuid("craft_id")
+      .notNull()
+      .references(() => craftTerms.id, { onDelete: "restrict" }),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
+    locale: text("locale").notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  // El índice de esta restricción también sirve para listar las técnicas de un oficio (craft_id primero).
+  (table) => [unique("technique_terms_craft_id_slug_unique").on(table.craftId, table.slug)],
+);

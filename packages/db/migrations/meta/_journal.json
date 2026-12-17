@@ -8,6 +8,13 @@
       "when": 1797213538096,
       "tag": "0000_outstanding_otto_octavius",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797486557520,
+      "tag": "0001_craft_taxonomy",
+      "breakpoints": true
     }
   ]
 }

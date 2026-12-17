@@ -1,5 +1,5 @@
 // T14a (ADR-0006 D2/D8): la migración versionada, aplicada con `bun run db:migrate`, deja en PostgreSQL
-// exactamente el esquema de identity.ts.
+// exactamente el esquema de identity.ts y, desde EPIC-04, el de craft-taxonomy.ts.
 //
 // Pruebas de integración: se omiten si no hay TEST_DATABASE_URL. Solo aceptan una base local
 // (localhost, 127.0.0.1 o ::1) y nunca leen DATABASE_URL. La base debe estar migrada antes de ejecutarlas.
@@ -12,14 +12,20 @@ import { is, SQL } from "drizzle-orm";
 import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
 import postgres from "postgres";
 import { testDatabaseUrl } from "../testing";
+import * as taxonomy from "./craft-taxonomy";
 import * as schema from "./identity";
 
 const url = testDatabaseUrl();
 
 const migrationsDir = path.join(import.meta.dir, "../migrations");
-const configs = [schema.users, schema.sessions, schema.accounts, schema.verifications].map(
-  (t: PgTable) => getTableConfig(t),
-);
+const configs = [
+  schema.users,
+  schema.sessions,
+  schema.accounts,
+  schema.verifications,
+  taxonomy.craftTerms,
+  taxonomy.techniqueTerms,
+].map((t: PgTable) => getTableConfig(t));
 
 // Clave ordenable de una fila de las consultas al catálogo.
 const sorted = (rows: string[]) => [...rows].sort();
@@ -31,7 +37,7 @@ const expectedDefault = (value: unknown): string | null => {
   return String(value);
 };
 
-describe.skipIf(!url)("migración de identity aplicada en PostgreSQL", () => {
+describe.skipIf(!url)("migraciones aplicadas en PostgreSQL", () => {
   const sql = postgres(url ?? "", { max: 1, onnotice: () => {} });
 
   afterAll(() => sql.end());
@@ -85,6 +91,9 @@ describe.skipIf(!url)("migración de identity aplicada en PostgreSQL", () => {
         const expected = [
           ...config.columns.filter((c) => c.primary).map((c) => `PRIMARY KEY (${c.name})`),
           ...config.columns.filter((c) => c.isUnique).map((c) => `UNIQUE (${c.name})`),
+          ...config.uniqueConstraints.map(
+            (u) => `UNIQUE (${u.columns.map((c) => c.name).join(", ")})`,
+          ),
           ...config.foreignKeys.map((fk) => {
             const ref = fk.reference();
             const cols = ref.columns.map((c) => c.name).join(", ");
@@ -103,6 +112,7 @@ describe.skipIf(!url)("migración de identity aplicada en PostgreSQL", () => {
         const implicit = new Set([
           `${config.name}_pkey`,
           ...config.columns.filter((c) => c.isUnique).map((c) => c.uniqueName),
+          ...config.uniqueConstraints.map((u) => u.getName()),
         ]);
         const actual = rows.filter((r) => !implicit.has(r.name)).map((r) => r.def);
         const expected = config.indexes.map((i) => {
