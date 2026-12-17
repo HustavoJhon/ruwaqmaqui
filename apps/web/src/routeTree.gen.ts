@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CraftsIndexRouteImport } from './routes/crafts.index'
+import { Route as CraftsCraftIdRouteImport } from './routes/crafts.$craftId'
 
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
@@ -28,35 +30,54 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CraftsIndexRoute = CraftsIndexRouteImport.update({
+  id: '/crafts/',
+  path: '/crafts/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CraftsCraftIdRoute = CraftsCraftIdRouteImport.update({
+  id: '/crafts/$craftId',
+  path: '/crafts/$craftId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/crafts/$craftId': typeof CraftsCraftIdRoute
+  '/crafts/': typeof CraftsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/crafts/$craftId': typeof CraftsCraftIdRoute
+  '/crafts': typeof CraftsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/crafts/$craftId': typeof CraftsCraftIdRoute
+  '/crafts/': typeof CraftsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register'
+  fullPaths: '/' | '/login' | '/register' | '/crafts/$craftId' | '/crafts/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/register'
-  id: '__root__' | '/' | '/login' | '/register'
+  to: '/' | '/login' | '/register' | '/crafts/$craftId' | '/crafts'
+  id:
+    '__root__' | '/' | '/login' | '/register' | '/crafts/$craftId' | '/crafts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  CraftsCraftIdRoute: typeof CraftsCraftIdRoute
+  CraftsIndexRoute: typeof CraftsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +103,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/crafts/': {
+      id: '/crafts/'
+      path: '/crafts'
+      fullPath: '/crafts/'
+      preLoaderRoute: typeof CraftsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crafts/$craftId': {
+      id: '/crafts/$craftId'
+      path: '/crafts/$craftId'
+      fullPath: '/crafts/$craftId'
+      preLoaderRoute: typeof CraftsCraftIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +124,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  CraftsCraftIdRoute: CraftsCraftIdRoute,
+  CraftsIndexRoute: CraftsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

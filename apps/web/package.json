@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
+    "test": "bun test",
     "gen:routes": "tsr generate",
     "lint": "oxlint -c ../../oxlint.json --deny-warnings --no-error-on-unmatched-pattern ."
+  },
+  "dependencies": {
+    "@ruwaqmaqui/craft-taxonomy": "workspace:*"
   }
 }

@@ -51,6 +51,9 @@
     "apps/web": {
       "name": "@ruwaqmaqui/web",
       "version": "0.0.0",
+      "dependencies": {
+        "@ruwaqmaqui/craft-taxonomy": "workspace:*",
+      },
     },
     "modules/administration": {
       "name": "@ruwaqmaqui/administration",
