@@ -33,6 +33,7 @@ bun run format:fix     # Oxfmt write
 bun run typecheck      # tsc --noEmit
 bun run db:generate    # generate PostgreSQL migrations in packages/db/migrations
 bun run db:migrate     # apply pending migrations (requires DATABASE_URL)
+bun run db:seed        # load craft taxonomy seed data, idempotent (requires DATABASE_URL)
 bun run db:push        # push schema directly (disposable databases only)
 bun run db:studio      # Drizzle Studio (web UI)
 bun run gen:routes     # regenerate TanStack route tree

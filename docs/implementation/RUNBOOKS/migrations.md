@@ -25,18 +25,18 @@ Una segunda ejecución sin migraciones nuevas no aplica nada. Todas las migracio
 `drizzle-kit` 0.31.10 (y 0.31.11, comprobado) descarta el error de `migrate` y sale con código 1 mostrando solo `applying migrations...`. Desde T18 hay dos correcciones mínimas; Drizzle Kit sigue siendo quien aplica las migraciones:
 
 - **Parche** `patches/drizzle-kit@0.31.10.patch` (`patchedDependencies` en `package.json`, aplicado por `bun install`). Solo cambia `MigrateProgress.render`, que ahora imprime `migrations failed:` con el mensaje, el código y la causa. Las credenciales de cualquier URL se ocultan con `//***@`. El código de salida sigue siendo 1.
-- **`drizzle.config.ts`** valida `DATABASE_URL`, si está definida, con la regla de T17 (`postgresUrlCheck`). Si la URL está mal formada, drizzle-kit ya no imprime la URL con la contraseña en el *stack*, y `mysql://` se rechaza en lugar de que postgres.js conecte igualmente.
+- **`drizzle.config.ts`** valida `DATABASE_URL`, si está definida, con la regla de T17 (`postgresUrlCheck`). Si la URL está mal formada, drizzle-kit ya no imprime la URL con la contraseña en el _stack_, y `mysql://` se rechaza en lugar de que postgres.js conecte igualmente.
 
-| Situación | Salida (exit 1 salvo indicación) |
-|---|---|
-| Sin `DATABASE_URL` | `Either connection "url" or "host", "database" are required` |
-| URL mal formada | `DATABASE_URL no es una URL válida: …` |
-| `mysql://`, `http://`… | `DATABASE_URL debe usar postgres:// o postgresql://.` |
-| Puerto cerrado | `migrations failed: … cause: connect ECONNREFUSED 127.0.0.1:1 (ECONNREFUSED)` |
-| Credenciales incorrectas | `… cause: password authentication failed for user "…" (28P01)` |
-| Base inexistente | `… cause: database "…" does not exist (3D000)` |
+| Situación                  | Salida (exit 1 salvo indicación)                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Sin `DATABASE_URL`         | `Either connection "url" or "host", "database" are required`                                            |
+| URL mal formada            | `DATABASE_URL no es una URL válida: …`                                                                  |
+| `mysql://`, `http://`…     | `DATABASE_URL debe usar postgres:// o postgresql://.`                                                   |
+| Puerto cerrado             | `migrations failed: … cause: connect ECONNREFUSED 127.0.0.1:1 (ECONNREFUSED)`                           |
+| Credenciales incorrectas   | `… cause: password authentication failed for user "…" (28P01)`                                          |
+| Base inexistente           | `… cause: database "…" does not exist (3D000)`                                                          |
 | Error SQL en una migración | `migrations failed: Failed query: <sentencia> … cause: <error> (<código>)`. Nada aplicado ni registrado |
-| Pendientes / ya aplicadas | exit 0, `migrations applied successfully!` (la segunda vez no aplica nada) |
+| Pendientes / ya aplicadas  | exit 0, `migrations applied successfully!` (la segunda vez no aplica nada)                              |
 
 `packages/db/src/migrate-cli.test.ts` lo comprueba con el script real: las cuatro primeras situaciones sin infraestructura y el resto con `TEST_DATABASE_URL`.
 
@@ -57,6 +57,7 @@ docker compose -f compose.dev.yml down -v           # elimina contenedor y volum
 ### Pruebas de integración de la migración
 
 `packages/db/schema/identity.migration.test.ts` compara la base migrada con `identity.ts`:
+
 - el registro en `__drizzle_migrations` (hash de cada archivo);
 - las tablas, columnas, tipos, `NOT NULL` y valores por defecto;
 - la PK, los UNIQUE, las FK con `ON DELETE` y los índices;
@@ -69,6 +70,7 @@ TEST_DATABASE_URL="$DATABASE_URL" bun --cwd=packages/db test
 ```
 
 Desde T15 hay dos suites de integración más, con la misma protección (helper `packages/db/testing.ts`):
+
 - `packages/db/src/index.test.ts`: conexión del runtime, consulta y cierre del pool;
 - `packages/auth/src/auth.test.ts`: adaptador `pg` de Better Auth sobre las cuatro tablas. Borra sus filas al terminar.
 
@@ -143,5 +145,22 @@ Los archivos de migración usan la convención automática de `drizzle-kit gener
 Cada módulo con datos iniciales necesarios (ej. `craft-taxonomy`) mantiene su script en `scripts/seed/<módulo>.ts`, versionado y reproducible.
 
 ## Referencias
+
 - `docs/architecture/09-migraciones/estrategia-migraciones.md`
 - `RUNBOOKS/rollback.md` (qué hacer si una migración ya aplicada causa un problema)
+
+## Datos semilla (`db:seed`)
+
+```bash
+DATABASE_URL=postgres://… bun run db:seed
+```
+
+Carga el vocabulario inicial de `modules/craft-taxonomy` (oficios y técnicas de `infrastructure/seed-data.ts`) sobre una base **ya migrada**. Es la única vía prevista para cargarlo: no se insertan términos a mano en ninguna base (EPIC-04).
+
+- **Idempotente:** inserta los términos que faltan y actualiza solo los que cambiaron en `seed-data.ts`. Repetirlo sin cambios informa `0 filas insertadas o actualizadas`.
+- **No borra ni reactiva:** quitar un término de `seed-data.ts` no lo elimina de la base, y un término retirado (`deleted_at`) sigue retirado.
+- **IDs fijos:** cada término conserva su ID de por vida. Para corregir un nombre se edita el texto, nunca el ID. Para añadir un término se usa un ID nuevo de `generateId()`.
+- **Todo o nada:** valida todos los términos antes de escribir y lo escribe todo en una transacción.
+- **Errores:** sin `DATABASE_URL`, o con un fallo de conexión o de credenciales, termina con código 1 y un mensaje con el código SQLSTATE, sin mostrar la URL.
+
+Las pruebas de integración no dependen de la semilla: crean sus propios términos y los revierten o borran al terminar.
