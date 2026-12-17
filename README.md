@@ -50,11 +50,14 @@ NODE_ENV=development
 
 ## Docker
 
+The `Dockerfile` builds the production image of `apps/api` (`bun apps/api/src/main.ts`, which also serves the compiled web). `docker-compose.yml` runs that image against an external PostgreSQL; it has no database service and no credentials:
+
 ```bash
+export DATABASE_URL=... BETTER_AUTH_SECRET=... BETTER_AUTH_URL=...   # never in versioned files
 docker compose up --build
 ```
 
-> `docker-compose.yml` still sets `DATABASE_URL=/data/sqlite.db` and its `Dockerfile` points to a file that no longer exists: it does not run since T15. Fixing it is out of scope for the PostgreSQL block.
+To try it locally with the disposable database of `compose.dev.yml`, see [`docs/implementation/RUNBOOKS/docker.md`](docs/implementation/RUNBOOKS/docker.md).
 
 ## Project structure
 

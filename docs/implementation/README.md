@@ -38,6 +38,7 @@ docs/implementation/
 │   ├── database.md
 │   ├── authentication.md
 │   ├── migrations.md
+│   ├── docker.md
 │   ├── deploy-staging.md
 │   ├── rollback.md
 │   └── troubleshooting.md
