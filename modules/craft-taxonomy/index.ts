@@ -1,3 +1,7 @@
-// Punto de entrada público del módulo.
-// Sin lógica todavía — se completa a partir de EPIC-02 (docs/execution/09-task-specifications/).
-export {};
+// Contrato público de modules/craft-taxonomy (docs/architecture/04-contratos/craft-taxonomy.md).
+// Solo se exporta lo que el contrato declara; domain/, application/ e infrastructure/ no se exportan.
+// Pendiente del contrato: los Commands registerCraftTerm (requiere el rol Administrador, EPIC-06) y
+// reportMissingCraft (US-04.1.2), y el evento TécnicaRegistrada.
+export { createCraftTaxonomyModule, type CraftTaxonomyModule } from "./module";
+export type { CraftTermView, TechniqueTermView } from "./application/queries";
+export type { CraftTaxonomyRouter } from "./presentation/router";
