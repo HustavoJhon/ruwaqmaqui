@@ -5,8 +5,8 @@ Problemas conocidos y su solución directa. Si el problema que tienes no está a
 ## "CORS bloqueado" en desarrollo
 
 **Síntoma:** el cliente (`apps/web`) no puede llamar a `apps/api`.
-**Causa probable:** el origen de desarrollo no está en la lista explícita de CORS (`docs/architecture/03-dependencias/`, corrección de seguridad ya aplicada — nunca `cors()` sin argumentos).
-**Solución:** confirmar que `apps/web` corre en el puerto/origen exacto que la configuración de CORS de `apps/api` espera para el entorno `development`.
+**Causa probable:** la web está llamando a la API desde otro origen. Hoy CORS **no está configurado**: el middleware `cors()` de `apps/api` no se ejecuta, y la lista explícita de orígenes es trabajo de EPIC-02, US-02.2.1 ([ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md)).
+**Solución:** llamar siempre desde el mismo origen. En desarrollo, por rutas relativas `/api/...` a través del proxy de Vite; en producción, la API sirve la web. No actives `cors()` sin una lista de orígenes.
 
 ## El proxy de Vite no encuentra `/api`
 
@@ -16,7 +16,7 @@ Problemas conocidos y su solución directa. Si el problema que tienes no está a
 
 ## Una migración falla por tipo de columna incompatible
 
-**Síntoma:** `drizzle-kit generate` o `db:push` fallan o generan SQL inesperado.
+**Síntoma:** `bun run db:generate` genera SQL inesperado o `bun run db:migrate` falla al aplicarlo.
 **Causa probable:** un tipo de columna pensado para SQLite (ej. `integer` con `mode: boolean`) sin su equivalente correcto en PostgreSQL.
 **Solución:** revisar el tipo de columna en el esquema TypeScript contra el tipo nativo de Postgres esperado — ver `docs/execution/09-task-specifications/T12-drizzle-postgres.md` como referencia del caso ya resuelto una vez.
 
