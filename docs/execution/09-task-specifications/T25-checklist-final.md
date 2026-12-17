@@ -1,5 +1,39 @@
 # T25 · Ejecutar el checklist técnico y QA final de EPIC-01
 
+## Preparación (2026-12-16, [sesión 033](../../development/sessions/2026-12-16-session-033.md))
+
+**Estado: T25 sigue bloqueada y sin aprobar.** Se adelantaron los defectos de Docker, que no dependen de T11. No se verificó ningún AC.
+
+**Defectos corregidos (comprobados en `dev`, `a735658`):**
+
+- La imagen **no se construía**: `bun install` fallaba porque no se copiaban `patches/` ni los `package.json` de los workspaces. Aunque se hubiera construido, el runner copiaba `/app/dist`, que no existe (la web se compila en `apps/web/dist/client`), y el `CMD` ejecutaba `src/server/index.ts`, que no existe desde T05. Ahora el `Dockerfile` arranca `bun apps/api/src/main.ts`, el mismo punto de entrada que `bun run start`.
+- `.dockerignore` solo excluía el `node_modules` de la raíz. Con el linker aislado de Bun, cada workspace tiene el suyo.
+- `docker-compose.yml` usaba `DATABASE_URL=/data/sqlite.db` y un volumen para SQLite, y no definía `BETTER_AUTH_SECRET` ni `BETTER_AUTH_URL`, así que la API no podía arrancar. Ahora exige las tres variables desde el entorno, sin valores versionados, y tiene un `healthcheck` sobre `/health`. No tiene servicio de base de datos: en un entorno real, PostgreSQL es externo (T11).
+- `bootstrap-project.md` y `troubleshooting.md` decían `docker compose up -d postgres`, un servicio que nunca existió en `docker-compose.yml`. Ahora apuntan a `compose.dev.yml`.
+
+**Validado en un entorno desechable** (imagen + PostgreSQL 18.7 de `compose.dev.yml`, credenciales aleatorias solo en el shell):
+
+- build correcto;
+- contenedor `healthy`;
+- `/health` → 200 con la base y 503 con la base caída (contenedor `unhealthy`, sin reinicio), y otra vez 200 al restaurarla;
+- web servida en `/`;
+- registro, login y sesión contra PostgreSQL;
+- `SIGTERM` → código 0 y 0 conexiones abiertas;
+- sesión y usuario persisten tras recrear la app y tras `down`/`up`;
+- logs en JSON sin contraseña, secreto, email ni token.
+
+Detalle en `RUNBOOKS/docker.md` y en la sesión 033.
+
+**Sigue pendiente para T25:**
+
+- los cinco AC y los 18 ítems de los checklists;
+- la validación de extremo a extremo desde un clon limpio (AC1), en la que hay que revisar también el resto de `bootstrap-project.md`: el paso 3 solo menciona `DATABASE_URL`, `PORT` y `NODE_ENV`, y el 5 usa `db:push` en lugar de `db:migrate`;
+- `/health` desde otra máquina;
+- la revisión manual de credenciales;
+- todo lo que dependa de T11.
+
+**Hallazgo nuevo, fuera de Docker:** en producción Better Auth avisa de que no puede determinar la IP del cliente para el límite de peticiones y usa un contador compartido por ruta. Detrás de un proxy hay que configurar `advanced.ipAddress`. Corresponde a la decisión de hosting de la API, no a esta preparación.
+
 ## Objetivo
 Ejecutar íntegramente el Checklist técnico (§5) y el Checklist QA (§6) del Implementation Plan de EPIC-01 como validación final consolidada, antes de marcar la épica como Implementada (T26).
 
