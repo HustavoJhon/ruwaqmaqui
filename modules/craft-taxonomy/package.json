@@ -2,9 +2,16 @@
   "name": "@ruwaqmaqui/craft-taxonomy",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "main": "./index.ts",
   "types": "./index.ts",
   "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
     "lint": "oxlint -c ../../oxlint.json --deny-warnings --no-error-on-unmatched-pattern ."
+  },
+  "dependencies": {
+    "@ruwaqmaqui/core": "workspace:*",
+    "@ruwaqmaqui/db": "workspace:*"
   }
 }

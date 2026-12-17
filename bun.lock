@@ -73,6 +73,10 @@
     "modules/craft-taxonomy": {
       "name": "@ruwaqmaqui/craft-taxonomy",
       "version": "0.0.0",
+      "dependencies": {
+        "@ruwaqmaqui/core": "workspace:*",
+        "@ruwaqmaqui/db": "workspace:*",
+      },
     },
     "modules/identity": {
       "name": "@ruwaqmaqui/identity",
