@@ -24,7 +24,7 @@ Problemas conocidos y su solución directa. Si el problema que tienes no está a
 
 **Síntoma:** pruebas de `infrastructure/` fallan con error de conexión.
 **Causa probable:** el contenedor de PostgreSQL local no está corriendo, o el servicio de PostgreSQL en CI no tiene healthcheck configurado.
-**Solución local:** `docker compose up -d postgres`. **Solución en CI:** ver `docs/execution/09-task-specifications/T20-postgres-en-ci.md` (el servicio debe tener healthcheck antes de que las pruebas arranquen).
+**Solución local:** `docker compose -f compose.dev.yml up -d --wait` (con `POSTGRES_PASSWORD` exportada; ver `RUNBOOKS/migrations.md`). **Solución en CI:** ver `docs/execution/09-task-specifications/T20-postgres-en-ci.md` (el servicio debe tener healthcheck antes de que las pruebas arranquen).
 
 ## Un import viola el lint de fronteras entre módulos
 

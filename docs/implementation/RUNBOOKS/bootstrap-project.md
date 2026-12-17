@@ -26,9 +26,10 @@ Levantar el proyecto completo desde cero en una máquina nueva. Versión operati
    # editar .env: DATABASE_URL, PORT, NODE_ENV
    ```
 
-4. Levantar PostgreSQL local.
+4. Levantar PostgreSQL local y desechable (`compose.dev.yml`; `docker-compose.yml` no tiene base de datos, ver `RUNBOOKS/docker.md`).
    ```bash
-   docker compose up -d postgres
+   export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+   docker compose -f compose.dev.yml up -d --wait
    ```
 
 5. Aplicar las migraciones.
