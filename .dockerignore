@@ -1,5 +1,11 @@
-node_modules
-dist
+# Dependencias y salidas de build: se generan dentro de la imagen. Con el linker aislado de Bun,
+# cada workspace tiene su propio node_modules, de ahí el patrón recursivo.
+**/node_modules
+**/dist
+**/.turbo
 .git
-*.db
+# Variables de entorno locales: nunca entran en la imagen.
 .env
+.env.*
+!.env.example
+*.db
