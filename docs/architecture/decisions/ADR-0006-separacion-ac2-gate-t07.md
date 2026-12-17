@@ -1,6 +1,6 @@
 # ADR-0006 · Separar el AC2 del gate T07 y dejar el flujo de autenticación como trabajo pendiente
 
-**Estado:** Separación de AC2: Aceptada · T07a: Aceptada y ejecutada · Enmiendas a T12/T14: Aceptadas con modificaciones (2026-12-05, ver «Resolución») · CORS a EPIC-02 y Task Spec de autenticación de EPIC-02: Propuestas
+**Estado:** Separación de AC2: Aceptada · T07a: Aceptada y ejecutada · Enmiendas a T12/T14: Aceptadas con modificaciones (2026-12-05, ver «Resolución») · D7 (PostgreSQL gestionado de T11): Aceptada el 2026-12-17 (D7.1–D7.8, ver «Resolución de D7»), provisión pendiente · CORS a EPIC-02 y Task Spec de autenticación de EPIC-02: Propuestas
 **Fecha:** 2026-12-05
 **Decisores:** Product owner (resolución de [Q-005](../../product/open-questions.md))
 **Sustituye / precisa a:** AC2 de [`T07-gate-dev-build.md`](../../execution/09-task-specifications/T07-gate-dev-build.md)
@@ -66,21 +66,54 @@ El texto actual de T07 **no permite** interpretarlo como solo transporte: exige 
 
 El product owner aprobó las decisiones D1–D8 de la auditoría [`EPIC-01-bloque-2-auditoria-postgresql.md`](../../execution/08-implementation-plans/EPIC-01-bloque-2-auditoria-postgresql.md). Las decisiones anteriores de este ADR no cambian.
 
-| #   | Decisión aprobada                                                                                                                                                                                                                | Aplicada en                      |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| D1  | **Enmienda a T12, con modificaciones:** esquema PostgreSQL compatible con la versión **instalada** de Better Auth, escrito a mano con `pg-core`, más una prueba automatizada que lo compara con `getAuthTables()`                | T12                              |
-| D2  | **Enmienda a T14, con modificaciones:** T14 se divide en **T14a** (aplicar la migración, antes de T15) y **T14b** (registro y login por HTTP sobre PostgreSQL, después de T15). Sin correo de verificación ni paridad con SQLite | T14, T15, T18                    |
-| D3  | Esquema en `packages/db/schema/identity.ts`; migraciones en `packages/db/migrations/`; la carpeta `drizzle/` se retira del árbol y su historial queda en Git                                                                     | T12, T13                         |
-| D4  | Driver `postgres` (postgres.js), declarado en `packages/db`                                                                                                                                                                      | T15 (y `drizzle-kit` desde T14a) |
-| D5  | Compose independiente con `postgres:18-alpine`; el `docker-compose.yml` existente no se modifica                                                                                                                                 | T14a                             |
-| D6  | Script `db:migrate` como mecanismo versionado para aplicar migraciones; `db:push` nunca con datos reales                                                                                                                         | T13, T18                         |
-| D7  | **Aplazada, no rechazada:** proveedor gestionado, región y cuenta de T11. No bloquea el desarrollo local                                                                                                                         | T11                              |
-| D8  | `bun test`. Las pruebas de integración se omiten en local si no hay URL de base de datos de prueba; CI debe exigirla y ejecutarlas todas                                                                                         | T12–T18, T20                     |
+| #   | Decisión aprobada                                                                                                                                                                                                                                                                             | Aplicada en                      |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| D1  | **Enmienda a T12, con modificaciones:** esquema PostgreSQL compatible con la versión **instalada** de Better Auth, escrito a mano con `pg-core`, más una prueba automatizada que lo compara con `getAuthTables()`                                                                             | T12                              |
+| D2  | **Enmienda a T14, con modificaciones:** T14 se divide en **T14a** (aplicar la migración, antes de T15) y **T14b** (registro y login por HTTP sobre PostgreSQL, después de T15). Sin correo de verificación ni paridad con SQLite                                                              | T14, T15, T18                    |
+| D3  | Esquema en `packages/db/schema/identity.ts`; migraciones en `packages/db/migrations/`; la carpeta `drizzle/` se retira del árbol y su historial queda en Git                                                                                                                                  | T12, T13                         |
+| D4  | Driver `postgres` (postgres.js), declarado en `packages/db`                                                                                                                                                                                                                                   | T15 (y `drizzle-kit` desde T14a) |
+| D5  | Compose independiente con `postgres:18-alpine`; el `docker-compose.yml` existente no se modifica. _(2026-12-16: `docker-compose.yml` se corrigió en la preparación de T25, [sesión 033](../../development/sessions/2026-12-16-session-033.md); `compose.dev.yml` sigue siendo la base local)_ | T14a                             |
+| D6  | Script `db:migrate` como mecanismo versionado para aplicar migraciones; `db:push` nunca con datos reales                                                                                                                                                                                      | T13, T18                         |
+| D7  | **Aplazada, no rechazada:** proveedor gestionado, región y cuenta de T11. No bloquea el desarrollo local. _(2026-12-17: resuelta, ver «Resolución de D7»)_                                                                                                                                    | T11                              |
+| D8  | `bun test`. Las pruebas de integración se omiten en local si no hay URL de base de datos de prueba; CI debe exigirla y ejecutarlas todas                                                                                                                                                      | T12–T18, T20                     |
 
 Siguen **propuestas**, sin aprobar: CORS en EPIC-02 (US-02.2.1) y la Task Spec de EPIC-02 para formularios, cliente de autenticación y pruebas de integración web.
+
+## Resolución de D7: PostgreSQL gestionado para T11 (2026-12-17)
+
+El product owner aprobó las decisiones D7.1–D7.8 de la [propuesta de T11](../../execution/08-implementation-plans/T11-propuesta-postgresql-gestionado.md) (§5), es decir, la vía A del §6. Registro: [sesión 034](../../development/sessions/2026-12-17-session-034.md). Las decisiones anteriores de este ADR no cambian.
+
+| #    | Decisión aprobada                                                                                                                                                                                                                                        | Aplicada en |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| D7.1 | **Proveedor:** Neon                                                                                                                                                                                                                                      | T11         |
+| D7.2 | **Región:** `aws-sa-east-1` (São Paulo), **provisional** hasta decidir el hosting de la API. La API y la base deben quedar en la misma región. En Neon la región de un proyecto no se cambia: si cambia, hace falta un proyecto nuevo y migrar los datos | T11         |
+| D7.3 | **Plan:** gratuito (Free) para staging. Plan de pago (Launch) **antes** de guardar datos reales                                                                                                                                                          | T11         |
+| D7.4 | **Titularidad:** cuenta propia del product owner u organizacional, con 2FA y un segundo administrador                                                                                                                                                    | T11         |
+| D7.5 | **Coste máximo:** 25 USD/mes                                                                                                                                                                                                                             | T11         |
+| D7.6 | **Backups**, la política propuesta. Staging: historial de restauración de 1 día y un snapshot manual antes de cada migración. Antes de producción: historial de 7 días, snapshots programados y un ensayo de restauración documentado                    | T11         |
+| D7.7 | **Secreto:** `DATABASE_URL` solo en variables de entorno o en gestores de secretos autorizados (configuración del hosting de la API; secreto de GitHub del entorno `staging` si hace falta). **Nunca** en archivos ni en Vercel                          | T11, T17    |
+| D7.8 | **Alcance:** solo staging. Producción queda fuera de T11                                                                                                                                                                                                 | T11         |
+
+**Precisiones al registrar:**
+
+- **D7.4** amplía la propuesta, que pedía una cuenta «no personal de quien desarrolla». Se registra el texto aprobado.
+- **D7.5** fija el tope en 25 USD/mes en cualquier plan. En Free el coste es 0.
+- **D7.6 en el plan Free:** según la propuesta, Free solo permite restaurar las últimas 6 h y tiene un snapshot manual **[V, 14/12/2026]**. El historial de 1 día exige Launch. Mientras staging siga en Free, el snapshot manual antes de cada migración es la única copia, y no se guardan datos que no se puedan perder (D7.3).
+
+**Aprobado no significa ejecutado.** T11 sigue abierta y sus AC sin cumplir. Queda pendiente, y es manual (lo hace el propietario de la cuenta; ningún agente crea cuentas ni maneja credenciales):
+
+1. crear la cuenta y el proyecto de Neon;
+2. provisionar PostgreSQL 18 en la región aprobada;
+3. obtener `DATABASE_URL` y guardarla fuera del repositorio;
+4. verificar la versión, TLS (`sslmode=require`) y las sentencias preparadas con la conexión directa;
+5. aplicar `db:migrate`;
+6. comprobar `/health` contra la instancia.
+
+T25 sigue bloqueada.
 
 ## Preguntas abiertas
 
 - ~~Aprobar T07a para ejecutarla.~~ Aprobada y ejecutada (sesión 008).
 - ~~Aprobar las enmiendas propuestas a T12 y T14 cuando se preparen esas tareas.~~ Resuelto el 2026-12-05 (ver «Resolución»).
+- ~~Decidir D7 (proveedor, región y cuenta de T11).~~ Resuelto el 2026-12-17 (ver «Resolución de D7»).
 - Aprobar CORS en EPIC-02 y la Task Spec de autenticación web de EPIC-02.
