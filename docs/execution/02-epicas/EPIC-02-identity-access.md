@@ -91,3 +91,8 @@ Como equipo técnico, quiero que el secreto de firma de sesión se gestione vía
   - el correo y la verificación de email (US-02.1.1 AC1 y US-02.1.2), que necesitan un servicio de correo;
   - CORS restringido por entorno (US-02.2.1), porque `apps/api` aún usa `cors()` abierto;
   - que la API no revele si un email existe en el registro.
+- **2026-12-20 ([sesión 039](../../development/sessions/2026-12-20-session-039.md)):** CORS restringido por entorno (US-02.2.1).
+  - Lista explícita de orígenes (`CORS_ALLOWED_ORIGINS`), sin comodines y solo `https://` en producción. En desarrollo se añaden los orígenes de Vite.
+  - Un origen desconocido recibe 403 antes de llegar a Better Auth, cuyos `trustedOrigins` usan la misma lista.
+  - Comprobado con pruebas HTTP con cabecera `Origin` contra la API real y Better Auth.
+  - La privacidad del registro queda pendiente de decisión: Better Auth solo oculta los duplicados si el registro deja de abrir sesión (`autoSignIn: false`) o con verificación de email.

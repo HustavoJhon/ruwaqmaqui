@@ -2,11 +2,15 @@
 
 Problemas conocidos y su solución directa. Si el problema que tienes no está aquí, resuélvelo y añádelo — este runbook crece con cada incidente real.
 
-## "CORS bloqueado" en desarrollo
+## "CORS bloqueado" o 403 `origin_not_allowed`
 
-**Síntoma:** el cliente (`apps/web`) no puede llamar a `apps/api`.
-**Causa probable:** la web está llamando a la API desde otro origen. Hoy CORS **no está configurado**: el middleware `cors()` de `apps/api` no se ejecuta, y la lista explícita de orígenes es trabajo de EPIC-02, US-02.2.1 ([ADR-0006](../../architecture/decisions/ADR-0006-separacion-ac2-gate-t07.md)).
-**Solución:** llamar siempre desde el mismo origen. En desarrollo, por rutas relativas `/api/...` a través del proxy de Vite; en producción, la API sirve la web. No actives `cors()` sin una lista de orígenes.
+**Síntoma:** el navegador bloquea la respuesta por CORS, o `/api/*` responde 403 `{"error":"origin_not_allowed"}`.
+**Causa probable:** la petición sale de un origen que no es de confianza. Desde US-02.2.1, `apps/api` solo acepta el origen de `BETTER_AUTH_URL`, los de `CORS_ALLOWED_ORIGINS` y, en `development`, los de Vite (`localhost:5173` y `127.0.0.1:5173`). Ver `RUNBOOKS/configuration.md`.
+**Solución:**
+
+- En desarrollo, usa la web de Vite (`bun run dev`) con `NODE_ENV=development`, o llama por rutas relativas `/api/...`.
+- Si la web vive en otro origen, añádelo a `CORS_ALLOWED_ORIGINS` exactamente (sin barra final; en producción, `https://`).
+- Nunca uses un comodín: el esquema lo rechaza.
 
 ## El proxy de Vite no encuentra `/api`
 
@@ -45,5 +49,6 @@ Problemas conocidos y su solución directa. Si el problema que tienes no está a
 **Solución:** `bun install` de nuevo; confirmar la existencia de `.husky/pre-commit`. Ver `docs/execution/09-task-specifications/T08-husky.md`.
 
 ## Referencias
+
 - `docs/execution/09-task-specifications/` (la mayoría de estos casos ya fueron resueltos una vez durante EPIC-01 — sus specs documentan la causa raíz original)
 - `RUNBOOKS/bootstrap-project.md`, `RUNBOOKS/database.md`

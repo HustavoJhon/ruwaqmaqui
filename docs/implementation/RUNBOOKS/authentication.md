@@ -13,7 +13,7 @@
 | `BETTER_AUTH_URL`    | URL pública del servidor. Define el origen de confianza (CSRF) y si las cookies llevan `Secure`             | `apps/api` no arranca. También si no es `http(s)://` o lleva credenciales. Resuelve el aviso `Base URL is not set` |
 
 - **Cookies** (por defecto, HTTP local): `better-auth.session_token` firmada, `HttpOnly; SameSite=Lax; Path=/; Max-Age=604800`. No lleva `Secure` porque la URL es `http://`; con una `BETTER_AUTH_URL` `https://` sí lo llevaría. El cierre de sesión la expira (`Max-Age=0`) y borra la fila de `sessions`.
-- **CSRF:** un `POST` con cookie de sesión y sin cabecera `Origin` recibe 403 `MISSING_OR_NULL_ORIGIN`. Con un `Origin` distinto de `BETTER_AUTH_URL`, 403 `INVALID_ORIGIN`. La web debe llamar desde el mismo origen (la API sirve la web en producción, o el proxy de Vite en desarrollo); no se toca CORS.
+- **CSRF:** un `POST` con cookie de sesión y sin cabecera `Origin` recibe 403 `MISSING_OR_NULL_ORIGIN`. Con un `Origin` que no es de confianza, 403. Desde 2026-12-20 lo corta antes el CORS de `apps/api` con `{"error":"origin_not_allowed"}`; antes lo hacía Better Auth con `INVALID_ORIGIN`. La web debe llamar desde el mismo origen (la API sirve la web en producción, o el proxy de Vite en desarrollo); no se toca CORS.
 
 ## Flujo en la web (2026-12-17, [sesión 038](../../development/sessions/2026-12-17-session-038.md))
 
@@ -76,4 +76,27 @@ La suite HTTP:
 
 - Verificación de email y envío de correo: EPIC-02 / Notifications.
 - Formularios de `/login` y `/register` en `apps/web`: Task Spec de EPIC-02.
-- CORS: EPIC-02, US-02.2.1.
+
+## CORS (US-02.2.1, 2026-12-20, [sesión 039](../../development/sessions/2026-12-20-session-039.md))
+
+`apps/api/src/cors.ts`, montado en `/api/*`, sustituye al `cors()` sin opciones de antes. Ese `cors()`, con el patrón `/api/**`, no se ejecutaba, y con el patrón corregido habría respondido `Access-Control-Allow-Origin: *`.
+
+| Petición a `/api/*`                                                     | Respuesta                                                                                                                                                                |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sin cabecera `Origin` (GET del mismo origen, curl, servidor a servidor) | Pasa sin cabeceras CORS                                                                                                                                                  |
+| `Origin` de confianza (ver `RUNBOOKS/configuration.md`)                 | `Access-Control-Allow-Origin: <ese origen>` y `Access-Control-Allow-Credentials: true`. El preflight responde 204 con `GET,POST,OPTIONS`, `Content-Type` y `max-age` 600 |
+| Cualquier otro `Origin`, incluido `null`                                | 403 `{"error":"origin_not_allowed"}`, sin cabeceras CORS y sin llegar a Better Auth ni a otro handler                                                                    |
+
+- Todas las respuestas llevan `Vary: Origin`. `/health` está fuera de `/api` y no pasa por CORS.
+- Better Auth recibe la misma lista como `trustedOrigins`: una web autorizada en otro origen puede registrarse, iniciar sesión y cerrarla con cookies. Verificado en `apps/api/src/cors.http.test.ts`.
+
+## Registro y enumeración de emails (pendiente de decisión)
+
+La API revela si un email ya está registrado: 200 con cookie si es nuevo, 422 `USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL` si existe, y con tiempos distintos (unos 80 ms frente a unos 4 ms, porque Better Auth no calcula el hash con un duplicado).
+
+Better Auth 1.6.23 (`dist/api/routes/sign-up.mjs`) solo responde de forma genérica, con un usuario sintético, `token: null` y el hash calculado igualmente, si `autoSignIn: false` o `requireEmailVerification`.
+
+- **`autoSignIn: false`:** el registro dejaría de abrir sesión, lo que cambia el contrato actual. Aun así, la existencia se puede deducir con el inicio de sesión posterior.
+- **`requireEmailVerification`:** necesita un servicio de correo.
+
+Detalle y opciones en la sesión 039.

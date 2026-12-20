@@ -4,14 +4,15 @@ Desde T17, todas las variables de entorno del runtime se validan con un único e
 
 ## Variables
 
-| Variable             | Obligatoria  | Regla                                                                          | Por defecto                                        | La usa                          |
-| -------------------- | ------------ | ------------------------------------------------------------------------------ | -------------------------------------------------- | ------------------------------- |
-| `DATABASE_URL`       | Sí           | URL `postgres://` o `postgresql://` con host                                   | —                                                  | `packages/db` (y `drizzle-kit`) |
-| `BETTER_AUTH_SECRET` | Sí           | ≥ 32 caracteres y distinto del secreto por defecto de Better Auth              | —                                                  | `packages/auth`                 |
-| `BETTER_AUTH_URL`    | Sí           | URL `http://` o `https://`, sin usuario ni contraseña                          | —                                                  | `packages/auth`                 |
-| `PORT`               | No           | Entero 1–65535                                                                 | `3000`                                             | `apps/api`                      |
-| `NODE_ENV`           | No           | `development`, `test` o `production`                                           | `development`                                      | `apps/api`                      |
-| `TEST_DATABASE_URL`  | Solo pruebas | Misma regla que `DATABASE_URL`, y además solo `localhost`, `127.0.0.1` o `::1` | — (sin ella, las pruebas de integración se omiten) | `@ruwaqmaqui/db/testing`        |
+| Variable               | Obligatoria  | Regla                                                                                                                                  | Por defecto                                        | La usa                                                |
+| ---------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
+| `DATABASE_URL`         | Sí           | URL `postgres://` o `postgresql://` con host                                                                                           | —                                                  | `packages/db` (y `drizzle-kit`)                       |
+| `BETTER_AUTH_SECRET`   | Sí           | ≥ 32 caracteres y distinto del secreto por defecto de Better Auth                                                                      | —                                                  | `packages/auth`                                       |
+| `BETTER_AUTH_URL`      | Sí           | URL `http://` o `https://`, sin usuario ni contraseña                                                                                  | —                                                  | `packages/auth`                                       |
+| `PORT`                 | No           | Entero 1–65535                                                                                                                         | `3000`                                             | `apps/api`                                            |
+| `NODE_ENV`             | No           | `development`, `test` o `production`                                                                                                   | `development`                                      | `apps/api`, `packages/auth`                           |
+| `CORS_ALLOWED_ORIGINS` | No           | Orígenes exactos separados por comas (`esquema://host[:puerto]`), sin comodines, ruta ni barra final; en `production`, solo `https://` | vacía (ninguno adicional)                          | `apps/api` (CORS), `packages/auth` (`trustedOrigins`) |
+| `TEST_DATABASE_URL`    | Solo pruebas | Misma regla que `DATABASE_URL`, y además solo `localhost`, `127.0.0.1` o `::1`                                                         | — (sin ella, las pruebas de integración se omiten) | `@ruwaqmaqui/db/testing`                              |
 
 Mínimo del secreto: la especificación de T17 no fija ninguna cifra. Se toman los 32 caracteres que recomienda Better Auth 1.6 (por debajo de esa longitud solo avisa). El secreto por defecto de Better Auth (`better-auth-secret-1234…`, 39 caracteres) se rechaza de forma expresa, porque supera esa longitud.
 
@@ -70,3 +71,15 @@ bun --cwd=apps/api test          # el servidor no arranca con configuración inv
 
 - `docs/execution/09-task-specifications/T17-env-config.md`
 - `RUNBOOKS/local-development.md`, `RUNBOOKS/database.md`, `RUNBOOKS/authentication.md`
+
+## Orígenes de confianza (CORS y CSRF, US-02.2.1)
+
+`resolveAllowedOrigins()` (`packages/config`) calcula **una sola lista**, que usan el CORS de `apps/api` y los `trustedOrigins` de Better Auth:
+
+| Entorno       | Orígenes                                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------------------- |
+| `development` | Origen de `BETTER_AUTH_URL` + `CORS_ALLOWED_ORIGINS` + Vite (`http://localhost:5173`, `http://127.0.0.1:5173`) |
+| `test`        | Origen de `BETTER_AUTH_URL` + `CORS_ALLOWED_ORIGINS`                                                           |
+| `production`  | Origen de `BETTER_AUTH_URL` + `CORS_ALLOWED_ORIGINS` (solo `https://`)                                         |
+
+Si la web se sirve desde la propia API (como ahora), no hace falta definir `CORS_ALLOWED_ORIGINS`. Solo es necesaria si la web vive en otro origen, por ejemplo `https://www.dominio` con la API en `https://api.dominio`. Una lista inválida impide arrancar `apps/api` y cargar Better Auth.
