@@ -298,6 +298,8 @@ main > p,
 .field {
   display: grid;
   gap: 0.3rem;
+  /* En filas de dos columnas, cada campo conserva su altura: la etiqueta no se estira. */
+  align-content: start;
 }
 
 .field label,
