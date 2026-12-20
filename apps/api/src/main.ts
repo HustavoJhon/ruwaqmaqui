@@ -3,11 +3,13 @@ import { STARTUP_MESSAGE } from "./runtime";
 // Después, la configuración validada, antes de cargar el resto (ver ./env.ts).
 import { env } from "./env";
 import { Hono } from "hono";
+import { createArtisanIdentityModule } from "@ruwaqmaqui/artisan-identity";
 import { auth, setAuthLogSink } from "@ruwaqmaqui/auth";
 import { resolveAllowedOrigins } from "@ruwaqmaqui/config";
 import { createCraftTaxonomyModule } from "@ruwaqmaqui/craft-taxonomy";
 import { checkDatabaseConnection, closeDatabase, db } from "@ruwaqmaqui/db";
 import { createCorsMiddleware } from "./cors";
+import { createSessionAccountResolver } from "./session";
 import { createAuthLogSink, createErrorHandler, createServerErrorHandler } from "./errors";
 import { createHealthHandler, HEALTH_PATH } from "./health";
 import { logger } from "./logger";
@@ -32,8 +34,20 @@ app.use("/api/*", createCorsMiddleware(resolveAllowedOrigins(env)));
 // Los errores no controlados de Better Auth llegan a app.onError (onAPIError.throw, T24).
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
-// EPIC-04: vocabulario de oficios y técnicas, lectura pública (modules/craft-taxonomy).
-app.route("/api/craft-taxonomy", createCraftTaxonomyModule({ db }).router);
+// EPIC-04: vocabulario de oficios, técnicas, materiales y regiones, lectura pública (modules/craft-taxonomy).
+const craftTaxonomy = createCraftTaxonomyModule({ db });
+app.route("/api/craft-taxonomy", craftTaxonomy.router);
+
+// EPIC-03: perfiles de artesano (modules/artisan-identity). Lee la taxonomía por sus queries públicas y la
+// cuenta de la sesión de Better Auth; el módulo no importa ninguno de los dos.
+app.route(
+  "/api/artisan-profiles",
+  createArtisanIdentityModule({
+    db,
+    taxonomy: craftTaxonomy.queries,
+    resolveAccount: createSessionAccountResolver((headers) => auth.api.getSession({ headers })),
+  }).router,
+);
 
 if (env.NODE_ENV === "production") {
   mountWeb(app, "apps/web/dist/client");

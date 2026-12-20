@@ -37,6 +37,7 @@
       "name": "@ruwaqmaqui/api",
       "version": "0.0.0",
       "dependencies": {
+        "@ruwaqmaqui/artisan-identity": "workspace:*",
         "@ruwaqmaqui/auth": "workspace:*",
         "@ruwaqmaqui/config": "workspace:*",
         "@ruwaqmaqui/core": "workspace:*",

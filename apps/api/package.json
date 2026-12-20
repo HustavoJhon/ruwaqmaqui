@@ -10,6 +10,7 @@
     "lint": "oxlint -c ../../oxlint.json --deny-warnings --no-error-on-unmatched-pattern ."
   },
   "dependencies": {
+    "@ruwaqmaqui/artisan-identity": "workspace:*",
     "@ruwaqmaqui/auth": "workspace:*",
     "@ruwaqmaqui/config": "workspace:*",
     "@ruwaqmaqui/core": "workspace:*",
