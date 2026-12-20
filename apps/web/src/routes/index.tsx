@@ -17,8 +17,8 @@ function Home() {
           and how it is made, in your own words.
         </p>
         <div className="actions">
-          <Link to="/crafts" className="button">
-            Explore the crafts
+          <Link to="/artisans" className="button">
+            Meet the artisans
           </Link>
           {user ? (
             <Link to="/account" className="button button-secondary">

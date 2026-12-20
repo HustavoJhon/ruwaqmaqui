@@ -8,13 +8,20 @@ import type {
   OwnerProfileView,
   ProfileCardView,
   ProfileContent,
+  ProfileDisplay,
   ProfileField,
   ProfileIssue,
   PublicProfileView,
 } from "@ruwaqmaqui/artisan-identity";
 import { hc } from "hono/client";
 
-export type { OwnerProfileView, ProfileCardView, ProfileContent, PublicProfileView };
+export type {
+  OwnerProfileView,
+  ProfileCardView,
+  ProfileContent,
+  ProfileDisplay,
+  PublicProfileView,
+};
 
 export class ProfileApiError extends Error {
   override name = "ProfileApiError";

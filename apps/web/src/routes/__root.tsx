@@ -46,6 +46,7 @@ function Nav() {
 
   return (
     <nav className="site-nav" aria-label="Main">
+      <Link to="/artisans">Artisans</Link>
       <Link to="/crafts">Crafts</Link>
       {user ? (
         <>
