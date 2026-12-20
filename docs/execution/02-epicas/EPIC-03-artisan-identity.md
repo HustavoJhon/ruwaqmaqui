@@ -30,9 +30,13 @@ Como visitante, quiero ver el Perfil público de un artesano, para conocer quié
 
 ## Checklist técnico (EPIC-03)
 
-- [ ] Modelo de `ArtisanProfile` separado de `Account` (Identity), con relación 1:1
-- [ ] URL pública de perfil accesible sin autenticación
-- [ ] Campos de perfil validados con Zod compartido cliente/servidor
+- [x] Modelo de `ArtisanProfile` separado de `Account` (Identity), con relación 1:1. Tabla `artisan_profiles` con `UNIQUE (account_id)` y borrado en cascada, módulo `modules/artisan-identity` ([sesión 040](../../development/sessions/2026-12-20-session-040.md))
+- [x] URL pública de perfil accesible sin autenticación. `/artisans/:id` y `GET /api/artisan-profiles/profiles/:id`, solo para perfiles publicados (sesión 040)
+- [ ] Campos de perfil validados con Zod compartido cliente/servidor. Desviación: reglas compartidas sin dependencias en `modules/artisan-identity/rules.ts` (límites y códigos de error), aplicadas por el dominio y por la web; sin Zod (sesión 040)
+
+## Estado de implementación
+
+Primer flujo en la [sesión 040](../../development/sessions/2026-12-20-session-040.md): crear borrador, editar, vista previa y solicitar publicación, con estados `draft`, `pending_verification` y `published`. Diferencia con US-03.1.1: el borrador se puede crear sin email verificado, porque la verificación todavía no existe (US-02.1.2). Lo que exige el email verificado es la publicación; sin él, el perfil queda pendiente y no es público. Ninguna historia se marca como hecha hasta que exista la verificación de email.
 
 ## Checklist QA (EPIC-03)
 

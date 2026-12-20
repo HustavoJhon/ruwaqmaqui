@@ -42,5 +42,17 @@
 - **Consumidores esperados:** `apps/web` (edición), `apps/site` (lectura pública, SEO)
 - **Operaciones de alto nivel:** crear/editar perfil, consultar perfil por ID o por cuenta
 
+## Implementación actual (sesión 040)
+
+Primera versión en [`modules/artisan-identity`](../../../modules/artisan-identity) ([sesión 040](../../development/sessions/2026-12-20-session-040.md)). Diferencias con lo descrito arriba:
+
+- **Estados:** `draft`, `pending_verification` y `published`. Publicar exige nombre, biografía (20 caracteres o más), oficio y región, además de la cuenta con email verificado. Sin verificar, el perfil queda `pending_verification` y no es público. Las queries públicas solo devuelven perfiles `published`.
+- **Commands:** reciben la cuenta autenticada, no un `profileId`. Cada cuenta solo actúa sobre su propio perfil: `createProfile`, `updateProfile`, `requestPublication` y `unpublish`.
+- **Dependencias:** el módulo no importa `identity` ni `craft-taxonomy`. `apps/api` le inyecta la cuenta de la sesión (`resolveAccount`) y la lectura de la taxonomía (puerto `TaxonomyReader`, con las queries públicas de `craft-taxonomy`).
+- **Campos:** nombre público, nombre del taller, biografía, historia, idioma (BCP 47), oficio, técnicas (del oficio elegido), materiales, región, localidad y comunidad. `nivelVerificación` todavía no existe (EPIC-05).
+- **Validación:** `rules.ts`, sin dependencias, compartido con `apps/web`, en lugar de `packages/validation`.
+- **Eventos:** no se publican todavía (`packages/events` no tiene implementación).
+- **API:** `/api/artisan-profiles`, con `GET/POST/PUT /me`, `POST/DELETE /me/publication` (dueño, con sesión), `GET /profiles` y `GET /profiles/:id` (públicas, revalidables con ETag). Tipo `ArtisanProfilesRouter` para `hono/client`.
+
 ## Notas de versionado
 `ArtisanProfileView` es de lectura pública indexada por `apps/site` (SEO) — cambios de forma deben coordinarse con Localization/SEO al llegar Fase 2.

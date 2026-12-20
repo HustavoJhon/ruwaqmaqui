@@ -35,10 +35,10 @@ Como artesano, quiero seleccionar mi oficio y técnica desde una lista controlad
 
 ## Checklist técnico (EPIC-04)
 
-- [x] Tabla de taxonomía versionada, con IDs estables (no texto libre como clave). Oficios y técnicas en `craft_terms` / `technique_terms`, migración `0001_craft_taxonomy`, IDs UUIDv7 ([sesión 037](../../development/sessions/2026-12-17-session-037.md)). Materiales y regiones, pendientes
+- [x] Tabla de taxonomía versionada, con IDs estables (no texto libre como clave). Oficios y técnicas en `craft_terms` / `technique_terms`, migración `0001_craft_taxonomy`, IDs UUIDv7 ([sesión 037](../../development/sessions/2026-12-17-session-037.md)). Materiales y regiones en `material_terms` / `region_terms`, migración `0002_taxonomy_materials_regions` ([sesión 040](../../development/sessions/2026-12-20-session-040.md))
 - [x] Datos semilla (`seed`) documentados y reproducibles, no cargados manualmente en producción. `bun run db:seed`, idempotente, desde `modules/craft-taxonomy/infrastructure/seed-data.ts` (sesión 037). El contenido de la lista es provisional hasta validarlo con artesanos (`DOM §15`)
 
 ## Checklist QA (EPIC-04)
 
 - [ ] Un oficio no listado puede reportarse sin bloquear el flujo del usuario
-- [ ] La lista de técnicas se filtra correctamente al cambiar de oficio en el formulario
+- [x] La lista de técnicas se filtra correctamente al cambiar de oficio en el formulario. Formulario del perfil de artesano, verificado en Chromium headless ([sesión 040](../../development/sessions/2026-12-20-session-040.md))
