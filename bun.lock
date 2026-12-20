@@ -72,6 +72,10 @@
     "modules/catalog": {
       "name": "@ruwaqmaqui/catalog",
       "version": "0.0.0",
+      "dependencies": {
+        "@ruwaqmaqui/core": "workspace:*",
+        "@ruwaqmaqui/db": "workspace:*",
+      },
     },
     "modules/commerce": {
       "name": "@ruwaqmaqui/commerce",
