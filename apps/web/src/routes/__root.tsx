@@ -14,8 +14,14 @@ export const Route = createRootRoute({
 function Root() {
   return (
     <>
-      <Nav />
-      <hr />
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link to="/" className="brand">
+            Ruwaqmaqui
+          </Link>
+          <Nav />
+        </div>
+      </header>
       <Outlet />
       <TanStackRouterDevtools />
     </>
@@ -39,18 +45,19 @@ function Nav() {
   }
 
   return (
-    <nav>
-      <Link to="/">Home</Link> | <Link to="/crafts">Crafts</Link> |{" "}
+    <nav className="site-nav" aria-label="Main">
+      <Link to="/crafts">Crafts</Link>
       {user ? (
         <>
-          <Link to="/account">Account</Link> |{" "}
+          <Link to="/account">Account</Link>
           <button type="button" className="link-button" onClick={signOut} disabled={signingOut}>
             {signingOut ? "Signing out…" : "Sign out"}
           </button>
         </>
       ) : (
         <>
-          <Link to="/login">Login</Link> | <Link to="/register">Register</Link>
+          <Link to="/login">Sign in</Link>
+          <Link to="/register">Join</Link>
         </>
       )}
     </nav>
