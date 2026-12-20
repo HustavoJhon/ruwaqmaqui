@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { generateId } from "@ruwaqmaqui/core";
-import { CraftTerm, MaterialTerm, RegionTerm, TechniqueTerm } from "../domain/terms";
+import { CategoryTerm, CraftTerm, MaterialTerm, RegionTerm, TechniqueTerm } from "../domain/terms";
 import type { CraftTaxonomyReader } from "./ports";
 import {
   makeGetCraftTerm,
   makeListCrafts,
+  makeListCategories,
   makeListMaterials,
   makeListRegions,
   makeListTechniquesByCraft,
@@ -40,6 +41,15 @@ function fakeReader() {
       [torno, telar, paleteado].filter((t) => t.craftId === id)
     ),
     listMaterials: async () => [material("Plata", "plata"), material("Arcilla", "arcilla")],
+    listCategories: async () => [
+      CategoryTerm.create({ slug: "vajilla", name: "Vajilla", description: "", locale: "es" }),
+      CategoryTerm.create({
+        slug: "accesorios",
+        name: "Accesorios",
+        description: "",
+        locale: "es",
+      }),
+    ],
     listRegions: async () => [
       region("PE", "Puno", "puno"),
       region("BO", "La Paz", "la-paz"),
@@ -110,6 +120,14 @@ describe("listMaterials y listRegions", () => {
     expect((await makeListMaterials({ reader })()).map((m) => m.name)).toEqual([
       "Arcilla",
       "Plata",
+    ]);
+  });
+
+  test("categorías en orden alfabético", async () => {
+    const { reader } = fakeReader();
+    expect((await makeListCategories({ reader })()).map((c) => c.name)).toEqual([
+      "Accesorios",
+      "Vajilla",
     ]);
   });
 

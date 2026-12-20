@@ -1,6 +1,7 @@
 // Implementación Drizzle del puerto de lectura (application/ports.ts). Sin JOIN contra tablas de otros
 // módulos: cada consumidor pasa por el contrato público (docs/architecture/03-dependencias).
 import {
+  categoryTerms,
   craftTerms,
   materialTerms,
   regionTerms,
@@ -8,7 +9,7 @@ import {
 } from "@ruwaqmaqui/db/schema/craft-taxonomy";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { CraftTaxonomyReader } from "../application/ports";
-import { CraftTerm, MaterialTerm, RegionTerm, TechniqueTerm } from "../domain/terms";
+import { CategoryTerm, CraftTerm, MaterialTerm, RegionTerm, TechniqueTerm } from "../domain/terms";
 import type { Database } from "./database";
 
 const craftColumns = {
@@ -78,6 +79,21 @@ export class DrizzleCraftTaxonomyRepository implements CraftTaxonomyReader {
       .where(isNull(materialTerms.deletedAt))
       .orderBy(asc(materialTerms.slug));
     return rows.map((row) => MaterialTerm.restore(row));
+  }
+
+  async listCategories(): Promise<CategoryTerm[]> {
+    const rows = await this.db
+      .select({
+        id: categoryTerms.id,
+        slug: categoryTerms.slug,
+        name: categoryTerms.name,
+        description: categoryTerms.description,
+        locale: categoryTerms.locale,
+      })
+      .from(categoryTerms)
+      .where(isNull(categoryTerms.deletedAt))
+      .orderBy(asc(categoryTerms.slug));
+    return rows.map((row) => CategoryTerm.restore(row));
   }
 
   async listRegions(): Promise<RegionTerm[]> {

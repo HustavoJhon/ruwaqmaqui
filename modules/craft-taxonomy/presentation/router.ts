@@ -6,6 +6,7 @@
 //   GET /crafts/:craftId              200 { craft }               · 404 { error: "craft_not_found" }
 //   GET /crafts/:craftId/techniques   200 { craft, techniques }   · 404 { error: "craft_not_found" }
 //   GET /materials                    200 { materials }
+//   GET /categories                   200 { categories }
 //   GET /regions                      200 { regions }
 //
 // Un ID mal formado responde 404, como uno inexistente. Los errores de base de datos llegan a app.onError
@@ -14,6 +15,7 @@ import { Hono } from "hono";
 import type {
   GetCraftTerm,
   ListCrafts,
+  ListCategories,
   ListMaterials,
   ListRegions,
   ListTechniquesByCraft,
@@ -27,6 +29,7 @@ export interface CraftTaxonomyRouterDeps {
   getCraftTerm: GetCraftTerm;
   listTechniquesByCraft: ListTechniquesByCraft;
   listMaterials: ListMaterials;
+  listCategories: ListCategories;
   listRegions: ListRegions;
 }
 
@@ -52,6 +55,10 @@ export function createCraftTaxonomyRouter(deps: CraftTaxonomyRouterDeps) {
     .get("/materials", async (c) => {
       c.header("Cache-Control", CACHE_CONTROL);
       return c.json({ materials: await deps.listMaterials() }, 200);
+    })
+    .get("/categories", async (c) => {
+      c.header("Cache-Control", CACHE_CONTROL);
+      return c.json({ categories: await deps.listCategories() }, 200);
     })
     .get("/regions", async (c) => {
       c.header("Cache-Control", CACHE_CONTROL);

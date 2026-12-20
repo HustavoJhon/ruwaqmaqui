@@ -4,6 +4,7 @@
 // reportMissingCraft (US-04.1.2), y el evento TécnicaRegistrada.
 export { createCraftTaxonomyModule, type CraftTaxonomyModule } from "./module";
 export type {
+  CategoryTermView,
   CraftTermView,
   MaterialTermView,
   RegionTermView,

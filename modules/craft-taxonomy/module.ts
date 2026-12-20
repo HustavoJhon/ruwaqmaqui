@@ -3,6 +3,7 @@
 // (consulta síncrona de solo lectura permitida en docs/architecture/03-dependencias/dependencias-permitidas.md).
 import {
   makeGetCraftTerm,
+  makeListCategories,
   makeListCrafts,
   makeListMaterials,
   makeListRegions,
@@ -19,6 +20,7 @@ export function createCraftTaxonomyModule(deps: { db: Database }) {
     getCraftTerm: makeGetCraftTerm({ reader }),
     listTechniquesByCraft: makeListTechniquesByCraft({ reader }),
     listMaterials: makeListMaterials({ reader }),
+    listCategories: makeListCategories({ reader }),
     listRegions: makeListRegions({ reader }),
   };
   return { router: createCraftTaxonomyRouter(queries), queries };

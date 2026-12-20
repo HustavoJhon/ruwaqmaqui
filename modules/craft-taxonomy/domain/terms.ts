@@ -142,6 +142,33 @@ export class MaterialTerm {
   }
 }
 
+/** Categoría de producto por uso o tipo (prendas, vajilla…). Misma forma y reglas que un oficio. */
+export class CategoryTerm {
+  private constructor(
+    readonly id: string,
+    readonly slug: string,
+    readonly name: string,
+    readonly description: string,
+    readonly locale: string,
+  ) {
+    Object.freeze(this);
+  }
+
+  static create(input: Omit<CraftTermProps, "id">): CategoryTerm {
+    return CategoryTerm.restore({ ...input, id: generateId() });
+  }
+
+  static restore(props: CraftTermProps): CategoryTerm {
+    const p = validateCommon(props, "Una categoría");
+    return new CategoryTerm(p.id, p.slug, p.name, p.description, p.locale);
+  }
+
+  toProps(): CraftTermProps {
+    const { id, slug, name, description, locale } = this;
+    return { id, slug, name, description, locale };
+  }
+}
+
 export interface RegionTermProps {
   id: string;
   /** País en ISO 3166-1 alfa-2 (ADR-0004). */

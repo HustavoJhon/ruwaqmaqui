@@ -3,7 +3,13 @@
 // - Un ID que no es un UUIDv7 no puede existir: se responde "no encontrado" sin consultar la base.
 // - Orden alfabético según el idioma de cada término (Intl.Collator), estable para la interfaz.
 import { UUID_V7_PATTERN } from "@ruwaqmaqui/core";
-import type { CraftTerm, MaterialTerm, RegionTerm, TechniqueTerm } from "../domain/terms";
+import type {
+  CategoryTerm,
+  CraftTerm,
+  MaterialTerm,
+  RegionTerm,
+  TechniqueTerm,
+} from "../domain/terms";
 import type { CraftTaxonomyReader } from "./ports";
 
 /** Oficio tal como lo ven los consumidores (otros módulos y apps/web). */
@@ -23,6 +29,9 @@ export interface TechniqueTermView extends CraftTermView {
 /** Material tal como lo ven los consumidores. */
 export type MaterialTermView = CraftTermView;
 
+/** Categoría de producto tal como la ven los consumidores. */
+export type CategoryTermView = CraftTermView;
+
 /** Región tal como la ven los consumidores: país ISO 3166-1 alfa-2 y nombre en su idioma original. */
 export interface RegionTermView {
   id: string;
@@ -34,6 +43,7 @@ export interface RegionTermView {
 
 const toCraftView = (t: CraftTerm): CraftTermView => t.toProps();
 const toMaterialView = (t: MaterialTerm): MaterialTermView => t.toProps();
+const toCategoryView = (t: CategoryTerm): CategoryTermView => t.toProps();
 const toRegionView = (t: RegionTerm): RegionTermView => t.toProps();
 const toTechniqueView = (t: TechniqueTerm): TechniqueTermView => t.toProps();
 
@@ -72,6 +82,12 @@ export function makeListMaterials(deps: { reader: CraftTaxonomyReader }) {
   };
 }
 
+export function makeListCategories(deps: { reader: CraftTaxonomyReader }) {
+  return async function listCategories(): Promise<CategoryTermView[]> {
+    return (await deps.reader.listCategories()).map(toCategoryView).sort(byName);
+  };
+}
+
 /** Regiones vigentes, agrupadas por país y en orden alfabético dentro de cada uno. */
 export function makeListRegions(deps: { reader: CraftTaxonomyReader }) {
   return async function listRegions(): Promise<RegionTermView[]> {
@@ -82,6 +98,7 @@ export function makeListRegions(deps: { reader: CraftTaxonomyReader }) {
 }
 
 export type ListCrafts = ReturnType<typeof makeListCrafts>;
+export type ListCategories = ReturnType<typeof makeListCategories>;
 export type ListMaterials = ReturnType<typeof makeListMaterials>;
 export type ListRegions = ReturnType<typeof makeListRegions>;
 export type GetCraftTerm = ReturnType<typeof makeGetCraftTerm>;

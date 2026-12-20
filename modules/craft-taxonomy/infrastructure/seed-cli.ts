@@ -18,6 +18,12 @@ async function main(): Promise<number> {
       `craft-taxonomy: ${vocabulary.materials} materiales y ${vocabulary.regions} regiones en la semilla; ` +
         `${vocabulary.written} filas insertadas o actualizadas.\n`,
     );
+    const { seedCategories } = await import("./category-seed");
+    const categories = await seedCategories(db);
+    process.stdout.write(
+      `craft-taxonomy: ${categories.categories} categorías de producto en la semilla; ` +
+        `${categories.written} filas insertadas o actualizadas.\n`,
+    );
     return 0;
   } catch (error) {
     const code = (error as { code?: string }).code;

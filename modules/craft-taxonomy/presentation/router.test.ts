@@ -24,6 +24,7 @@ const router = createCraftTaxonomyRouter({
   getCraftTerm: async (id) => (id === ceramica.id ? ceramica : null),
   listTechniquesByCraft: async (id) => (id === ceramica.id ? [torno] : []),
   listMaterials: async () => [{ ...ceramica, id: generateId(), slug: "arcilla", name: "Arcilla" }],
+  listCategories: async () => [{ ...ceramica, id: generateId(), slug: "vajilla", name: "Vajilla" }],
   listRegions: async () => [
     { id: generateId(), countryCode: "PE", slug: "cusco", name: "Cusco", locale: "es" },
   ],
@@ -72,6 +73,7 @@ describe("router de craft-taxonomy", () => {
   test("GET /materials y GET /regions: 200 y cacheables", async () => {
     for (const [path, key] of [
       ["/materials", "materials"],
+      ["/categories", "categories"],
       ["/regions", "regions"],
     ] as const) {
       const res = await get(path);
