@@ -6,4 +6,5 @@ dist/
 *.db
 *.db-journal
 .turbo/
+.data/
 .obsidian/

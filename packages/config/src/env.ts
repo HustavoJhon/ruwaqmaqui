@@ -158,12 +158,30 @@ const serverFields = {
   ),
 };
 
+/** Directorio por defecto de las imágenes subidas, relativo a la raíz del repositorio (excluido de Git). */
+export const DEFAULT_MEDIA_STORAGE_DIR = ".data/media";
+
+/**
+ * MEDIA_STORAGE_DIR (EPIC-08): directorio de las fotos de producto en disco. Ruta absoluta o relativa a la raíz
+ * del repositorio. Es almacenamiento local: en un despliegue con varias instancias o disco efímero hay que
+ * sustituirlo por almacenamiento de objetos (puerto MediaStorage de modules/catalog).
+ */
+const mediaFields = {
+  MEDIA_STORAGE_DIR: z.preprocess(
+    (value) => (value === "" || value === undefined ? DEFAULT_MEDIA_STORAGE_DIR : value),
+    z.string().refine((value) => !value.includes("\0") && value.trim() === value, {
+      error:
+        "MEDIA_STORAGE_DIR debe ser una ruta de directorio sin espacios al principio o al final.",
+    }),
+  ),
+};
+
 export const databaseEnvSchema = z.object(databaseFields);
 export const authEnvSchema = z
   .object({ ...authFields, ...originFields })
   .superRefine(productionOriginsAreHttps);
 export const serverEnvSchema = z
-  .object({ ...databaseFields, ...authFields, ...serverFields, ...originFields })
+  .object({ ...databaseFields, ...authFields, ...serverFields, ...originFields, ...mediaFields })
   .superRefine(productionOriginsAreHttps);
 
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;

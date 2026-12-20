@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   BETTER_AUTH_DEFAULT_SECRET,
+  DEFAULT_MEDIA_STORAGE_DIR,
   DEV_WEB_ORIGINS,
   EnvError,
   loadAuthEnv,
@@ -128,7 +129,18 @@ describe("configuración completa del servidor", () => {
       PORT: 3000,
       NODE_ENV: "development",
       CORS_ALLOWED_ORIGINS: [],
+      MEDIA_STORAGE_DIR: DEFAULT_MEDIA_STORAGE_DIR,
     });
+  });
+
+  test("MEDIA_STORAGE_DIR: por defecto en .data/media; se acepta otra ruta; no con espacios en los extremos", () => {
+    expect(DEFAULT_MEDIA_STORAGE_DIR).toBe(".data/media");
+    expect(
+      loadServerEnv({ ...valid, MEDIA_STORAGE_DIR: "/var/lib/ruwaqmaqui/media" }).MEDIA_STORAGE_DIR,
+    ).toBe("/var/lib/ruwaqmaqui/media");
+    expect(
+      errorOf(() => loadServerEnv({ ...valid, MEDIA_STORAGE_DIR: " media" })).variables,
+    ).toEqual(["MEDIA_STORAGE_DIR"]);
   });
 
   test("PORT y NODE_ENV explícitos", () => {

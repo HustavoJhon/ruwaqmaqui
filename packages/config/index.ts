@@ -3,6 +3,7 @@ export {
   authEnvSchema,
   BETTER_AUTH_DEFAULT_SECRET,
   databaseEnvSchema,
+  DEFAULT_MEDIA_STORAGE_DIR,
   DEV_WEB_ORIGINS,
   EnvError,
   loadAuthEnv,
