@@ -3,6 +3,7 @@ import { generateId } from "@ruwaqmaqui/core";
 import type { ArtisanProfile, ProfileContent } from "../domain/profile";
 import {
   type ArtisanProfileRepository,
+  type DirectoryFilter,
   ProfileAlreadyExistsError,
   type TaxonomyReader,
 } from "./ports";
@@ -17,9 +18,11 @@ export class InMemoryProfileRepository implements ArtisanProfileRepository {
     const p = this.rows.get(profileId);
     return p && p.status === "published" ? p : null;
   }
-  async listPublished(limit: number) {
+  async listPublished(limit: number, filter: DirectoryFilter = {}) {
     return [...this.rows.values()]
       .filter((p) => p.status === "published")
+      .filter((p) => !filter.craftId || p.content.craftId === filter.craftId)
+      .filter((p) => !filter.regionId || p.content.regionId === filter.regionId)
       .sort((a, b) => Number(b.toProps().publishedAt) - Number(a.toProps().publishedAt))
       .slice(0, limit);
   }

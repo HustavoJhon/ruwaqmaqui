@@ -185,6 +185,17 @@ describe("rutas públicas", () => {
     expect(JSON.stringify(await changed.json())).toContain("Juan Mamani");
   });
 
+  test("el directorio acepta ?craftId y ?regionId", async () => {
+    await call("POST", "/me", { as: "juan", body: complete() });
+    await call("POST", "/me/publication", { as: "juan" });
+    const count = async (query: string) =>
+      (await call("GET", `/profiles${query}`)).json.profiles.length as number;
+    expect(await count(`?craftId=${tax.terms.ceramica.id}`)).toBe(1);
+    expect(await count(`?craftId=${tax.terms.textileria.id}`)).toBe(0);
+    expect(await count(`?regionId=${tax.terms.puno.id}&craftId=`)).toBe(1);
+    expect(await count("?regionId=x")).toBe(0);
+  });
+
   test("un ID inexistente o mal formado: 404", async () => {
     expect((await call("GET", "/profiles/no-es-un-id")).json).toEqual({
       error: "profile_not_found",

@@ -6,11 +6,17 @@ export interface ArtisanProfileRepository {
   findByAccount(accountId: string): Promise<ArtisanProfile | null>;
   /** Solo perfiles publicados: es la única lectura pública. */
   findPublishedById(profileId: string): Promise<ArtisanProfile | null>;
-  /** Publicados, los más recientes primero. */
-  listPublished(limit: number): Promise<ArtisanProfile[]>;
+  /** Publicados, los más recientes primero, opcionalmente de un oficio y una región. */
+  listPublished(limit: number, filter?: DirectoryFilter): Promise<ArtisanProfile[]>;
   /** Lanza ProfileAlreadyExistsError si la cuenta ya tiene perfil. */
   insert(profile: ArtisanProfile): Promise<void>;
   update(profile: ArtisanProfile): Promise<void>;
+}
+
+/** Filtros del directorio público (IDs de craft-taxonomy). */
+export interface DirectoryFilter {
+  craftId?: string;
+  regionId?: string;
 }
 
 /** Término de la taxonomía tal como lo expone craft-taxonomy (nombre en su idioma original). */

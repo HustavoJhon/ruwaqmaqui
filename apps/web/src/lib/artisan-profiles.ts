@@ -82,8 +82,14 @@ export function createArtisanProfilesClient(options: { baseUrl: string; fetch?: 
     requestPublication: () => attempt(() => client.me.publication.$post()),
     unpublish: () => attempt(() => client.me.publication.$delete()),
 
-    async listPublic(): Promise<ProfileCardView[]> {
-      const res = await client.profiles.$get();
+    /** Perfiles publicados; opcionalmente de un oficio y una región. */
+    async listPublic(
+      filter: { craftId?: string; regionId?: string } = {},
+    ): Promise<ProfileCardView[]> {
+      // hono/client omite los valores undefined de la consulta.
+      const res = await client.profiles.$get({
+        query: { craftId: filter.craftId || undefined, regionId: filter.regionId || undefined },
+      });
       if (!res.ok) throw new ProfileApiError(res.status);
       return (await res.json()).profiles;
     },

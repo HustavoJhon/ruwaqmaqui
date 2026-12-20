@@ -2,7 +2,7 @@
 // hono/client a partir del tipo ArtisanProfilesRouter (ARQ §07).
 //
 // Públicas (sin sesión), solo perfiles publicados; revalidables con ETag (If-None-Match → 304):
-//   GET  /profiles                200 { profiles }
+//   GET  /profiles?craftId&regionId   200 { profiles } (filtros opcionales)
 //   GET  /profiles/:profileId     200 { profile } · 404 profile_not_found
 // Del dueño (sesión obligatoria, 401 unauthorized; respuestas no cacheables). Solo actúan sobre el perfil de la
 // cuenta de la sesión: no existe ninguna ruta que reciba el ID de otro perfil.
@@ -75,10 +75,20 @@ export function createArtisanProfilesRouter(deps: ArtisanProfilesRouterDeps) {
   return new Hono()
     .use("/profiles", etag())
     .use("/profiles/*", etag())
-    .get("/profiles", async (c) => {
-      c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
-      return c.json({ profiles: await deps.profiles.listPublicProfiles() }, 200);
-    })
+    .get(
+      "/profiles",
+      validator("query", (value) => ({
+        craftId: typeof value.craftId === "string" && value.craftId ? value.craftId : undefined,
+        regionId: typeof value.regionId === "string" && value.regionId ? value.regionId : undefined,
+      })),
+      async (c) => {
+        c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
+        return c.json(
+          { profiles: await deps.profiles.listPublicProfiles(c.req.valid("query")) },
+          200,
+        );
+      },
+    )
     .get("/profiles/:profileId", async (c) => {
       const profile = await deps.profiles.getPublicProfile(c.req.param("profileId"));
       if (!profile) return c.json({ error: "profile_not_found" as const }, 404);

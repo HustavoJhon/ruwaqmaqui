@@ -100,6 +100,36 @@ describe.skipIf(!testUrl)("DrizzleArtisanProfileRepository (PostgreSQL)", () => 
     expect(r.hidden).toBe(false);
   });
 
+  test("listPublished filtra por oficio y región en SQL", async () => {
+    const r = await inRollback(db, async (tx) => {
+      const repo = new DrizzleArtisanProfileRepository(tx);
+      const craftId = generateId();
+      const regionId = generateId();
+      const publish = async (tag: string, content: ReturnType<typeof complete>) => {
+        const account = await createAccount(tx, tag);
+        const p = ArtisanProfile.create({ accountId: account, content, now: new Date() });
+        await repo.insert(p);
+        const published = p.requestPublication({ accountVerified: true, now: new Date() });
+        await repo.update(published);
+        return published.id;
+      };
+      const both = await publish("both", { ...complete(), craftId, regionId });
+      const craftOnly = await publish("craft", { ...complete(), craftId });
+      const ids = async (filter: { craftId?: string; regionId?: string }) =>
+        (await repo.listPublished(100, filter)).map((p) => p.id).sort();
+      return {
+        byCraft: await ids({ craftId }),
+        byRegion: await ids({ regionId }),
+        byBoth: await ids({ craftId, regionId }),
+        expectedCraft: [both, craftOnly].sort(),
+        both,
+      };
+    });
+    expect(r.byCraft).toEqual(r.expectedCraft);
+    expect(r.byRegion).toEqual([r.both]);
+    expect(r.byBoth).toEqual([r.both]);
+  });
+
   test("update nunca reasigna el perfil a otra cuenta ni toca uno ajeno", async () => {
     const r = await inRollback(db, async (tx) => {
       const repo = new DrizzleArtisanProfileRepository(tx);

@@ -177,6 +177,29 @@ describe("estados y visibilidad pública", () => {
     expect(await errorOf(profiles.unpublish(rosaVerified))).toBeInstanceOf(ProfileStateError);
   });
 
+  test("el directorio se filtra por oficio y por región", async () => {
+    const ana = { id: "acc-ana", emailVerified: true };
+    await profiles.createProfile(rosaVerified, complete());
+    await profiles.requestPublication(rosaVerified);
+    await profiles.createProfile(ana, {
+      ...complete(),
+      displayName: "Ana",
+      craftId: tax.terms.textileria.id,
+      techniqueIds: [tax.terms.telar.id],
+      regionId: tax.terms.cusco.id,
+    });
+    await profiles.requestPublication(ana);
+    const names = async (filter: Parameters<typeof profiles.listPublicProfiles>[0]) =>
+      (await profiles.listPublicProfiles(filter)).map((p) => p.displayName).sort();
+    expect(await names({})).toEqual(["Ana", "Taller Qori"]);
+    expect(await names({ craftId: tax.terms.ceramica.id })).toEqual(["Taller Qori"]);
+    expect(await names({ regionId: tax.terms.cusco.id })).toEqual(["Ana"]);
+    expect(await names({ craftId: tax.terms.ceramica.id, regionId: tax.terms.cusco.id })).toEqual(
+      [],
+    );
+    expect(await names({ craftId: "no-es-un-id" })).toEqual([]);
+  });
+
   test("un ID público mal formado es 'no encontrado'", async () => {
     expect(await profiles.getPublicProfile("no-es-un-id")).toBeNull();
   });

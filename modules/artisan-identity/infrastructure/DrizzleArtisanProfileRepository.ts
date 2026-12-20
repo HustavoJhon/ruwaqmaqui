@@ -1,7 +1,11 @@
 // Repositorio PostgreSQL de perfiles de artesano. Sin JOIN contra tablas de otros módulos.
 import { artisanProfiles } from "@ruwaqmaqui/db/schema/artisan-identity";
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { type ArtisanProfileRepository, ProfileAlreadyExistsError } from "../application/ports";
+import {
+  type ArtisanProfileRepository,
+  type DirectoryFilter,
+  ProfileAlreadyExistsError,
+} from "../application/ports";
 import { ArtisanProfile } from "../domain/profile";
 import type { Database } from "./database";
 
@@ -59,11 +63,18 @@ export class DrizzleArtisanProfileRepository implements ArtisanProfileRepository
     return row ? toProfile(row) : null;
   }
 
-  async listPublished(limit: number): Promise<ArtisanProfile[]> {
+  async listPublished(limit: number, filter: DirectoryFilter = {}): Promise<ArtisanProfile[]> {
     const rows = await this.db
       .select()
       .from(artisanProfiles)
-      .where(and(eq(artisanProfiles.status, "published"), isNull(artisanProfiles.deletedAt)))
+      .where(
+        and(
+          eq(artisanProfiles.status, "published"),
+          isNull(artisanProfiles.deletedAt),
+          filter.craftId ? eq(artisanProfiles.craftId, filter.craftId) : undefined,
+          filter.regionId ? eq(artisanProfiles.regionId, filter.regionId) : undefined,
+        ),
+      )
       .orderBy(desc(artisanProfiles.publishedAt), desc(artisanProfiles.id))
       .limit(limit);
     return rows.map(toProfile);

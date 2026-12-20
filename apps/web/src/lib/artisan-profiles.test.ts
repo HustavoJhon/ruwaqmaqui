@@ -106,6 +106,26 @@ describe("cliente de perfiles", () => {
     ]);
   });
 
+  test("listPublic envía solo los filtros presentes", async () => {
+    const urls: string[] = [];
+    const client = createArtisanProfilesClient({
+      baseUrl: "http://app.test",
+      fetch: (async (input: RequestInfo | URL) => {
+        const url = new URL(input instanceof Request ? input.url : String(input));
+        urls.push(url.pathname + url.search);
+        return Response.json({ profiles: [] });
+      }) as typeof fetch,
+    });
+    await client.listPublic();
+    await client.listPublic({ craftId: "c1", regionId: "" });
+    await client.listPublic({ craftId: "c1", regionId: "r1" });
+    expect(urls).toEqual([
+      "/api/artisan-profiles/profiles",
+      "/api/artisan-profiles/profiles?craftId=c1",
+      "/api/artisan-profiles/profiles?craftId=c1&regionId=r1",
+    ]);
+  });
+
   test("lecturas públicas: directorio y perfil (null si no es público)", async () => {
     const { client } = clientFor({
       "GET /api/artisan-profiles/profiles": [200, { profiles: [profile] }],

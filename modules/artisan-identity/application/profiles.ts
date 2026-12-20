@@ -15,6 +15,7 @@ import {
   type Account,
   type ArtisanProfileRepository,
   type Clock,
+  type DirectoryFilter,
   ProfileNotFoundError,
   type TaxonomyReader,
 } from "./ports";
@@ -132,9 +133,14 @@ export function makeProfiles(deps: ProfileDeps) {
       };
     },
 
-    /** Directorio público: perfiles publicados, los más recientes primero. */
-    async listPublicProfiles(): Promise<ProfileCardView[]> {
-      const profiles = await deps.repository.listPublished(DIRECTORY_LIMIT);
+    /**
+     * Directorio público: perfiles publicados, los más recientes primero, filtrables por oficio y región.
+     * Un filtro con un ID mal formado no coincide con nada.
+     */
+    async listPublicProfiles(filter: DirectoryFilter = {}): Promise<ProfileCardView[]> {
+      const ids = Object.values(filter).filter((v): v is string => v !== undefined);
+      if (ids.some((id) => !UUID_V7_PATTERN.test(id))) return [];
+      const profiles = await deps.repository.listPublished(DIRECTORY_LIMIT, filter);
       if (profiles.length === 0) return [];
       const terms = await loadTerms(deps.taxonomy);
       return profiles.map((p) => toCard(p, terms));
