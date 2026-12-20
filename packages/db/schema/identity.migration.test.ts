@@ -28,6 +28,7 @@ const configs = [
   taxonomy.techniqueTerms,
   taxonomy.materialTerms,
   taxonomy.regionTerms,
+  taxonomy.categoryTerms,
   artisans.artisanProfiles,
 ].map((t: PgTable) => getTableConfig(t));
 

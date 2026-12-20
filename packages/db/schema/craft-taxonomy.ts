@@ -8,6 +8,8 @@
 // - Una técnica siempre pertenece a un oficio (FK sin cascada: no se puede borrar un oficio con técnicas).
 // - Materiales y regiones completan el vocabulario de US-04.1.1. Una región pertenece a un país
 //   (ISO 3166-1 alfa-2, ADR-0004) y su slug es único dentro de ese país.
+// - Las categorías clasifican productos por su uso o tipo (prendas, vajilla…), ortogonales al oficio: un
+//   mismo oficio produce piezas de varias categorías (EPIC-08).
 import { char, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -73,3 +75,14 @@ export const regionTerms = pgTable(
   },
   (table) => [unique("region_terms_country_code_slug_unique").on(table.countryCode, table.slug)],
 );
+
+export const categoryTerms = pgTable("category_terms", {
+  id: uuid("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  locale: text("locale").notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+  deletedAt: deletedAt(),
+});

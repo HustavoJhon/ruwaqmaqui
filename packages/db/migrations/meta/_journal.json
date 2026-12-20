@@ -29,6 +29,13 @@
       "when": 1797808399990,
       "tag": "0003_artisan_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797810262813,
+      "tag": "0004_product_categories",
+      "breakpoints": true
     }
   ]
 }
