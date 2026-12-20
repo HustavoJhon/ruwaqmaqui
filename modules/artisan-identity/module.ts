@@ -25,6 +25,8 @@ export function createArtisanIdentityModule(deps: ArtisanIdentityDeps) {
     queries: {
       getArtisanProfile: profiles.getPublicProfile,
       getArtisanProfileByAccount: profiles.getOwnProfile,
+      getPublicArtisanCards: profiles.getPublicCards,
+      listPublishedArtisanIds: profiles.listPublishedProfileIds,
     },
   };
 }

@@ -200,6 +200,17 @@ describe("estados y visibilidad pública", () => {
     expect(await names({ craftId: "no-es-un-id" })).toEqual([]);
   });
 
+  test("fichas públicas por ID e IDs publicados: solo perfiles publicados", async () => {
+    const draft = await profiles.createProfile(juan, complete());
+    const pub = await profiles.createProfile(rosaVerified, complete());
+    await profiles.requestPublication(rosaVerified);
+    const cards = await profiles.getPublicCards([pub.id, draft.id, "x", pub.id]);
+    expect(cards.map((c) => c.id)).toEqual([pub.id]);
+    expect(cards[0]?.craft?.name).toBe("Cerámica");
+    expect(await profiles.getPublicCards([])).toEqual([]);
+    expect(await profiles.listPublishedProfileIds()).toEqual([pub.id]);
+  });
+
   test("un ID público mal formado es 'no encontrado'", async () => {
     expect(await profiles.getPublicProfile("no-es-un-id")).toBeNull();
   });

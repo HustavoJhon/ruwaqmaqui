@@ -26,6 +26,15 @@ export class InMemoryProfileRepository implements ArtisanProfileRepository {
       .sort((a, b) => Number(b.toProps().publishedAt) - Number(a.toProps().publishedAt))
       .slice(0, limit);
   }
+  async findPublishedByIds(profileIds: string[]) {
+    return profileIds.flatMap((id) => {
+      const p = this.rows.get(id);
+      return p && p.status === "published" ? [p] : [];
+    });
+  }
+  async listPublishedIds() {
+    return [...this.rows.values()].filter((p) => p.status === "published").map((p) => p.id);
+  }
   async insert(profile: ArtisanProfile) {
     if (await this.findByAccount(profile.accountId)) throw new ProfileAlreadyExistsError();
     this.rows.set(profile.id, profile);

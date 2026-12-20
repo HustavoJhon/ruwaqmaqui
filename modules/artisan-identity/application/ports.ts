@@ -8,6 +8,10 @@ export interface ArtisanProfileRepository {
   findPublishedById(profileId: string): Promise<ArtisanProfile | null>;
   /** Publicados, los más recientes primero, opcionalmente de un oficio y una región. */
   listPublished(limit: number, filter?: DirectoryFilter): Promise<ArtisanProfile[]>;
+  /** Publicados con esos IDs (los demás se omiten). */
+  findPublishedByIds(profileIds: string[]): Promise<ArtisanProfile[]>;
+  /** IDs de todos los perfiles publicados. */
+  listPublishedIds(): Promise<string[]>;
   /** Lanza ProfileAlreadyExistsError si la cuenta ya tiene perfil. */
   insert(profile: ArtisanProfile): Promise<void>;
   update(profile: ArtisanProfile): Promise<void>;

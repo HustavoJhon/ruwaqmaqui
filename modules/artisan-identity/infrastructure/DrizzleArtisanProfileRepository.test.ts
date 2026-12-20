@@ -130,6 +130,28 @@ describe.skipIf(!testUrl)("DrizzleArtisanProfileRepository (PostgreSQL)", () => 
     expect(r.byBoth).toEqual([r.both]);
   });
 
+  test("findPublishedByIds y listPublishedIds ignoran borradores", async () => {
+    const r = await inRollback(db, async (tx) => {
+      const repo = new DrizzleArtisanProfileRepository(tx);
+      const a = await createAccount(tx, "pub");
+      const b = await createAccount(tx, "draft");
+      const pub = ArtisanProfile.create({ accountId: a, content: complete(), now: new Date() });
+      const draft = ArtisanProfile.create({ accountId: b, content: complete(), now: new Date() });
+      await repo.insert(pub);
+      await repo.insert(draft);
+      await repo.update(pub.requestPublication({ accountVerified: true, now: new Date() }));
+      return {
+        found: (await repo.findPublishedByIds([pub.id, draft.id])).map((p) => p.id),
+        ids: await repo.listPublishedIds(),
+        pub: pub.id,
+        draft: draft.id,
+      };
+    });
+    expect(r.found).toEqual([r.pub]);
+    expect(r.ids).toContain(r.pub);
+    expect(r.ids).not.toContain(r.draft);
+  });
+
   test("update nunca reasigna el perfil a otra cuenta ni toca uno ajeno", async () => {
     const r = await inRollback(db, async (tx) => {
       const repo = new DrizzleArtisanProfileRepository(tx);

@@ -133,6 +133,19 @@ export function makeProfiles(deps: ProfileDeps) {
       };
     },
 
+    /** Fichas públicas de varios artesanos (solo los publicados), para mostrarlos junto a sus productos. */
+    async getPublicCards(profileIds: string[]): Promise<ProfileCardView[]> {
+      const ids = [...new Set(profileIds)].filter((id) => UUID_V7_PATTERN.test(id));
+      if (ids.length === 0) return [];
+      const profiles = await deps.repository.findPublishedByIds(ids);
+      if (profiles.length === 0) return [];
+      const terms = await loadTerms(deps.taxonomy);
+      return profiles.map((p) => toCard(p, terms));
+    },
+
+    /** IDs de los perfiles publicados: otros módulos ocultan con ellos lo de artesanos no publicados. */
+    listPublishedProfileIds: () => deps.repository.listPublishedIds(),
+
     /**
      * Directorio público: perfiles publicados, los más recientes primero, filtrables por oficio y región.
      * Un filtro con un ID mal formado no coincide con nada.
