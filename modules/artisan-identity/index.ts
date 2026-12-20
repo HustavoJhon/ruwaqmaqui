@@ -20,5 +20,5 @@ export {
   type ProfileIssue,
   type ProfileIssueCode,
   type ProfileStatus,
-} from "./domain/profile";
+} from "./domain/rules";
 export type { ArtisanProfilesRouter } from "./presentation/router";
