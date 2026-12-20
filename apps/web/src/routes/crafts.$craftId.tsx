@@ -29,6 +29,11 @@ function CraftDetail() {
       </p>
       <h1 lang={craft.locale}>{craft.name}</h1>
       {craft.description && <p lang={craft.locale}>{craft.description}</p>}
+      <p>
+        <Link to="/artisans" search={{ craft: craft.id }}>
+          Meet artisans who practise this craft →
+        </Link>
+      </p>
       <h2>Techniques</h2>
       {techniques.length === 0 ? (
         <p>No techniques have been listed for this craft yet.</p>
