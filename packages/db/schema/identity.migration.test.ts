@@ -13,6 +13,7 @@ import { getTableConfig, PgDialect, type PgTable } from "drizzle-orm/pg-core";
 import postgres from "postgres";
 import { testDatabaseUrl } from "../testing";
 import * as artisans from "./artisan-identity";
+import * as catalog from "./catalog";
 import * as taxonomy from "./craft-taxonomy";
 import * as schema from "./identity";
 
@@ -30,6 +31,8 @@ const configs = [
   taxonomy.regionTerms,
   taxonomy.categoryTerms,
   artisans.artisanProfiles,
+  catalog.products,
+  catalog.productImages,
 ].map((t: PgTable) => getTableConfig(t));
 
 // Clave ordenable de una fila de las consultas al catálogo.
@@ -139,10 +142,14 @@ describe.skipIf(!url)("migraciones aplicadas en PostgreSQL", () => {
           ...config.columns.filter((c) => c.isUnique).map((c) => c.uniqueName),
           ...config.uniqueConstraints.map((u) => u.getName()),
         ]);
-        const actual = rows.filter((r) => !implicit.has(r.name)).map((r) => r.def);
+        // Sin comillas: PostgreSQL cita los identificadores reservados ("position").
+        const actual = rows
+          .filter((r) => !implicit.has(r.name))
+          .map((r) => r.def.replaceAll('"', ""));
         const expected = config.indexes.map((i) => {
           const cols = i.config.columns.map((c) => (c as { name: string }).name).join(", ");
-          return `CREATE INDEX ${i.config.name} ON public.${config.name} USING btree (${cols})`;
+          const method = i.config.method ?? "btree";
+          return `CREATE INDEX ${i.config.name} ON public.${config.name} USING ${method} (${cols})`;
         });
         expect(sorted(actual)).toEqual(sorted(expected));
       });

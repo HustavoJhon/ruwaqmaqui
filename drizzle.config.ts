@@ -16,6 +16,7 @@ export default defineConfig({
     "./packages/db/schema/identity.ts",
     "./packages/db/schema/craft-taxonomy.ts",
     "./packages/db/schema/artisan-identity.ts",
+    "./packages/db/schema/catalog.ts",
   ],
   out: "./packages/db/migrations",
   dialect: "postgresql",
