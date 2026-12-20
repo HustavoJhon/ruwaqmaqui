@@ -171,6 +171,20 @@ describe("rutas públicas", () => {
     expect(list.json.profiles.map((p: { id: string }) => p.id)).toEqual([id]);
   });
 
+  test("las lecturas públicas se revalidan: ETag y 304, y reflejan los cambios al momento", async () => {
+    await call("POST", "/me", { as: "juan", body: complete() });
+    await call("POST", "/me/publication", { as: "juan" });
+    const first = await router.request("/profiles");
+    const tag = first.headers.get("etag");
+    expect(tag).toBeTruthy();
+    const again = await router.request("/profiles", { headers: { "if-none-match": tag! } });
+    expect(again.status).toBe(304);
+    await call("PUT", "/me", { as: "juan", body: { ...complete(), displayName: "Juan Mamani" } });
+    const changed = await router.request("/profiles", { headers: { "if-none-match": tag! } });
+    expect(changed.status).toBe(200);
+    expect(JSON.stringify(await changed.json())).toContain("Juan Mamani");
+  });
+
   test("un ID inexistente o mal formado: 404", async () => {
     expect((await call("GET", "/profiles/no-es-un-id")).json).toEqual({
       error: "profile_not_found",

@@ -1,7 +1,7 @@
 // API HTTP de artisan-identity. apps/api la monta en /api/artisan-profiles y apps/web la consume con
 // hono/client a partir del tipo ArtisanProfilesRouter (ARQ §07).
 //
-// Públicas (sin sesión), solo perfiles publicados:
+// Públicas (sin sesión), solo perfiles publicados; revalidables con ETag (If-None-Match → 304):
 //   GET  /profiles                200 { profiles }
 //   GET  /profiles/:profileId     200 { profile } · 404 profile_not_found
 // Del dueño (sesión obligatoria, 401 unauthorized; respuestas no cacheables). Solo actúan sobre el perfil de la
@@ -14,6 +14,7 @@
 // Los cuerpos son JSON (Content-Type obligatorio) y como máximo de 64 KiB.
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { etag } from "hono/etag";
 import { createMiddleware } from "hono/factory";
 import { validator } from "hono/validator";
 import type { Context } from "hono";
@@ -26,7 +27,8 @@ import type { Profiles } from "../application/profiles";
 import { InvalidProfileError, ProfileStateError } from "../domain/profile";
 import { parseProfileInput } from "./input";
 
-export const PUBLIC_CACHE_CONTROL = "public, max-age=60";
+// Los perfiles públicos cambian en cuanto su dueño los edita o publica: siempre se revalidan (ETag → 304).
+export const PUBLIC_CACHE_CONTROL = "public, no-cache";
 export const MAX_BODY_BYTES = 64 * 1024;
 
 export interface ArtisanProfilesRouterDeps {
@@ -71,6 +73,8 @@ export function createArtisanProfilesRouter(deps: ArtisanProfilesRouterDeps) {
   });
 
   return new Hono()
+    .use("/profiles", etag())
+    .use("/profiles/*", etag())
     .get("/profiles", async (c) => {
       c.header("Cache-Control", PUBLIC_CACHE_CONTROL);
       return c.json({ profiles: await deps.profiles.listPublicProfiles() }, 200);
