@@ -68,18 +68,35 @@ describe("errores no controlados (T22)", () => {
   });
 });
 
-describe("CORS (sin cambios: no se abre a orígenes ajenos)", () => {
-  test("GET con Origin ajeno no recibe Access-Control-Allow-Origin", async () => {
-    const res = await request("/api/auth/ok", { headers: { Origin: "https://evil.example" } });
-    expect(res.status).toBe(200);
-    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+describe("CORS (US-02.2.1)", () => {
+  // BETTER_AUTH_URL = http://localhost; bun test fija NODE_ENV=test: solo el origen de la API.
+  test("Origin ajeno: 403 sin Access-Control-Allow-Origin, también en el preflight", async () => {
+    for (const res of [
+      await request("/api/auth/ok", { headers: { Origin: "https://evil.example" } }),
+      await request("/api/auth/ok", {
+        method: "OPTIONS",
+        headers: { Origin: "https://evil.example", "Access-Control-Request-Method": "POST" },
+      }),
+    ]) {
+      expect(res.status).toBe(403);
+      expect(res.headers.get("access-control-allow-origin")).toBeNull();
+    }
   });
 
-  test("preflight OPTIONS con Origin ajeno no recibe Access-Control-Allow-Origin", async () => {
-    const res = await request("/api/auth/ok", {
-      method: "OPTIONS",
-      headers: { Origin: "https://evil.example", "Access-Control-Request-Method": "POST" },
-    });
+  test("el origen de la propia API recibe CORS con ese origen exacto", async () => {
+    const res = await request("/api/auth/ok", { headers: { Origin: "http://localhost" } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("access-control-allow-origin")).toBe("http://localhost");
+  });
+
+  test("en pruebas no se aceptan los orígenes de Vite (solo en development)", async () => {
+    const res = await request("/api/auth/ok", { headers: { Origin: "http://localhost:5173" } });
+    expect(res.status).toBe(403);
+  });
+
+  test("sin Origin, la API responde como siempre", async () => {
+    const res = await request("/api/auth/ok");
+    expect(res.status).toBe(200);
     expect(res.headers.get("access-control-allow-origin")).toBeNull();
   });
 });

@@ -3,10 +3,11 @@ import { STARTUP_MESSAGE } from "./runtime";
 // Después, la configuración validada, antes de cargar el resto (ver ./env.ts).
 import { env } from "./env";
 import { Hono } from "hono";
-import { cors } from "hono/cors";
 import { auth, setAuthLogSink } from "@ruwaqmaqui/auth";
+import { resolveAllowedOrigins } from "@ruwaqmaqui/config";
 import { createCraftTaxonomyModule } from "@ruwaqmaqui/craft-taxonomy";
 import { checkDatabaseConnection, closeDatabase, db } from "@ruwaqmaqui/db";
+import { createCorsMiddleware } from "./cors";
 import { createAuthLogSink, createErrorHandler, createServerErrorHandler } from "./errors";
 import { createHealthHandler, HEALTH_PATH } from "./health";
 import { logger } from "./logger";
@@ -24,7 +25,9 @@ app.onError(createErrorHandler());
 // pasa por CORS ni por Better Auth, y se registra antes de los estáticos de producción.
 app.get(HEALTH_PATH, createHealthHandler({ checkDatabase: checkDatabaseConnection }));
 
-app.use("/api/**", cors());
+// US-02.2.1: CORS solo para los orígenes de confianza (los mismos que Better Auth); cualquier otro Origin
+// recibe 403. "/api/*" (no "/api/**", que Hono no aplicaba).
+app.use("/api/*", createCorsMiddleware(resolveAllowedOrigins(env)));
 
 // Los errores no controlados de Better Auth llegan a app.onError (onAPIError.throw, T24).
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));

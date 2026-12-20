@@ -319,8 +319,9 @@ describe.skipIf(!url)("autenticación por HTTP sobre PostgreSQL", () => {
       jar,
       origin: "https://evil.example",
     });
+    // US-02.2.1: un Origin ajeno ya lo corta CORS, antes de llegar a Better Auth.
     expect(foreign.res.status).toBe(403);
-    expect(foreign.json.code).toBe("INVALID_ORIGIN");
+    expect(foreign.json).toEqual({ error: "origin_not_allowed" });
     // La sesión sigue intacta.
     expect((await call("GET", "/get-session", { jar })).json?.user).toBeDefined();
   });
