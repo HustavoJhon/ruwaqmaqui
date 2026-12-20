@@ -9,9 +9,10 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { is, SQL } from "drizzle-orm";
-import { getTableConfig, type PgTable } from "drizzle-orm/pg-core";
+import { getTableConfig, PgDialect, type PgTable } from "drizzle-orm/pg-core";
 import postgres from "postgres";
 import { testDatabaseUrl } from "../testing";
+import * as artisans from "./artisan-identity";
 import * as taxonomy from "./craft-taxonomy";
 import * as schema from "./identity";
 
@@ -27,15 +28,19 @@ const configs = [
   taxonomy.techniqueTerms,
   taxonomy.materialTerms,
   taxonomy.regionTerms,
+  artisans.artisanProfiles,
 ].map((t: PgTable) => getTableConfig(t));
 
 // Clave ordenable de una fila de las consultas al catálogo.
 const sorted = (rows: string[]) => [...rows].sort();
 
 // Valor por defecto esperado en information_schema.columns.column_default.
+const dialect = new PgDialect();
+// Valor por defecto tal como lo muestra PostgreSQL: SQL renderizado (now(), '{}'::uuid[]) y textos citados.
 const expectedDefault = (value: unknown): string | null => {
   if (value === undefined) return null;
-  if (is(value, SQL)) return "now()"; // defaultNow() es el único default SQL del esquema
+  if (is(value, SQL)) return dialect.sqlToQuery(value).sql;
+  if (typeof value === "string") return `'${value.replaceAll("'", "''")}'::text`;
   return String(value);
 };
 
@@ -115,6 +120,13 @@ describe.skipIf(!url)("migraciones aplicadas en PostgreSQL", () => {
           }),
         ];
         expect(sorted(rows.map((r) => r.def))).toEqual(sorted(expected));
+      });
+
+      test("restricciones CHECK declaradas en el esquema", async () => {
+        const rows = await sql<{ name: string }[]>`
+          select conname as name from pg_constraint
+          where conrelid = ${`public.${config.name}`}::regclass and contype = 'c'`;
+        expect(sorted(rows.map((r) => r.name))).toEqual(sorted(config.checks.map((c) => c.name)));
       });
 
       test("índices declarados en el esquema (además de los de PK y UNIQUE)", async () => {

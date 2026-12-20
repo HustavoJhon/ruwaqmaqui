@@ -12,7 +12,11 @@ const problem = url ? postgresUrlCheck("DATABASE_URL")(url) : undefined;
 if (problem) throw new Error(problem);
 
 export default defineConfig({
-  schema: ["./packages/db/schema/identity.ts", "./packages/db/schema/craft-taxonomy.ts"],
+  schema: [
+    "./packages/db/schema/identity.ts",
+    "./packages/db/schema/craft-taxonomy.ts",
+    "./packages/db/schema/artisan-identity.ts",
+  ],
   out: "./packages/db/migrations",
   dialect: "postgresql",
   ...(url ? { dbCredentials: { url } } : {}),
