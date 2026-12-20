@@ -60,4 +60,35 @@ describe("cliente de craft-taxonomy", () => {
     expect(error).toBeInstanceOf(CraftTaxonomyApiError);
     expect((error as CraftTaxonomyApiError).status).toBe(500);
   });
+
+  test("listMaterials y listRegions piden sus rutas y devuelven las listas", async () => {
+    const material = {
+      ...craft,
+      id: "01a2828e-5402-7020-8000-000000000001",
+      slug: "arcilla",
+      name: "Arcilla",
+    };
+    const region = {
+      id: "01a2828e-5402-7020-8000-000000000002",
+      countryCode: "PE",
+      slug: "puno",
+      name: "Puno",
+      locale: "es",
+    };
+    const { fetch, urls } = fakeFetch({
+      "/api/craft-taxonomy/materials": [200, { materials: [material] }],
+      "/api/craft-taxonomy/regions": [200, { regions: [region] }],
+    });
+    const client = createCraftTaxonomyClient({ baseUrl: "http://app.test", fetch });
+    expect(await client.listMaterials()).toEqual([material]);
+    expect(await client.listRegions()).toEqual([region]);
+    expect(urls).toEqual(["/api/craft-taxonomy/materials", "/api/craft-taxonomy/regions"]);
+    const failing = createCraftTaxonomyClient({
+      baseUrl: "http://app.test",
+      fetch: fakeFetch({ "/api/craft-taxonomy/regions": [503, {}] }).fetch,
+    });
+    expect(await failing.listRegions().catch((e: unknown) => e)).toBeInstanceOf(
+      CraftTaxonomyApiError,
+    );
+  });
 });

@@ -3,11 +3,13 @@
 import type {
   CraftTaxonomyRouter,
   CraftTermView,
+  MaterialTermView,
+  RegionTermView,
   TechniqueTermView,
 } from "@ruwaqmaqui/craft-taxonomy";
 import { hc } from "hono/client";
 
-export type { CraftTermView, TechniqueTermView };
+export type { CraftTermView, MaterialTermView, RegionTermView, TechniqueTermView };
 
 export interface CraftWithTechniques {
   craft: CraftTermView;
@@ -32,6 +34,18 @@ export function createCraftTaxonomyClient(options: { baseUrl: string; fetch?: ty
       const res = await client.crafts.$get();
       if (!res.ok) throw new CraftTaxonomyApiError(res.status);
       return (await res.json()).crafts;
+    },
+
+    async listMaterials(): Promise<MaterialTermView[]> {
+      const res = await client.materials.$get();
+      if (!res.ok) throw new CraftTaxonomyApiError(res.status);
+      return (await res.json()).materials;
+    },
+
+    async listRegions(): Promise<RegionTermView[]> {
+      const res = await client.regions.$get();
+      if (!res.ok) throw new CraftTaxonomyApiError(res.status);
+      return (await res.json()).regions;
     },
 
     /** El oficio y sus técnicas, o `null` si no existe (404). */
