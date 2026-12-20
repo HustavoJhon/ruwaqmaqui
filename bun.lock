@@ -53,6 +53,7 @@
       "name": "@ruwaqmaqui/web",
       "version": "0.0.0",
       "dependencies": {
+        "@ruwaqmaqui/artisan-identity": "workspace:*",
         "@ruwaqmaqui/craft-taxonomy": "workspace:*",
       },
     },
