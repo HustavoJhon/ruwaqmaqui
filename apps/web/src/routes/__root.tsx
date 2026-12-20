@@ -31,9 +31,11 @@ function Nav() {
   async function signOut() {
     setSigningOut(true);
     await authClient.signOut();
+    // Primero salir de la página actual: si es protegida (/account), invalidar antes volvería a ejecutar su
+    // loader sin sesión y redirigiría al login en lugar de a la portada.
+    await navigate({ to: "/" });
     await router.invalidate();
     setSigningOut(false);
-    await navigate({ to: "/" });
   }
 
   return (
