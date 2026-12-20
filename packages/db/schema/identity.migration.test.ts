@@ -25,6 +25,8 @@ const configs = [
   schema.verifications,
   taxonomy.craftTerms,
   taxonomy.techniqueTerms,
+  taxonomy.materialTerms,
+  taxonomy.regionTerms,
 ].map((t: PgTable) => getTableConfig(t));
 
 // Clave ordenable de una fila de las consultas al catálogo.
@@ -65,20 +67,30 @@ describe.skipIf(!url)("migraciones aplicadas en PostgreSQL", () => {
     expect(sorted(rows.map((r) => r.name))).toEqual(sorted(configs.map((c) => c.name)));
   });
 
+  // Nombre de tipo de PostgreSQL (format_type) para el tipo que declara Drizzle: incluye longitud y arrays.
+  const pgTypeName = (drizzleType: string) =>
+    drizzleType.replace(/^char\((\d+)\)/, "character($1)");
+
   for (const config of configs) {
     describe(config.name, () => {
       test("columnas: nombre, tipo, NOT NULL y valor por defecto", async () => {
         const rows = await sql<
           { name: string; type: string; nullable: string; def: string | null }[]
         >`
-          select column_name as name, data_type as type, is_nullable as nullable, column_default as def
-          from information_schema.columns
-          where table_schema = 'public' and table_name = ${config.name}`;
+          select c.column_name as name,
+                 format_type(a.atttypid, a.atttypmod) as type,
+                 c.is_nullable as nullable,
+                 c.column_default as def
+          from information_schema.columns c
+          join pg_attribute a
+            on a.attrelid = (quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass
+           and a.attname = c.column_name
+          where c.table_schema = 'public' and c.table_name = ${config.name}`;
         const actual = sorted(rows.map((r) => `${r.name}|${r.type}|${r.nullable}|${r.def}`));
         const expected = sorted(
           config.columns.map(
             (c) =>
-              `${c.name}|${c.getSQLType()}|${c.notNull ? "NO" : "YES"}|${expectedDefault(c.default)}`,
+              `${c.name}|${pgTypeName(c.getSQLType())}|${c.notNull ? "NO" : "YES"}|${expectedDefault(c.default)}`,
           ),
         );
         expect(actual).toEqual(expected);
