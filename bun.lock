@@ -62,6 +62,10 @@
     "modules/artisan-identity": {
       "name": "@ruwaqmaqui/artisan-identity",
       "version": "0.0.0",
+      "dependencies": {
+        "@ruwaqmaqui/core": "workspace:*",
+        "@ruwaqmaqui/db": "workspace:*",
+      },
     },
     "modules/catalog": {
       "name": "@ruwaqmaqui/catalog",
