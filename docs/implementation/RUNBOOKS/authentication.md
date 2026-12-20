@@ -84,7 +84,7 @@ La suite HTTP:
 | Petición a `/api/*`                                                     | Respuesta                                                                                                                                                                |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Sin cabecera `Origin` (GET del mismo origen, curl, servidor a servidor) | Pasa sin cabeceras CORS                                                                                                                                                  |
-| `Origin` de confianza (ver `RUNBOOKS/configuration.md`)                 | `Access-Control-Allow-Origin: <ese origen>` y `Access-Control-Allow-Credentials: true`. El preflight responde 204 con `GET,POST,OPTIONS`, `Content-Type` y `max-age` 600 |
+| `Origin` de confianza (ver `RUNBOOKS/configuration.md`)                 | `Access-Control-Allow-Origin: <ese origen>` y `Access-Control-Allow-Credentials: true`. El preflight responde 204 con `GET,POST,PUT,DELETE,OPTIONS`, `Content-Type` y `max-age` 600 |
 | Cualquier otro `Origin`, incluido `null`                                | 403 `{"error":"origin_not_allowed"}`, sin cabeceras CORS y sin llegar a Better Auth ni a otro handler                                                                    |
 
 - Todas las respuestas llevan `Vary: Origin`. `/health` está fuera de `/api` y no pasa por CORS.

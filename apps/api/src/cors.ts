@@ -19,7 +19,7 @@ export function createCorsMiddleware(allowedOrigins: readonly string[]): Middlew
   const withCors = cors({
     origin: (origin) => (allowed.has(origin) ? origin : null),
     credentials: true,
-    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type"],
     maxAge: CORS_MAX_AGE_SECONDS,
   });

@@ -67,7 +67,7 @@ describe("CORS de /api/* con orígenes permitidos", () => {
     expect(handled).toBe(before);
     expect(res.headers.get("access-control-allow-origin")).toBe(WEB);
     expect(res.headers.get("access-control-allow-credentials")).toBe("true");
-    expect(res.headers.get("access-control-allow-methods")).toBe("GET,POST,OPTIONS");
+    expect(res.headers.get("access-control-allow-methods")).toBe("GET,POST,PUT,DELETE,OPTIONS");
     expect(res.headers.get("access-control-allow-headers")?.toLowerCase()).toBe("content-type");
     expect(res.headers.get("access-control-max-age")).toBe(String(CORS_MAX_AGE_SECONDS));
   });
