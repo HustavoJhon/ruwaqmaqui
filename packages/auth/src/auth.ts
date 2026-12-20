@@ -4,7 +4,7 @@
 // lanza un EnvError y Better Auth nunca llega a usar su secreto predeterminado.
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { loadAuthEnv } from "@ruwaqmaqui/config";
+import { loadAuthEnv, resolveAllowedOrigins } from "@ruwaqmaqui/config";
 import { db, schema } from "@ruwaqmaqui/db";
 import { authLog } from "./log";
 
@@ -13,6 +13,9 @@ const env = loadAuthEnv();
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
+  // US-02.2.1: los mismos orígenes que acepta CORS en apps/api. Un POST con otro Origin sigue recibiendo
+  // 403 INVALID_ORIGIN (CSRF). Sin esta lista, solo se confiaba en el origen de baseURL.
+  trustedOrigins: resolveAllowedOrigins(env),
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {

@@ -62,22 +62,22 @@ describe("configuración de Better Auth (sin infraestructura)", () => {
     },
   );
 
-  test("con configuración válida, Better Auth usa exactamente el secreto y la URL validados", async () => {
-    const r = await run(
-      BASE,
-      `const { auth } = await import("./src/auth");
+  const inspect = `const { auth } = await import("./src/auth");
        const ctx = await auth.$context;
        const { closeDatabase } = await import("@ruwaqmaqui/db");
        await closeDatabase();
        console.log(JSON.stringify({
          sameSecret: ctx.secret === process.env.BETTER_AUTH_SECRET,
          baseURL: ctx.baseURL,
-         trustedOrigins: ctx.trustedOrigins,
+         trustedOrigins: [...new Set(ctx.trustedOrigins)],
          secure: ctx.authCookies.sessionToken.attributes.secure,
-       }));`,
-    );
+       }));`;
+  const lastJson = (stdout: string) => JSON.parse(stdout.trim().split("\n").at(-1) ?? "{}");
+
+  test("con configuración válida, Better Auth usa exactamente el secreto y la URL validados", async () => {
+    const r = await run({ ...BASE, NODE_ENV: "test" }, inspect);
     expect(r.exitCode).toBe(0);
-    expect(JSON.parse(r.stdout.trim().split("\n").at(-1) ?? "{}")).toEqual({
+    expect(lastJson(r.stdout)).toEqual({
       sameSecret: true,
       baseURL: "http://127.0.0.1:3999/api/auth",
       trustedOrigins: ["http://127.0.0.1:3999"],
@@ -87,5 +87,33 @@ describe("configuración de Better Auth (sin infraestructura)", () => {
     expect(r.output).not.toContain("Base URL is not set");
     expect(r.output).not.toMatch(/default secret|at least 32 characters/i);
     expect(r.output).not.toContain(MARK);
+  });
+
+  // US-02.2.1: trustedOrigins (CSRF) es la misma lista que acepta CORS en apps/api.
+  test.each([
+    [
+      "development: la API y Vite",
+      "development",
+      undefined,
+      ["http://127.0.0.1:3999", "http://localhost:5173", "http://127.0.0.1:5173"],
+    ],
+    ["test: solo la API", "test", undefined, ["http://127.0.0.1:3999"]],
+    [
+      "producción: la API y solo los orígenes configurados",
+      "production",
+      "https://web.example.com",
+      ["http://127.0.0.1:3999", "https://web.example.com"],
+    ],
+  ])("trustedOrigins en %s", async (_, NODE_ENV, CORS_ALLOWED_ORIGINS, expected) => {
+    const r = await run({ ...BASE, NODE_ENV, CORS_ALLOWED_ORIGINS }, inspect);
+    expect(r.exitCode).toBe(0);
+    expect(lastJson(r.stdout).trustedOrigins).toEqual(expected);
+  });
+
+  test("CORS_ALLOWED_ORIGINS con comodín: Better Auth no llega a cargarse", async () => {
+    const r = await run({ ...BASE, CORS_ALLOWED_ORIGINS: "*" }, importAuth);
+    expect(r.exitCode).not.toBe(0);
+    expect(r.output).toContain("no admite comodines");
+    expect(r.output).not.toContain("importado");
   });
 });
