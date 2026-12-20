@@ -21,8 +21,8 @@ function Home() {
             Meet the artisans
           </Link>
           {user ? (
-            <Link to="/account" className="button button-secondary">
-              Your account
+            <Link to="/profile" className="button button-secondary">
+              Your artisan profile
             </Link>
           ) : (
             <Link to="/register" className="button button-secondary">

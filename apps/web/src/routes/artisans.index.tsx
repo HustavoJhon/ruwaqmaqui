@@ -28,7 +28,7 @@ function Artisans() {
         <div className="empty-state">
           <p>No artisan profiles have been published yet.</p>
           <p>
-            Are you an artisan? <Link to="/register">Start your profile</Link>.
+            Are you an artisan? <Link to="/profile">Start your profile</Link>.
           </p>
         </div>
       ) : (

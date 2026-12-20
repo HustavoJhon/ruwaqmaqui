@@ -13,8 +13,10 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProfileIndexRouteImport } from './routes/profile.index'
 import { Route as CraftsIndexRouteImport } from './routes/crafts.index'
 import { Route as ArtisansIndexRouteImport } from './routes/artisans.index'
+import { Route as ProfilePreviewRouteImport } from './routes/profile.preview'
 import { Route as CraftsCraftIdRouteImport } from './routes/crafts.$craftId'
 import { Route as ArtisansProfileIdRouteImport } from './routes/artisans.$profileId'
 
@@ -38,6 +40,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileIndexRoute = ProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CraftsIndexRoute = CraftsIndexRouteImport.update({
   id: '/crafts/',
   path: '/crafts/',
@@ -46,6 +53,11 @@ const CraftsIndexRoute = CraftsIndexRouteImport.update({
 const ArtisansIndexRoute = ArtisansIndexRouteImport.update({
   id: '/artisans/',
   path: '/artisans/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilePreviewRoute = ProfilePreviewRouteImport.update({
+  id: '/profile/preview',
+  path: '/profile/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CraftsCraftIdRoute = CraftsCraftIdRouteImport.update({
@@ -66,8 +78,10 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/artisans/$profileId': typeof ArtisansProfileIdRoute
   '/crafts/$craftId': typeof CraftsCraftIdRoute
+  '/profile/preview': typeof ProfilePreviewRoute
   '/artisans/': typeof ArtisansIndexRoute
   '/crafts/': typeof CraftsIndexRoute
+  '/profile/': typeof ProfileIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -76,8 +90,10 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/artisans/$profileId': typeof ArtisansProfileIdRoute
   '/crafts/$craftId': typeof CraftsCraftIdRoute
+  '/profile/preview': typeof ProfilePreviewRoute
   '/artisans': typeof ArtisansIndexRoute
   '/crafts': typeof CraftsIndexRoute
+  '/profile': typeof ProfileIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -87,8 +103,10 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/artisans/$profileId': typeof ArtisansProfileIdRoute
   '/crafts/$craftId': typeof CraftsCraftIdRoute
+  '/profile/preview': typeof ProfilePreviewRoute
   '/artisans/': typeof ArtisansIndexRoute
   '/crafts/': typeof CraftsIndexRoute
+  '/profile/': typeof ProfileIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,8 +117,10 @@ export interface FileRouteTypes {
     | '/register'
     | '/artisans/$profileId'
     | '/crafts/$craftId'
+    | '/profile/preview'
     | '/artisans/'
     | '/crafts/'
+    | '/profile/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -109,8 +129,10 @@ export interface FileRouteTypes {
     | '/register'
     | '/artisans/$profileId'
     | '/crafts/$craftId'
+    | '/profile/preview'
     | '/artisans'
     | '/crafts'
+    | '/profile'
   id:
     | '__root__'
     | '/'
@@ -119,8 +141,10 @@ export interface FileRouteTypes {
     | '/register'
     | '/artisans/$profileId'
     | '/crafts/$craftId'
+    | '/profile/preview'
     | '/artisans/'
     | '/crafts/'
+    | '/profile/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -130,8 +154,10 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ArtisansProfileIdRoute: typeof ArtisansProfileIdRoute
   CraftsCraftIdRoute: typeof CraftsCraftIdRoute
+  ProfilePreviewRoute: typeof ProfilePreviewRoute
   ArtisansIndexRoute: typeof ArtisansIndexRoute
   CraftsIndexRoute: typeof CraftsIndexRoute
+  ProfileIndexRoute: typeof ProfileIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,6 +190,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/': {
+      id: '/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof ProfileIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/crafts/': {
       id: '/crafts/'
       path: '/crafts'
@@ -176,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/artisans'
       fullPath: '/artisans/'
       preLoaderRoute: typeof ArtisansIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/preview': {
+      id: '/profile/preview'
+      path: '/profile/preview'
+      fullPath: '/profile/preview'
+      preLoaderRoute: typeof ProfilePreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/crafts/$craftId': {
@@ -202,8 +242,10 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ArtisansProfileIdRoute: ArtisansProfileIdRoute,
   CraftsCraftIdRoute: CraftsCraftIdRoute,
+  ProfilePreviewRoute: ProfilePreviewRoute,
   ArtisansIndexRoute: ArtisansIndexRoute,
   CraftsIndexRoute: CraftsIndexRoute,
+  ProfileIndexRoute: ProfileIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

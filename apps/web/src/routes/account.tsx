@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { authClient } from "../lib/auth";
 
 export const Route = createFileRoute("/account")({
@@ -31,10 +31,13 @@ function Account() {
           )}
         </dd>
       </dl>
+      <p>
+        <Link to="/profile">Your artisan profile →</Link>
+      </p>
       {!user.emailVerified && (
         <p className="note">
-          Email verification is not available yet. You'll need a verified email to create an artisan
-          profile.
+          Email verification is not available yet. You can create and edit your artisan profile as a
+          draft, but it can only be published once your email is verified.
         </p>
       )}
     </main>

@@ -50,6 +50,7 @@ function Nav() {
       <Link to="/crafts">Crafts</Link>
       {user ? (
         <>
+          <Link to="/profile">My profile</Link>
           <Link to="/account">Account</Link>
           <button type="button" className="link-button" onClick={signOut} disabled={signingOut}>
             {signingOut ? "Signing out…" : "Sign out"}
