@@ -102,7 +102,10 @@ function ProfileEditor() {
         profile ? artisanProfiles.update(content) : artisanProfiles.create(content)
       }
       onSaved={(saved) => {
-        if (!profile) setMessage({ kind: "ok", text: "Draft created. Only you can see it." });
+        // El aviso de publicación anterior deja de ser cierto tras editar: se sustituye o se retira.
+        setMessage(
+          profile ? undefined : { kind: "ok", text: "Draft created. Only you can see it." },
+        );
         setProfile(saved);
       }}
       onDirtyChange={setDirty}
