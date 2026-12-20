@@ -3,8 +3,11 @@ import { STARTUP_MESSAGE } from "./runtime";
 // Después, la configuración validada, antes de cargar el resto (ver ./env.ts).
 import { env } from "./env";
 import { Hono } from "hono";
+import { resolve as resolvePath } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createArtisanIdentityModule } from "@ruwaqmaqui/artisan-identity";
 import { auth, setAuthLogSink } from "@ruwaqmaqui/auth";
+import { createCatalogModule } from "@ruwaqmaqui/catalog";
 import { resolveAllowedOrigins } from "@ruwaqmaqui/config";
 import { createCraftTaxonomyModule } from "@ruwaqmaqui/craft-taxonomy";
 import { checkDatabaseConnection, closeDatabase, db } from "@ruwaqmaqui/db";
@@ -40,12 +43,32 @@ app.route("/api/craft-taxonomy", craftTaxonomy.router);
 
 // EPIC-03: perfiles de artesano (modules/artisan-identity). Lee la taxonomía por sus queries públicas y la
 // cuenta de la sesión de Better Auth; el módulo no importa ninguno de los dos.
+const resolveAccount = createSessionAccountResolver((headers) => auth.api.getSession({ headers }));
+const artisanIdentity = createArtisanIdentityModule({
+  db,
+  taxonomy: craftTaxonomy.queries,
+  resolveAccount,
+});
+app.route("/api/artisan-profiles", artisanIdentity.router);
+
+// EPIC-08: catálogo de productos (modules/catalog). Recibe de artisan-identity el perfil de la cuenta y los
+// artesanos publicados, y de craft-taxonomy el vocabulario; las fotos, en disco (MEDIA_STORAGE_DIR, relativo
+// a la raíz del repositorio si no es absoluto).
+const CATALOG_PATH = "/api/catalog";
+const repositoryRoot = fileURLToPath(new URL("../../../", import.meta.url));
 app.route(
-  "/api/artisan-profiles",
-  createArtisanIdentityModule({
+  CATALOG_PATH,
+  createCatalogModule({
     db,
+    basePath: CATALOG_PATH,
+    media: { directory: resolvePath(repositoryRoot, env.MEDIA_STORAGE_DIR) },
+    artisans: {
+      getOwnProfile: artisanIdentity.queries.getArtisanProfileByAccount,
+      getPublicCards: artisanIdentity.queries.getPublicArtisanCards,
+      listPublishedIds: artisanIdentity.queries.listPublishedArtisanIds,
+    },
     taxonomy: craftTaxonomy.queries,
-    resolveAccount: createSessionAccountResolver((headers) => auth.api.getSession({ headers })),
+    resolveAccount,
   }).router,
 );
 

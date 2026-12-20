@@ -39,6 +39,7 @@
       "dependencies": {
         "@ruwaqmaqui/artisan-identity": "workspace:*",
         "@ruwaqmaqui/auth": "workspace:*",
+        "@ruwaqmaqui/catalog": "workspace:*",
         "@ruwaqmaqui/config": "workspace:*",
         "@ruwaqmaqui/core": "workspace:*",
         "@ruwaqmaqui/craft-taxonomy": "workspace:*",
