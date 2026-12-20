@@ -3,11 +3,13 @@
 import { describe, expect, test } from "bun:test";
 import {
   BETTER_AUTH_DEFAULT_SECRET,
+  DEV_WEB_ORIGINS,
   EnvError,
   loadAuthEnv,
   loadDatabaseEnv,
   loadServerEnv,
   MIN_AUTH_SECRET_LENGTH,
+  resolveAllowedOrigins,
 } from "./env";
 
 // Marca que no debe aparecer nunca en un mensaje de error.
@@ -121,7 +123,12 @@ describe("BETTER_AUTH_URL", () => {
 
 describe("configuración completa del servidor", () => {
   test("válida: PORT y NODE_ENV toman sus valores por defecto", () => {
-    expect(loadServerEnv(valid)).toEqual({ ...valid, PORT: 3000, NODE_ENV: "development" });
+    expect(loadServerEnv(valid)).toEqual({
+      ...valid,
+      PORT: 3000,
+      NODE_ENV: "development",
+      CORS_ALLOWED_ORIGINS: [],
+    });
   });
 
   test("PORT y NODE_ENV explícitos", () => {
@@ -166,5 +173,101 @@ describe("configuración completa del servidor", () => {
   test("las variables ajenas al esquema se ignoran y no se devuelven", () => {
     const env = loadServerEnv({ ...valid, OTRA_VARIABLE: MARK });
     expect(JSON.stringify(env)).not.toContain(`OTRA_VARIABLE`);
+  });
+});
+
+describe("CORS_ALLOWED_ORIGINS (US-02.2.1)", () => {
+  const origins = (value: string | undefined, NODE_ENV?: string) =>
+    loadServerEnv({ ...valid, CORS_ALLOWED_ORIGINS: value, NODE_ENV }).CORS_ALLOWED_ORIGINS;
+
+  test("omitida o vacía: ningún origen adicional", () => {
+    expect(origins(undefined)).toEqual([]);
+    expect(origins("")).toEqual([]);
+    expect(origins("   ")).toEqual([]);
+  });
+
+  test("lista de orígenes exactos, con espacios tolerados y sin duplicados", () => {
+    expect(
+      origins(" https://web.example.com , http://localhost:4173,https://web.example.com"),
+    ).toEqual(["https://web.example.com", "http://localhost:4173"]);
+  });
+
+  test.each([
+    ["el comodín *", "*", "no admite comodines"],
+    ["un subdominio comodín", "https://*.example.com", "no admite comodines"],
+    ["un elemento vacío", "https://a.example,,https://b.example", "está vacío"],
+    ["una barra final", "https://web.example.com/", "origen exacto"],
+    ["una ruta", "https://web.example.com/app", "origen exacto"],
+    ["una consulta", "https://web.example.com?x=1", "origen exacto"],
+    ["mayúsculas en el host", "https://Web.Example.com", "origen exacto"],
+    ["el puerto por defecto explícito", "https://web.example.com:443", "origen exacto"],
+    ["credenciales", "https://user:pass@web.example.com", "credenciales"],
+    ["otro esquema", "ftp://web.example.com", "http:// o https://"],
+    ["texto sin esquema", "web.example.com", "http:// o https://"],
+    ["la cadena null", "null", "http:// o https://"],
+  ])("rechaza %s", (_, value, expected) => {
+    const e = errorOf(() => loadServerEnv({ ...valid, CORS_ALLOWED_ORIGINS: value }));
+    expect(e.variables).toEqual(["CORS_ALLOWED_ORIGINS"]);
+    expect(e.message).toContain(expected);
+  });
+
+  test("el error indica la posición, no el valor", () => {
+    const e = errorOf(() =>
+      loadServerEnv({ ...valid, CORS_ALLOWED_ORIGINS: `https://ok.example,https://${MARK}/x` }),
+    );
+    expect(e.message).toContain("elemento 2");
+    expect(e.message).not.toContain(MARK);
+  });
+
+  test("en producción solo admite https://", () => {
+    expect(origins("https://web.example.com", "production")).toEqual(["https://web.example.com"]);
+    const e = errorOf(() =>
+      loadServerEnv({
+        ...valid,
+        NODE_ENV: "production",
+        CORS_ALLOWED_ORIGINS: "https://web.example.com,http://web.example.com",
+      }),
+    );
+    expect(e.variables).toEqual(["CORS_ALLOWED_ORIGINS"]);
+    expect(e.message).toContain("solo admite orígenes https://");
+  });
+
+  test("loadAuthEnv también la valida (Better Auth usa la misma lista)", () => {
+    const e = errorOf(() => loadAuthEnv({ ...valid, CORS_ALLOWED_ORIGINS: "*" }));
+    expect(e.variables).toEqual(["CORS_ALLOWED_ORIGINS"]);
+  });
+});
+
+describe("resolveAllowedOrigins", () => {
+  const resolve = (NODE_ENV: string, CORS_ALLOWED_ORIGINS?: string, url = valid.BETTER_AUTH_URL) =>
+    resolveAllowedOrigins(
+      loadAuthEnv({ ...valid, BETTER_AUTH_URL: url, NODE_ENV, CORS_ALLOWED_ORIGINS }),
+    );
+
+  test("desarrollo: la API y el servidor de Vite", () => {
+    expect(resolve("development")).toEqual(["http://127.0.0.1:3000", ...DEV_WEB_ORIGINS]);
+  });
+
+  test("producción: solo la API y los orígenes configurados; nunca los locales de Vite", () => {
+    expect(resolve("production", undefined, "https://api.example.com")).toEqual([
+      "https://api.example.com",
+    ]);
+    const list = resolve("production", "https://web.example.com", "https://api.example.com/base/");
+    expect(list).toEqual(["https://api.example.com", "https://web.example.com"]);
+    for (const dev of DEV_WEB_ORIGINS) expect(list).not.toContain(dev);
+  });
+
+  test("pruebas: sin orígenes de Vite", () => {
+    expect(resolve("test")).toEqual(["http://127.0.0.1:3000"]);
+  });
+
+  test("nunca contiene un comodín ni duplicados", () => {
+    const list = resolve("development", "http://localhost:5173,http://127.0.0.1:3000");
+    expect(list).toEqual([
+      "http://127.0.0.1:3000",
+      "http://localhost:5173",
+      "http://127.0.0.1:5173",
+    ]);
+    expect(list.some((o) => o.includes("*"))).toBe(false);
   });
 });

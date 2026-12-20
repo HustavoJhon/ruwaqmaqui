@@ -84,6 +84,67 @@ const authFields = {
   ),
 };
 
+/** Orígenes de la web en desarrollo (servidor de Vite, apps/web/vite.config.ts). Solo con NODE_ENV=development. */
+export const DEV_WEB_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"] as const;
+
+/**
+ * CORS_ALLOWED_ORIGINS (US-02.2.1): orígenes adicionales autorizados, separados por comas. Cada uno debe ser
+ * un origen exacto (`https://web.example.com`, `http://localhost:4173`): sin comodines, ruta, barra final,
+ * consulta ni credenciales. Vacía u omitida: ninguno adicional.
+ */
+const corsAllowedOrigins = z.preprocess(
+  (value) => (value === undefined ? "" : value),
+  z.string().transform((value, ctx) => {
+    if (value.trim() === "") return [] as string[];
+    const origins: string[] = [];
+    value.split(",").forEach((raw, index) => {
+      const item = raw.trim();
+      const where = `CORS_ALLOWED_ORIGINS (elemento ${index + 1})`;
+      const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+      if (item === "") return fail(`${where} está vacío: revisa las comas.`);
+      if (item.includes("*"))
+        return fail(`${where} no admite comodines (*): enumera cada origen permitido.`);
+      const url = parseUrl(item);
+      if (!url || (url.protocol !== "http:" && url.protocol !== "https:"))
+        return fail(`${where} debe ser un origen http:// o https:// válido.`);
+      if (url.username || url.password) return fail(`${where} no debe incluir credenciales.`);
+      if (url.origin !== item)
+        return fail(
+          `${where} debe ser un origen exacto (esquema://host[:puerto]), sin ruta, barra final, consulta ni fragmento.`,
+        );
+      if (!origins.includes(item)) origins.push(item);
+    });
+    return origins;
+  }),
+);
+
+const nodeEnv = z.preprocess(
+  (value) => (value === "" || value === undefined ? "development" : value),
+  z.enum(["development", "test", "production"], {
+    error: "NODE_ENV debe ser development, test o production.",
+  }),
+);
+
+// Necesarias para calcular los orígenes de confianza: las usan CORS (apps/api) y Better Auth (packages/auth).
+const originFields = {
+  NODE_ENV: nodeEnv,
+  CORS_ALLOWED_ORIGINS: corsAllowedOrigins,
+};
+
+/** En producción solo se autorizan orígenes https: una web en http:// expondría la cookie de sesión. */
+function productionOriginsAreHttps(
+  env: { NODE_ENV: string; CORS_ALLOWED_ORIGINS: string[] },
+  ctx: z.RefinementCtx,
+) {
+  if (env.NODE_ENV !== "production") return;
+  if (env.CORS_ALLOWED_ORIGINS.some((origin) => !origin.startsWith("https://")))
+    ctx.addIssue({
+      code: "custom",
+      path: ["CORS_ALLOWED_ORIGINS"],
+      message: "En producción, CORS_ALLOWED_ORIGINS solo admite orígenes https://.",
+    });
+}
+
 const serverFields = {
   PORT: z.preprocess(
     (value) => (value === "" || value === undefined ? "3000" : value),
@@ -95,17 +156,15 @@ const serverFields = {
         error: "PORT debe ser un número entero entre 1 y 65535.",
       }),
   ),
-  NODE_ENV: z.preprocess(
-    (value) => (value === "" || value === undefined ? "development" : value),
-    z.enum(["development", "test", "production"], {
-      error: "NODE_ENV debe ser development, test o production.",
-    }),
-  ),
 };
 
 export const databaseEnvSchema = z.object(databaseFields);
-export const authEnvSchema = z.object(authFields);
-export const serverEnvSchema = z.object({ ...databaseFields, ...authFields, ...serverFields });
+export const authEnvSchema = z
+  .object({ ...authFields, ...originFields })
+  .superRefine(productionOriginsAreHttps);
+export const serverEnvSchema = z
+  .object({ ...databaseFields, ...authFields, ...serverFields, ...originFields })
+  .superRefine(productionOriginsAreHttps);
 
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 export type AuthEnv = z.infer<typeof authEnvSchema>;
@@ -141,3 +200,21 @@ export const loadDatabaseEnv = (source: Source = process.env): DatabaseEnv =>
 export const loadAuthEnv = (source: Source = process.env): AuthEnv => load(authEnvSchema, source);
 export const loadServerEnv = (source: Source = process.env): ServerEnv =>
   load(serverEnvSchema, source);
+
+/**
+ * Orígenes de confianza (US-02.2.1), la misma lista para CORS y para la protección CSRF de Better Auth:
+ * - el de la propia API (`BETTER_AUTH_URL`), que sirve la web en producción;
+ * - los de `CORS_ALLOWED_ORIGINS`, explícitos;
+ * - solo en desarrollo, los del servidor de Vite (`DEV_WEB_ORIGINS`).
+ * Nunca un comodín.
+ */
+export function resolveAllowedOrigins(
+  env: Pick<AuthEnv, "BETTER_AUTH_URL" | "NODE_ENV" | "CORS_ALLOWED_ORIGINS">,
+): string[] {
+  const origins = [
+    new URL(env.BETTER_AUTH_URL).origin,
+    ...env.CORS_ALLOWED_ORIGINS,
+    ...(env.NODE_ENV === "development" ? DEV_WEB_ORIGINS : []),
+  ];
+  return [...new Set(origins)];
+}
