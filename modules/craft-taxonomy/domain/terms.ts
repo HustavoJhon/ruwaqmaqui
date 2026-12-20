@@ -114,3 +114,70 @@ export class TechniqueTerm {
     return { id, craftId, slug, name, description, locale };
   }
 }
+
+/** Material con el que se trabaja (fibra, arcilla, metal…). Misma forma y reglas que un oficio. */
+export class MaterialTerm {
+  private constructor(
+    readonly id: string,
+    readonly slug: string,
+    readonly name: string,
+    readonly description: string,
+    readonly locale: string,
+  ) {
+    Object.freeze(this);
+  }
+
+  static create(input: Omit<CraftTermProps, "id">): MaterialTerm {
+    return MaterialTerm.restore({ ...input, id: generateId() });
+  }
+
+  static restore(props: CraftTermProps): MaterialTerm {
+    const p = validateCommon(props, "Un material");
+    return new MaterialTerm(p.id, p.slug, p.name, p.description, p.locale);
+  }
+
+  toProps(): CraftTermProps {
+    const { id, slug, name, description, locale } = this;
+    return { id, slug, name, description, locale };
+  }
+}
+
+export interface RegionTermProps {
+  id: string;
+  /** País en ISO 3166-1 alfa-2 (ADR-0004). */
+  countryCode: string;
+  slug: string;
+  name: string;
+  locale: string;
+}
+
+const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
+
+/** Región de origen (en Perú, el departamento). Su slug es único dentro de su país. */
+export class RegionTerm {
+  private constructor(
+    readonly id: string,
+    readonly countryCode: string,
+    readonly slug: string,
+    readonly name: string,
+    readonly locale: string,
+  ) {
+    Object.freeze(this);
+  }
+
+  static create(input: Omit<RegionTermProps, "id">): RegionTerm {
+    return RegionTerm.restore({ ...input, id: generateId() });
+  }
+
+  static restore(props: RegionTermProps): RegionTerm {
+    if (!COUNTRY_CODE_PATTERN.test(props.countryCode))
+      throw new InvalidTermError("El país debe ser un código ISO 3166-1 alfa-2 (por ejemplo PE).");
+    const p = validateCommon({ ...props, description: "" }, "Una región");
+    return new RegionTerm(p.id, props.countryCode, p.slug, p.name, p.locale);
+  }
+
+  toProps(): RegionTermProps {
+    const { id, countryCode, slug, name, locale } = this;
+    return { id, countryCode, slug, name, locale };
+  }
+}

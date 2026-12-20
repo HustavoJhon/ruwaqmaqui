@@ -28,7 +28,7 @@ export function buildSeedTerms(seed: readonly CraftSeed[] = CRAFT_SEED) {
 }
 
 /** `(tabla.c1, …) IS DISTINCT FROM (excluded.c1, …)`: solo actualiza si algún valor cambió. */
-const changed = (table: string, columns: string[]) =>
+export const changedColumns = (table: string, columns: string[]) =>
   sql.raw(
     `(${columns.map((c) => `"${table}"."${c}"`).join(", ")}) is distinct from ` +
       `(${columns.map((c) => `excluded."${c}"`).join(", ")})`,
@@ -55,7 +55,7 @@ export async function seedCraftTaxonomy(
             locale: sql`excluded.locale`,
             updatedAt: sql`now()`,
           },
-          setWhere: changed("craft_terms", ["slug", "name", "description", "locale"]),
+          setWhere: changedColumns("craft_terms", ["slug", "name", "description", "locale"]),
         })
         .returning({ id: craftTerms.id });
       written += rows.length;
@@ -74,7 +74,7 @@ export async function seedCraftTaxonomy(
             locale: sql`excluded.locale`,
             updatedAt: sql`now()`,
           },
-          setWhere: changed("technique_terms", [
+          setWhere: changedColumns("technique_terms", [
             "craft_id",
             "slug",
             "name",

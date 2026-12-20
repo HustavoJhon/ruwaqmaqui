@@ -1,9 +1,14 @@
 // Implementación Drizzle del puerto de lectura (application/ports.ts). Sin JOIN contra tablas de otros
 // módulos: cada consumidor pasa por el contrato público (docs/architecture/03-dependencias).
-import { craftTerms, techniqueTerms } from "@ruwaqmaqui/db/schema/craft-taxonomy";
+import {
+  craftTerms,
+  materialTerms,
+  regionTerms,
+  techniqueTerms,
+} from "@ruwaqmaqui/db/schema/craft-taxonomy";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { CraftTaxonomyReader } from "../application/ports";
-import { CraftTerm, TechniqueTerm } from "../domain/terms";
+import { CraftTerm, MaterialTerm, RegionTerm, TechniqueTerm } from "../domain/terms";
 import type { Database } from "./database";
 
 const craftColumns = {
@@ -58,5 +63,35 @@ export class DrizzleCraftTaxonomyRepository implements CraftTaxonomyReader {
       )
       .orderBy(asc(techniqueTerms.slug));
     return rows.map((row) => TechniqueTerm.restore(row));
+  }
+
+  async listMaterials(): Promise<MaterialTerm[]> {
+    const rows = await this.db
+      .select({
+        id: materialTerms.id,
+        slug: materialTerms.slug,
+        name: materialTerms.name,
+        description: materialTerms.description,
+        locale: materialTerms.locale,
+      })
+      .from(materialTerms)
+      .where(isNull(materialTerms.deletedAt))
+      .orderBy(asc(materialTerms.slug));
+    return rows.map((row) => MaterialTerm.restore(row));
+  }
+
+  async listRegions(): Promise<RegionTerm[]> {
+    const rows = await this.db
+      .select({
+        id: regionTerms.id,
+        countryCode: regionTerms.countryCode,
+        slug: regionTerms.slug,
+        name: regionTerms.name,
+        locale: regionTerms.locale,
+      })
+      .from(regionTerms)
+      .where(isNull(regionTerms.deletedAt))
+      .orderBy(asc(regionTerms.countryCode), asc(regionTerms.slug));
+    return rows.map((row) => RegionTerm.restore(row));
   }
 }

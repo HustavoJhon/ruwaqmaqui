@@ -23,6 +23,10 @@ const router = createCraftTaxonomyRouter({
   listCrafts: async () => [ceramica],
   getCraftTerm: async (id) => (id === ceramica.id ? ceramica : null),
   listTechniquesByCraft: async (id) => (id === ceramica.id ? [torno] : []),
+  listMaterials: async () => [{ ...ceramica, id: generateId(), slug: "arcilla", name: "Arcilla" }],
+  listRegions: async () => [
+    { id: generateId(), countryCode: "PE", slug: "cusco", name: "Cusco", locale: "es" },
+  ],
 });
 
 const get = (path: string) => router.request(path);
@@ -63,5 +67,18 @@ describe("router de craft-taxonomy", () => {
   test("no acepta escrituras: POST /crafts responde 404", async () => {
     const res = await router.request("/crafts", { method: "POST", body: "{}" });
     expect(res.status).toBe(404);
+  });
+
+  test("GET /materials y GET /regions: 200 y cacheables", async () => {
+    for (const [path, key] of [
+      ["/materials", "materials"],
+      ["/regions", "regions"],
+    ] as const) {
+      const res = await get(path);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("cache-control")).toBe(CACHE_CONTROL);
+      const body = (await res.json()) as Record<string, unknown[]>;
+      expect(body[key]).toHaveLength(1);
+    }
   });
 });

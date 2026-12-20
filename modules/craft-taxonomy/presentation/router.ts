@@ -5,11 +5,19 @@
 //   GET /crafts                       200 { crafts }
 //   GET /crafts/:craftId              200 { craft }               · 404 { error: "craft_not_found" }
 //   GET /crafts/:craftId/techniques   200 { craft, techniques }   · 404 { error: "craft_not_found" }
+//   GET /materials                    200 { materials }
+//   GET /regions                      200 { regions }
 //
 // Un ID mal formado responde 404, como uno inexistente. Los errores de base de datos llegan a app.onError
 // de apps/api (500 genérico, T22). Las respuestas 200 se pueden cachear 5 minutos: el vocabulario cambia poco.
 import { Hono } from "hono";
-import type { GetCraftTerm, ListCrafts, ListTechniquesByCraft } from "../application/queries";
+import type {
+  GetCraftTerm,
+  ListCrafts,
+  ListMaterials,
+  ListRegions,
+  ListTechniquesByCraft,
+} from "../application/queries";
 
 export const CACHE_CONTROL = "public, max-age=300";
 const NOT_FOUND = { error: "craft_not_found" } as const;
@@ -18,6 +26,8 @@ export interface CraftTaxonomyRouterDeps {
   listCrafts: ListCrafts;
   getCraftTerm: GetCraftTerm;
   listTechniquesByCraft: ListTechniquesByCraft;
+  listMaterials: ListMaterials;
+  listRegions: ListRegions;
 }
 
 export function createCraftTaxonomyRouter(deps: CraftTaxonomyRouterDeps) {
@@ -38,6 +48,14 @@ export function createCraftTaxonomyRouter(deps: CraftTaxonomyRouterDeps) {
       if (!craft) return c.json(NOT_FOUND, 404);
       c.header("Cache-Control", CACHE_CONTROL);
       return c.json({ craft, techniques: await deps.listTechniquesByCraft(craftId) }, 200);
+    })
+    .get("/materials", async (c) => {
+      c.header("Cache-Control", CACHE_CONTROL);
+      return c.json({ materials: await deps.listMaterials() }, 200);
+    })
+    .get("/regions", async (c) => {
+      c.header("Cache-Control", CACHE_CONTROL);
+      return c.json({ regions: await deps.listRegions() }, 200);
     });
 }
 

@@ -7,10 +7,16 @@ async function main(): Promise<number> {
     const { closeDatabase, db } = await import("@ruwaqmaqui/db");
     close = closeDatabase;
     const { seedCraftTaxonomy } = await import("./seed");
+    const { seedVocabulary } = await import("./vocabulary-seed");
     const result = await seedCraftTaxonomy(db);
     process.stdout.write(
       `craft-taxonomy: ${result.crafts} oficios y ${result.techniques} técnicas en la semilla; ` +
         `${result.written} filas insertadas o actualizadas.\n`,
+    );
+    const vocabulary = await seedVocabulary(db);
+    process.stdout.write(
+      `craft-taxonomy: ${vocabulary.materials} materiales y ${vocabulary.regions} regiones en la semilla; ` +
+        `${vocabulary.written} filas insertadas o actualizadas.\n`,
     );
     return 0;
   } catch (error) {

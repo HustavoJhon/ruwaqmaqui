@@ -1,8 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { generateId } from "@ruwaqmaqui/core";
-import { CraftTerm, TechniqueTerm } from "../domain/terms";
+import { CraftTerm, MaterialTerm, RegionTerm, TechniqueTerm } from "../domain/terms";
 import type { CraftTaxonomyReader } from "./ports";
-import { makeGetCraftTerm, makeListCrafts, makeListTechniquesByCraft } from "./queries";
+import {
+  makeGetCraftTerm,
+  makeListCrafts,
+  makeListMaterials,
+  makeListRegions,
+  makeListTechniquesByCraft,
+} from "./queries";
 
 const craft = (name: string, slug: string) =>
   CraftTerm.create({ slug, name, description: `${name}.`, locale: "es" });
@@ -15,6 +21,10 @@ const technique = (craftId: string, name: string, slug: string) =>
 const torno = technique(ceramica.id, "Torno", "torno");
 const paleteado = technique(ceramica.id, "Paleteado", "paleteado");
 const telar = technique(textileria.id, "Telar de cintura", "telar-de-cintura");
+const material = (name: string, slug: string) =>
+  MaterialTerm.create({ slug, name, description: "", locale: "es" });
+const region = (countryCode: string, name: string, slug: string) =>
+  RegionTerm.create({ countryCode, slug, name, locale: "es" });
 
 /** Lector en memoria que registra las consultas, para comprobar cuándo no se toca la base. */
 function fakeReader() {
@@ -29,6 +39,12 @@ function fakeReader() {
       calls.push(`techniques:${id}`),
       [torno, telar, paleteado].filter((t) => t.craftId === id)
     ),
+    listMaterials: async () => [material("Plata", "plata"), material("Arcilla", "arcilla")],
+    listRegions: async () => [
+      region("PE", "Puno", "puno"),
+      region("BO", "La Paz", "la-paz"),
+      region("PE", "Áncash", "ancash"),
+    ],
   };
   return { reader, calls };
 }
@@ -85,5 +101,28 @@ describe("listTechniquesByCraft", () => {
     const { reader, calls } = fakeReader();
     expect(await makeListTechniquesByCraft({ reader })("textileria")).toEqual([]);
     expect(calls).toEqual([]);
+  });
+});
+
+describe("listMaterials y listRegions", () => {
+  test("materiales en orden alfabético", async () => {
+    const { reader } = fakeReader();
+    expect((await makeListMaterials({ reader })()).map((m) => m.name)).toEqual([
+      "Arcilla",
+      "Plata",
+    ]);
+  });
+
+  test("regiones agrupadas por país y en orden alfabético según el idioma", async () => {
+    const { reader } = fakeReader();
+    const regions = await makeListRegions({ reader })();
+    expect(regions.map((r) => `${r.countryCode}:${r.name}`)).toEqual([
+      "BO:La Paz",
+      "PE:Áncash",
+      "PE:Puno",
+    ]);
+    expect(Object.keys(regions[0] ?? {}).sort()).toEqual(
+      ["countryCode", "id", "locale", "name", "slug"].sort(),
+    );
   });
 });

@@ -3,7 +3,7 @@
 // - Un ID que no es un UUIDv7 no puede existir: se responde "no encontrado" sin consultar la base.
 // - Orden alfabético según el idioma de cada término (Intl.Collator), estable para la interfaz.
 import { UUID_V7_PATTERN } from "@ruwaqmaqui/core";
-import type { CraftTerm, TechniqueTerm } from "../domain/terms";
+import type { CraftTerm, MaterialTerm, RegionTerm, TechniqueTerm } from "../domain/terms";
 import type { CraftTaxonomyReader } from "./ports";
 
 /** Oficio tal como lo ven los consumidores (otros módulos y apps/web). */
@@ -20,7 +20,21 @@ export interface TechniqueTermView extends CraftTermView {
   craftId: string;
 }
 
+/** Material tal como lo ven los consumidores. */
+export type MaterialTermView = CraftTermView;
+
+/** Región tal como la ven los consumidores: país ISO 3166-1 alfa-2 y nombre en su idioma original. */
+export interface RegionTermView {
+  id: string;
+  countryCode: string;
+  slug: string;
+  name: string;
+  locale: string;
+}
+
 const toCraftView = (t: CraftTerm): CraftTermView => t.toProps();
+const toMaterialView = (t: MaterialTerm): MaterialTermView => t.toProps();
+const toRegionView = (t: RegionTerm): RegionTermView => t.toProps();
 const toTechniqueView = (t: TechniqueTerm): TechniqueTermView => t.toProps();
 
 function byName<T extends { name: string; locale: string; id: string }>(a: T, b: T): number {
@@ -52,6 +66,23 @@ export function makeListTechniquesByCraft(deps: { reader: CraftTaxonomyReader })
   };
 }
 
+export function makeListMaterials(deps: { reader: CraftTaxonomyReader }) {
+  return async function listMaterials(): Promise<MaterialTermView[]> {
+    return (await deps.reader.listMaterials()).map(toMaterialView).sort(byName);
+  };
+}
+
+/** Regiones vigentes, agrupadas por país y en orden alfabético dentro de cada uno. */
+export function makeListRegions(deps: { reader: CraftTaxonomyReader }) {
+  return async function listRegions(): Promise<RegionTermView[]> {
+    return (await deps.reader.listRegions())
+      .map(toRegionView)
+      .sort((a, b) => a.countryCode.localeCompare(b.countryCode) || byName(a, b));
+  };
+}
+
 export type ListCrafts = ReturnType<typeof makeListCrafts>;
+export type ListMaterials = ReturnType<typeof makeListMaterials>;
+export type ListRegions = ReturnType<typeof makeListRegions>;
 export type GetCraftTerm = ReturnType<typeof makeGetCraftTerm>;
 export type ListTechniquesByCraft = ReturnType<typeof makeListTechniquesByCraft>;
