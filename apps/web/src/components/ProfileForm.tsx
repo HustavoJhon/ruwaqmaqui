@@ -1,7 +1,7 @@
 // Formulario para crear y editar el perfil de artesano. Valida al momento con los mismos límites que el
 // servidor y muestra por campo los errores que este devuelva. Las técnicas dependen del oficio elegido: se
 // cargan al cambiarlo.
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { OwnerProfileView, ProfileContent, ProfileResult } from "../lib/artisan-profiles";
 import {
   craftTaxonomy,
@@ -11,7 +11,6 @@ import {
   type TechniqueTermView,
 } from "../lib/craft-taxonomy";
 import {
-  charCount,
   FIELD_LABELS,
   issuesToErrors,
   LOCALE_NAMES,
@@ -23,6 +22,7 @@ import {
   validateProfile,
 } from "../lib/profile-form";
 import { Field } from "./Field";
+import { Choices, describedBy, FieldShell, fieldId } from "./FormParts";
 
 export interface ProfileFormProps {
   initial: ProfileContent | null;
@@ -36,89 +36,6 @@ export interface ProfileFormProps {
   onSave(content: ProfileContent): Promise<ProfileResult>;
   onSaved(profile: OwnerProfileView): void;
   onDirtyChange(dirty: boolean): void;
-}
-
-const fieldId = (name: string) => `field-${name}`;
-
-function describedBy(name: string, hint?: boolean, error?: string) {
-  const ids = [hint && `${fieldId(name)}-hint`, error && `${fieldId(name)}-error`].filter(Boolean);
-  return ids.join(" ") || undefined;
-}
-
-function FieldShell(props: {
-  name: string;
-  label: string;
-  hint?: ReactNode;
-  error?: string;
-  counter?: { value: string; max: number };
-  children: ReactNode;
-}) {
-  const id = fieldId(props.name);
-  const over = props.counter ? charCount(props.counter.value) > props.counter.max : false;
-  return (
-    <div className="field">
-      <label htmlFor={id}>{props.label}</label>
-      {props.children}
-      {(props.hint || props.counter) && (
-        <div className="field-meta">
-          {props.hint ? (
-            <small id={`${id}-hint`} className="field-hint">
-              {props.hint}
-            </small>
-          ) : (
-            <span />
-          )}
-          {props.counter && (
-            <small className="counter" data-over={over} aria-live="polite">
-              {charCount(props.counter.value)} / {props.counter.max}
-            </small>
-          )}
-        </div>
-      )}
-      {props.error && (
-        <small id={`${id}-error`} className="field-error">
-          {props.error}
-        </small>
-      )}
-    </div>
-  );
-}
-
-function Choices(props: {
-  name: "techniqueIds" | "materialIds";
-  legend: string;
-  hint: string;
-  options: { id: string; name: string; locale: string }[];
-  selected: string[];
-  error?: string;
-}) {
-  const id = fieldId(props.name);
-  return (
-    <fieldset className="fieldset" aria-describedby={describedBy(props.name, true, props.error)}>
-      <legend>{props.legend}</legend>
-      <small id={`${id}-hint`} className="field-hint">
-        {props.hint}
-      </small>
-      <div className="choices">
-        {props.options.map((option) => (
-          <label key={option.id} className="choice">
-            <input
-              type="checkbox"
-              name={props.name}
-              value={option.id}
-              defaultChecked={props.selected.includes(option.id)}
-            />
-            <span lang={option.locale}>{option.name}</span>
-          </label>
-        ))}
-      </div>
-      {props.error && (
-        <small id={`${id}-error`} className="field-error">
-          {props.error}
-        </small>
-      )}
-    </fieldset>
-  );
 }
 
 const FAILURE_MESSAGES = {
