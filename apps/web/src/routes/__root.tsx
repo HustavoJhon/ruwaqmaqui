@@ -46,11 +46,13 @@ function Nav() {
 
   return (
     <nav className="site-nav" aria-label="Main">
+      <Link to="/products">Pieces</Link>
       <Link to="/artisans">Artisans</Link>
       <Link to="/crafts">Crafts</Link>
       {user ? (
         <>
           <Link to="/profile">My profile</Link>
+          <Link to="/profile/products">My pieces</Link>
           <Link to="/account">Account</Link>
           <button type="button" className="link-button" onClick={signOut} disabled={signingOut}>
             {signingOut ? "Signing out…" : "Sign out"}

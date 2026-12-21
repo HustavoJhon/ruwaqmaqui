@@ -4,6 +4,7 @@
 // Las lecturas devuelven datos o null (404) y lanzan CatalogApiError ante lo inesperado; las escrituras
 // devuelven un resultado con el motivo del fallo, para que la interfaz muestre el mensaje adecuado.
 import type {
+  ArtisanCard,
   Availability,
   CatalogPage,
   CatalogRouter,
@@ -19,6 +20,7 @@ import type {
 import { hc } from "hono/client";
 
 export type {
+  ArtisanCard,
   CatalogPage,
   OwnerProductSummary,
   OwnerProductView,
@@ -132,10 +134,11 @@ export function createCatalogClient(options: { baseUrl: string; fetch?: typeof f
       return ((await res.json()) as { products: OwnerProductSummary[] }).products;
     },
 
+    /** Un producto propio; null si no existe, es de otro artesano o la cuenta aún no tiene perfil (409). */
     async getOwn(productId: string): Promise<OwnerProductView | null> {
       const res = await product().$get({ param: { productId } });
       const status: number = res.status;
-      if (status === 404) return null;
+      if (status === 404 || status === 409) return null;
       if (!res.ok) throw new CatalogApiError(status);
       return ((await res.json()) as { product: OwnerProductView }).product;
     },

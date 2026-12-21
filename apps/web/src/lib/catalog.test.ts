@@ -41,6 +41,11 @@ describe("cliente del catálogo", () => {
     });
     expect(await client.getPublic("x")).toBeNull();
     expect(await client.getOwn("x")).toBeNull();
+    const noProfile = createCatalogClient({
+      baseUrl: "http://app.test",
+      fetch: fakeFetch(() => [409, { error: "artisan_profile_required" }]).fetch,
+    });
+    expect(await noProfile.getOwn("x")).toBeNull();
     expect(await client.listOwn()).toBeNull();
     const failing = createCatalogClient({
       baseUrl: "http://app.test",
