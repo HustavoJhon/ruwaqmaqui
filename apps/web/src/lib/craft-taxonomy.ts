@@ -1,6 +1,7 @@
 // Cliente de la taxonomía de oficios (EPIC-04) para apps/web: RPC tipado con hono/client sobre el tipo del
 // router del módulo (ARQ §07). Solo se importa el tipo: ningún código del servidor llega al navegador.
 import type {
+  CategoryTermView,
   CraftTaxonomyRouter,
   CraftTermView,
   MaterialTermView,
@@ -9,7 +10,13 @@ import type {
 } from "@ruwaqmaqui/craft-taxonomy";
 import { hc } from "hono/client";
 
-export type { CraftTermView, MaterialTermView, RegionTermView, TechniqueTermView };
+export type {
+  CategoryTermView,
+  CraftTermView,
+  MaterialTermView,
+  RegionTermView,
+  TechniqueTermView,
+};
 
 export interface CraftWithTechniques {
   craft: CraftTermView;
@@ -40,6 +47,13 @@ export function createCraftTaxonomyClient(options: { baseUrl: string; fetch?: ty
       const res = await client.materials.$get();
       if (!res.ok) throw new CraftTaxonomyApiError(res.status);
       return (await res.json()).materials;
+    },
+
+    /** Categorías de producto (EPIC-08). */
+    async listCategories(): Promise<CategoryTermView[]> {
+      const res = await client.categories.$get();
+      if (!res.ok) throw new CraftTaxonomyApiError(res.status);
+      return (await res.json()).categories;
     },
 
     async listRegions(): Promise<RegionTermView[]> {

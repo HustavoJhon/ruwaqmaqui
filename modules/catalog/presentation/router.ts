@@ -32,6 +32,7 @@ import {
   ProductNotFoundError,
 } from "../application/ports";
 import type { Catalog } from "../application/products";
+import type { OwnerProductView } from "../application/views";
 import { InvalidProductError, ProductStateError } from "../domain/product";
 import { PRODUCT_LIMITS } from "../domain/rules";
 import { parseAltText, parseCatalogQuery, parseImageOrder, parseProductInput } from "./input";
@@ -91,7 +92,11 @@ export function createCatalogRouter(deps: CatalogRouterDeps) {
   });
 
   /** Ejecuta un comando del artesano y responde con el producto, o con el error traducido. */
-  const run = async (c: Context, action: () => Promise<unknown>, status: 200 | 201 = 200) => {
+  const run = async <T extends OwnerProductView>(
+    c: Context,
+    action: () => Promise<T>,
+    status: 200 | 201 = 200,
+  ) => {
     try {
       return c.json({ product: await action() }, status);
     } catch (error) {

@@ -30,6 +30,16 @@ describe("cliente de craft-taxonomy", () => {
     expect(urls).toEqual(["/api/craft-taxonomy/crafts"]);
   });
 
+  test("listCategories pide /api/craft-taxonomy/categories", async () => {
+    const category = { ...craft, slug: "decoracion", name: "Decoración" };
+    const { fetch, urls } = fakeFetch({
+      "/api/craft-taxonomy/categories": [200, { categories: [category] }],
+    });
+    const client = createCraftTaxonomyClient({ baseUrl: "http://app.test", fetch });
+    expect(await client.listCategories()).toEqual([category]);
+    expect(urls).toEqual(["/api/craft-taxonomy/categories"]);
+  });
+
   test("getCraftWithTechniques devuelve el oficio y sus técnicas", async () => {
     const { fetch, urls } = fakeFetch({
       [`/api/craft-taxonomy/crafts/${craft.id}/techniques`]: [
