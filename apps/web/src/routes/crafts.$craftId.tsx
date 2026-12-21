@@ -34,6 +34,11 @@ function CraftDetail() {
           Meet artisans who practise this craft →
         </Link>
       </p>
+      <p>
+        <Link to="/products" search={{ craft: craft.id }}>
+          See pieces made with this craft →
+        </Link>
+      </p>
       <h2>Techniques</h2>
       {techniques.length === 0 ? (
         <p>No techniques have been listed for this craft yet.</p>
