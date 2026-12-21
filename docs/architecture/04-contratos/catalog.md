@@ -51,5 +51,19 @@
 - **Consumidores esperados:** `apps/web`, `apps/site`, `commerce`, `search-discovery` (Fase 2)
 - **Operaciones de alto nivel:** crear Tienda, publicar Producto, gestionar stock, crear Colección, consultar disponibilidad
 
+## Implementación actual (sesión 041)
+
+Primera versión en [`modules/catalog`](../../../modules/catalog) ([sesión 041](../../development/sessions/2026-12-20-session-041.md)). Diferencias con lo descrito arriba:
+
+- **Sin Tienda ni Colección:** el producto pertenece directamente al perfil de artesano (`artisan_profile_id`). La Tienda depende del Nivel 1 de `provenance-trust` (EPIC-05).
+- **Publicación:** en lugar de `getVerificationLevel >= 2`, el perfil del artesano debe estar publicado (lo que exige el email verificado). Además: nombre, descripción, categoría, precio, al menos una foto y stock o plazo según la disponibilidad.
+- **Estados:** `draft`, `published` y `archived`. Las lecturas públicas solo devuelven productos `published` de artesanos con el perfil publicado.
+- **Precio:** unidades menores y moneda base del vendedor (ISO 4217), según ADR-0004; disponibilidad `ready_to_ship` (stock) o `made_to_order` (plazo), según ADR-0003. Sin variantes.
+- **Commands** (con la cuenta de la sesión, nunca un ID de dueño): crear, editar, publicar, retirar, archivar, recuperar, y subir, describir, ordenar y quitar fotos. **Queries:** `searchCatalog` (búsqueda y filtros) y `getPublicProduct`. `checkAvailability`, `updateProductStock` y `ProductSnapshot` llegarán con `commerce` (EPIC-09).
+- **Dependencias:** no importa otros módulos; `apps/api` inyecta la cuenta, las queries de `artisan-identity` y las de `craft-taxonomy`.
+- **Medios:** puerto `MediaStorage`, hoy en disco local (`MEDIA_STORAGE_DIR`).
+- **Eventos:** no se publican todavía (`packages/events` no tiene implementación).
+- **API:** `/api/catalog`, con `GET /products`, `GET /products/:id` y `GET /media/...` públicas, y `/me/products...` del artesano. Tipo `CatalogRouter` para `hono/client`.
+
 ## Notas de versionado
 `ProductSnapshot` es consumido por `commerce` para congelar Pedidos — es un contrato de solo-lectura que debe versionarse con extremo cuidado (aditivo únicamente); nunca se elimina un campo que `commerce` ya consuma sin coordinar la migración primero.

@@ -51,6 +51,10 @@ Como artesano, quiero agrupar Productos en una Colección curada, para presentar
 **Complejidad:** S · **Prioridad:** Should · **Dependencias:** US-08.2.1
 **Trazabilidad:** `DOM §03(Colección)`
 
+## Estado de implementación (sesión 041)
+
+[Sesión 041](../../development/sessions/2026-12-20-session-041.md): US-08.2.1 y US-08.2.2 implementadas **sin Tienda** y con una regla provisional en lugar del Nivel 2: publicar exige el perfil del artesano publicado (que a su vez exige el email verificado). Se comprueba en el dominio y en la API, con pruebas negativas por HTTP. US-08.1.1 (Tienda) y US-08.3.1 (Colección) siguen pendientes de EPIC-05. El detalle no muestra Proceso vinculado (EPIC-07 no existe) y se muestra sin errores. Los checklists siguientes no se marcan: siguen redactados en términos de Tienda y Nivel 2.
+
 ## Checklist técnico (EPIC-08)
 
 - [ ] Constraint a nivel de esquema que impide un Producto sin Tienda o una Tienda sin dueño único (Artesano XOR Organización)
